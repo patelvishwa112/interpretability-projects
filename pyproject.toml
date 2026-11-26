@@ -1,0 +1,31 @@
+[project]
+name = "interpretability-projects"
+version = "0.1.0"
+description = "Curated archive, interactive HTML explainers, and reproducible experiments for mechanistic interpretability research."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.12.3",
+    "httpx>=0.27.2",
+    "lxml>=5.3.0",
+    "markdownify>=0.13.1",
+    "playwright>=1.48.0",
+    "rich>=13.9.0",
+]
+
+[project.optional-dependencies]
+experiments = [
+    "einops>=0.8.0",
+    "matplotlib>=3.9.0",
+    "numpy>=1.26.0",
+    "plotly>=5.24.0",
+    "scikit-learn>=1.5.0",
+    "torch>=2.4.0",
+    "transformer-lens>=2.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]

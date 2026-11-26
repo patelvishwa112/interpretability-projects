@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Web
+node_modules/
+.cache/
+
+# Data / Large Model Weights
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+data/raw/
+checkpoints/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+tmp/

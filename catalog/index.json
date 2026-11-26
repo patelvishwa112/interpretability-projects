@@ -1,0 +1,1562 @@
+{
+  "generated_at": "2026-11-26T16:52:06.963805+00:00",
+  "total_papers": 58,
+  "papers": [
+    {
+      "title": "A global workspace in language models",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "global-workspace",
+      "published_date": "2026-07-06",
+      "description": "Interpretability research on Claude's internal thoughts.",
+      "source_url": "https://www.anthropic.com/research/global-workspace",
+      "linked_resources": {
+        "transformer_circuits": [
+          "http://transformer-circuits.pub/2026/workspace/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 5133,
+      "fetched_at": "2026-11-26T16:51:39.640725+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/global-workspace",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Natural Language Autoencoders",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "natural-language-autoencoders",
+      "published_date": "2026-05-07",
+      "description": "AI models like Claude talk in words but think in numbers. In this study, we train Claude to translate its thoughts into human-readable text.",
+      "source_url": "https://www.anthropic.com/research/natural-language-autoencoders",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2026/nla/index.html",
+          "https://transformer-circuits.pub/2023/monosemantic-features",
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/",
+          "https://transformer-circuits.pub/2025/attribution-graphs/biology.html",
+          "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
+        ],
+        "alignment_blog": [
+          "https://alignment.anthropic.com/2025/automated-auditing/",
+          "https://alignment.anthropic.com/2026/introspection-adapters/",
+          "https://alignment.anthropic.com/2025/activation-oracles/"
+        ],
+        "pdfs": [
+          "https://assets.anthropic.com/m/64823ba7485345a7/Claude-Opus-4-5-System-Card.pdf",
+          "https://www-cdn.anthropic.com/53566bf5440a10affd749724787c8913a2ae0841.pdf"
+        ]
+      },
+      "word_count": 1743,
+      "fetched_at": "2026-11-26T16:52:02.150662+00:00",
+      "files": [
+        "alignment_paper.html",
+        "alignment_paper.md",
+        "alignment_paper_2.html",
+        "alignment_paper_2.md",
+        "alignment_paper_3.html",
+        "alignment_paper_3.md",
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_biology.html",
+        "full_paper_biology.md",
+        "full_paper_methods.html",
+        "full_paper_methods.md",
+        "full_paper_monosemantic-features.html",
+        "full_paper_monosemantic-features.md",
+        "full_paper_scaling-monosemanticity.html",
+        "full_paper_scaling-monosemanticity.md",
+        "paper.pdf",
+        "paper_2.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/natural-language-autoencoders",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Emotion concepts in a large language model",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "emotion-concepts-function",
+      "published_date": "2026-04-02",
+      "description": "All modern language models sometimes act like they have emotions. What\u2019s behind these behaviors? Our interpretability team investigates.",
+      "source_url": "https://www.anthropic.com/research/emotion-concepts-function",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2026/emotions/index.html",
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/",
+          "https://transformer-circuits.pub/2025/attribution-graphs/biology.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 2960,
+      "fetched_at": "2026-11-26T16:51:54.810447+00:00",
+      "files": [
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_biology.html",
+        "full_paper_biology.md",
+        "full_paper_scaling-monosemanticity.html",
+        "full_paper_scaling-monosemanticity.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/emotion-concepts-function",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "A \"diff\" tool for AI models",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "diff-tool",
+      "published_date": "2026-03-13",
+      "description": "A new interpretability method compares models with different architectures to surface behavioral differences, tested across four open-source models.",
+      "source_url": "https://www.anthropic.com/research/diff-tool",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/model-diffing/index.html",
+          "https://transformer-circuits.pub/2024/crosscoders/index.html",
+          "https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html"
+        ],
+        "alignment_blog": [
+          "https://alignment.anthropic.com/2025/anthropic-fellows-program-2026/"
+        ],
+        "pdfs": [
+          "https://arxiv.org/pdf/2602.11729.pdf"
+        ]
+      },
+      "word_count": 2064,
+      "fetched_at": "2026-11-26T16:51:58.472144+00:00",
+      "files": [
+        "alignment_paper.html",
+        "alignment_paper.md",
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_2.html",
+        "full_paper_2.md",
+        "full_paper_3.html",
+        "full_paper_3.md",
+        "paper.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/diff-tool",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "The assistant axis",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "assistant-axis",
+      "published_date": "2026-01-19",
+      "description": "Who is the Assistant? We investigate the character that most modern language models inhabit when interacting with users.",
+      "source_url": "https://www.anthropic.com/research/assistant-axis",
+      "linked_resources": {
+        "transformer_circuits": [],
+        "alignment_blog": [
+          "https://alignment.anthropic.com/2025/anthropic-fellows-program-2026/"
+        ],
+        "pdfs": [
+          "https://arxiv.org/pdf/2601.10387.pdf"
+        ]
+      },
+      "word_count": 3394,
+      "fetched_at": "2026-11-26T16:51:51.250401+00:00",
+      "files": [
+        "alignment_paper.html",
+        "alignment_paper.md",
+        "article.md",
+        "paper.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/assistant-axis",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Emergent introspective awareness in LLMs",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "introspection",
+      "published_date": "2025-10-29",
+      "description": "Research on the ability of large language models to introspect on their own internal states.",
+      "source_url": "https://www.anthropic.com/research/introspection",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2025/introspection/index.html",
+          "https://transformer-circuits.pub/2025/attribution-graphs/biology.html",
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 3614,
+      "fetched_at": "2026-11-26T16:51:55.823665+00:00",
+      "files": [
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_biology.html",
+        "full_paper_biology.md",
+        "full_paper_scaling-monosemanticity.html",
+        "full_paper_scaling-monosemanticity.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/introspection",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Persona vectors: Controlling character traits",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "persona-vectors",
+      "published_date": "2025-08-01",
+      "description": "A paper from Anthropic describing persona vectors and their applications to monitoring and controlling model behavior.",
+      "source_url": "https://www.anthropic.com/research/persona-vectors",
+      "linked_resources": {
+        "transformer_circuits": [],
+        "alignment_blog": [
+          "https://alignment.anthropic.com/2024/anthropic-fellows-program/"
+        ],
+        "pdfs": [
+          "https://arxiv.org/pdf/2507.21509.pdf"
+        ]
+      },
+      "word_count": 1729,
+      "fetched_at": "2026-11-26T16:51:51.267889+00:00",
+      "files": [
+        "alignment_paper.html",
+        "alignment_paper.md",
+        "article.md",
+        "paper.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/persona-vectors",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Open-sourcing circuit-tracing tools",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "open-source-circuit-tracing",
+      "published_date": "2025-05-29",
+      "description": "Our open-source tools generate attribution graphs showing how language models reach decisions.",
+      "source_url": "https://www.anthropic.com/research/open-source-circuit-tracing",
+      "linked_resources": {
+        "transformer_circuits": [],
+        "alignment_blog": [
+          "https://alignment.anthropic.com/2024/anthropic-fellows-program/"
+        ],
+        "pdfs": []
+      },
+      "word_count": 389,
+      "fetched_at": "2026-11-26T16:51:40.055413+00:00",
+      "files": [
+        "alignment_paper.html",
+        "alignment_paper.md",
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/open-source-circuit-tracing",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Tracing the thoughts of a large language model",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "tracing-thoughts-language-model",
+      "published_date": "2025-03-27",
+      "description": "Anthropic's latest interpretability research: a new microscope to understand Claude's internal mechanisms",
+      "source_url": "https://www.anthropic.com/research/tracing-thoughts-language-model",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2025/attribution-graphs/biology.html",
+          "https://transformer-circuits.pub/2025/attribution-graphs/methods.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 3176,
+      "fetched_at": "2026-11-26T16:51:48.728940+00:00",
+      "files": [
+        "article.md",
+        "full_paper_biology.html",
+        "full_paper_biology.md",
+        "full_paper_methods.html",
+        "full_paper_methods.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/tracing-thoughts-language-model",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Auditing language models for hidden objectives",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "auditing-hidden-objectives",
+      "published_date": "2025-03-13",
+      "description": "A collaboration between Anthropic's Alignment Science and Interpretability teams",
+      "source_url": "https://www.anthropic.com/research/auditing-hidden-objectives",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2023/monosemantic-features"
+        ],
+        "alignment_blog": [],
+        "pdfs": [
+          "https://arxiv.org/pdf/2503.10965.pdf"
+        ]
+      },
+      "word_count": 2906,
+      "fetched_at": "2026-11-26T16:51:49.964149+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "paper.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/auditing-hidden-objectives",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Insights on crosscoder model diffing",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "crosscoder-model-diffing",
+      "published_date": "2025-02-20",
+      "description": "Preliminary interpretability work on crosscoder model diffing, a method for understanding how two models differ.",
+      "source_url": "https://www.anthropic.com/research/crosscoder-model-diffing",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 73,
+      "fetched_at": "2026-11-26T16:51:40.413889+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/crosscoder-model-diffing",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Evaluating feature steering",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "evaluating-feature-steering",
+      "published_date": "2024-10-25",
+      "description": "A case study from Anthropic on using feature steering to mitigate social biases in language models.",
+      "source_url": "https://www.anthropic.com/research/evaluating-feature-steering",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+          "https://transformer-circuits.pub/2024/july-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": [
+          "https://assets.anthropic.com/m/6a464113e31f55d5/original/Appendix-to-Evaluating-Feature-Steering-A-Case-Study-in-Mitigating-Social-Biases.pdf"
+        ]
+      },
+      "word_count": 3670,
+      "fetched_at": "2026-11-26T16:52:00.395447+00:00",
+      "files": [
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_2.html",
+        "full_paper_2.md",
+        "paper.pdf",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/evaluating-feature-steering",
+      "has_pdf": true,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Dictionary learning features as classifiers",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "features-as-classifiers",
+      "published_date": "2024-10-16",
+      "description": "An interpretability update on using dictionary learning features as classifiers for detecting content or behaviors in model activations.",
+      "source_url": "https://www.anthropic.com/research/features-as-classifiers",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/features-as-classifiers/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 76,
+      "fetched_at": "2026-11-26T16:51:41.565680+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/features-as-classifiers",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 September 2024",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "circuits-updates-sept-2024",
+      "published_date": "2024-10-01",
+      "description": "Preliminary interpretability notes on successor heads and on oversampling topics in sparse autoencoder training for safety-relevant features.",
+      "source_url": "https://www.anthropic.com/research/circuits-updates-sept-2024",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/september-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 106,
+      "fetched_at": "2026-11-26T16:51:42.182258+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/circuits-updates-sept-2024",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 August 2024",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "circuits-updates-august-2024",
+      "published_date": "2024-09-06",
+      "description": "Preliminary interpretability notes on quantified autointerpretability evaluations for sparse autoencoders and self-explaining features.",
+      "source_url": "https://www.anthropic.com/research/circuits-updates-august-2024",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/august-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 105,
+      "fetched_at": "2026-11-26T16:51:42.050246+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/circuits-updates-august-2024",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 July 2024",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "circuits-updates-july-2024",
+      "published_date": "2024-07-31",
+      "description": "Five open challenges for mechanistic interpretability, plus notes on linear representations, rare features, and measuring feature sensitivity.",
+      "source_url": "https://www.anthropic.com/research/circuits-updates-july-2024",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/july-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 105,
+      "fetched_at": "2026-11-26T16:51:41.489155+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/circuits-updates-july-2024",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 June 2024",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "circuits-updates-june-2024",
+      "published_date": "2024-06-28",
+      "description": "Comparing alternative sparse autoencoder architectures on the sparsity and reconstruction tradeoff, plus notes on external interpretability work.",
+      "source_url": "https://www.anthropic.com/research/circuits-updates-june-2024",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/june-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 106,
+      "fetched_at": "2026-11-26T16:51:42.080683+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/circuits-updates-june-2024",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "The engineering challenges of scaling interpretability",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "engineering-challenges-interpretability",
+      "published_date": "2024-06-13",
+      "description": "Two engineering problems from scaling dictionary learning: a distributed shuffle for ~100TB of data and a feature visualization pipeline.",
+      "source_url": "https://www.anthropic.com/research/engineering-challenges-interpretability",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2023/monosemantic-features",
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/",
+          "https://transformer-circuits.pub/2021/framework/index.html",
+          "https://transformer-circuits.pub/2022/toy_model/index.html",
+          "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
+          "https://transformer-circuits.pub/2023/monosemantic-features/vis/a1.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 1671,
+      "fetched_at": "2026-11-26T16:52:00.606723+00:00",
+      "files": [
+        "article.md",
+        "full_paper_3.html",
+        "full_paper_3.md",
+        "full_paper_4.html",
+        "full_paper_4.md",
+        "full_paper_5.html",
+        "full_paper_5.md",
+        "full_paper_a1.html",
+        "full_paper_a1.md",
+        "full_paper_monosemantic-features.html",
+        "full_paper_monosemantic-features.md",
+        "full_paper_scaling-monosemanticity.html",
+        "full_paper_scaling-monosemanticity.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/engineering-challenges-interpretability",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Golden Gate Claude",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "golden-gate-claude",
+      "published_date": "2024-05-23",
+      "description": "When we amplify the \"Golden Gate Bridge\" feature, Claude's responses focus on the bridge. For a short time, anyone can interact with this model.",
+      "source_url": "https://www.anthropic.com/research/golden-gate-claude",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 530,
+      "fetched_at": "2026-11-26T16:51:48.378801+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/golden-gate-claude",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Mapping the mind of a large language model",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "mapping-mind-language-model",
+      "published_date": "2024-05-21",
+      "description": "We identified how millions of concepts are represented inside Claude Sonnet, the first detailed look inside a production-grade language model.",
+      "source_url": "https://www.anthropic.com/research/mapping-mind-language-model",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 1924,
+      "fetched_at": "2026-11-26T16:51:56.829801+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/mapping-mind-language-model",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 April 2024",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "circuits-updates-april-2024",
+      "published_date": "2024-04-26",
+      "description": "Preliminary interpretability notes on scaling laws for dictionary learning, sparse autoencoder training, and circuit-analysis techniques.",
+      "source_url": "https://www.anthropic.com/research/circuits-updates-april-2024",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/april-update/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 106,
+      "fetched_at": "2026-11-26T16:51:43.261488+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/circuits-updates-april-2024",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Simple probes can catch sleeper agents",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "probes-catch-sleeper-agents",
+      "published_date": "2024-04-23",
+      "description": "Linear classifiers trained on model activations detect when sleeper-agent models are about to defect, with AUROC above 99%.",
+      "source_url": "https://www.anthropic.com/research/probes-catch-sleeper-agents",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2023/monosemantic-features/"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 4040,
+      "fetched_at": "2026-11-26T16:51:51.240415+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/probes-catch-sleeper-agents",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Reflections on qualitative research",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "transformer-circuits",
+      "published_date": "2024-03-08",
+      "description": "Why qualitative research plays a central role in interpretability, with heuristics for judging the quality of qualitative work.",
+      "source_url": "https://www.anthropic.com/research/transformer-circuits",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2024/qualitative-essay/index.html"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 47,
+      "fetched_at": "2026-11-26T16:51:44.907259+00:00",
+      "files": [
+        "article.md",
+        "full_paper.html",
+        "full_paper.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Towards monosemanticity",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "towards-monosemanticity-decomposing-language-models-with-dictionary-learning",
+      "published_date": "2023-10-05",
+      "description": "Using dictionary learning to decompose a transformer layer into thousands of monosemantic features, a path past the polysemantic-neuron problem.",
+      "source_url": "https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning",
+      "linked_resources": {
+        "transformer_circuits": [
+          "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
+          "https://transformer-circuits.pub/2023/monosemantic-features"
+        ],
+        "alignment_blog": [],
+        "pdfs": []
+      },
+      "word_count": 148,
+      "fetched_at": "2026-11-26T16:51:59.255759+00:00",
+      "files": [
+        "article.md",
+        "full_paper_1.html",
+        "full_paper_1.md",
+        "full_paper_monosemantic-features.html",
+        "full_paper_monosemantic-features.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning",
+      "has_pdf": false,
+      "has_full_paper": true,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "HeadVis: An Interactive Tool For Investigating Attention Heads",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-headvis",
+      "published_date": "May 4, 2026",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2026/headvis/index.html",
+      "linked_resources": {},
+      "word_count": 6301,
+      "fetched_at": "2026-11-26T16:52:03.150729+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-headvis",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Privileged Bases in the Transformer Residual Stream",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-privileged-basis",
+      "published_date": "March 16, 2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/privileged-basis/index.html",
+      "linked_resources": {},
+      "word_count": 12037,
+      "fetched_at": "2026-11-26T16:52:04.945941+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-privileged-basis",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "In-context Learning and Induction Heads",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2022-in-context-learning-and-induction-heads",
+      "published_date": "Mar 8, 2022",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+      "linked_resources": {},
+      "word_count": 58149,
+      "fetched_at": "2026-11-26T16:52:05.888726+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2022-in-context-learning-and-induction-heads",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Softmax Linear Units",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2022-solu",
+      "published_date": "June 27, 2022",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2022/solu/index.html",
+      "linked_resources": {},
+      "word_count": 51339,
+      "fetched_at": "2026-11-26T16:52:05.323191+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2022-solu",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Verbalizable Representations\u00a0Form a Global Workspace in Language Models",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-workspace",
+      "published_date": "July 6, 2026",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2026/workspace/index.html",
+      "linked_resources": {},
+      "word_count": 50288,
+      "fetched_at": "2026-11-26T16:52:02.744913+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-workspace",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Superposition, Memorization, and Double Descent",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-toy-double-descent",
+      "published_date": "January 5, 2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/toy-double-descent/index.html",
+      "linked_resources": {},
+      "word_count": 102197,
+      "fetched_at": "2026-11-26T16:52:05.680446+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-toy-double-descent",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Garcon",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2021-garcon",
+      "published_date": "Dec 22, 2021",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2021/garcon/index.html",
+      "linked_resources": {},
+      "word_count": 1983,
+      "fetched_at": "2026-11-26T16:52:05.690634+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2021-garcon",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Characterizing interference weights in a tiny language model",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-interference-effectiveness-helpfulness",
+      "published_date": "August 21, 2026",
+      "description": "We identify interference weights in a 1-layer transformer by measuring their effect on model outputs and loss.",
+      "source_url": "https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html",
+      "linked_resources": {},
+      "word_count": 44722,
+      "fetched_at": "2026-11-26T16:52:02.966269+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-interference-effectiveness-helpfulness",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 October 2026",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-october-update",
+      "published_date": "2026",
+      "description": "A short update on an extension to the Jacobian lens.",
+      "source_url": "https://transformer-circuits.pub/2026/october-update/index.html",
+      "linked_resources": {},
+      "word_count": 343,
+      "fetched_at": "2026-11-26T16:52:02.751302+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-october-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 May 2026",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-may-update",
+      "published_date": "2026",
+      "description": "A short update on understanding features through downstream connections.",
+      "source_url": "https://transformer-circuits.pub/2026/may-update/index.html",
+      "linked_resources": {},
+      "word_count": 22296,
+      "fetched_at": "2026-11-26T16:52:03.056914+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-may-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 June 2026",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2026-june-update",
+      "published_date": "2026",
+      "description": "A short update on turn-averaged sparse autoencoders.",
+      "source_url": "https://transformer-circuits.pub/2026/june-update/index.html",
+      "linked_resources": {},
+      "word_count": 6775,
+      "fetched_at": "2026-11-26T16:52:02.991420+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2026-june-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - September 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-september-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/september-update/index.html",
+      "linked_resources": {},
+      "word_count": 3010,
+      "fetched_at": "2026-11-26T16:52:03.262773+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-september-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 October 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-october-update",
+      "published_date": "2025",
+      "description": "Visual Features Across Modalities: SVG and ASCII Art Reveal Cross-Modal Understanding; Data Point Initialization for Dictionary Models",
+      "source_url": "https://transformer-circuits.pub/2025/october-update/index.html",
+      "linked_resources": {},
+      "word_count": 98609,
+      "fetched_at": "2026-11-26T16:52:03.566008+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-october-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2013 November 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-november-update",
+      "published_date": "2025",
+      "description": "A short update on harm pressure",
+      "source_url": "https://transformer-circuits.pub/2025/november-update/index.html",
+      "linked_resources": {},
+      "word_count": 33542,
+      "fetched_at": "2026-11-26T16:52:03.248459+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-november-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "When Models Manipulate Manifolds: The Geometry of a Counting Task",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-linebreaks",
+      "published_date": "2025",
+      "description": "We find geometric structure underlying the mechanisms of a fundamental language model behavior.",
+      "source_url": "https://transformer-circuits.pub/2025/linebreaks/index.html",
+      "linked_resources": {},
+      "word_count": 175931,
+      "fetched_at": "2026-11-26T16:52:06.739561+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-linebreaks",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - July 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-july-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/july-update/index.html",
+      "linked_resources": {},
+      "word_count": 5108,
+      "fetched_at": "2026-11-26T16:52:04.068356+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-july-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - January 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-january-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/january-update/index.html",
+      "linked_resources": {},
+      "word_count": 783,
+      "fetched_at": "2026-11-26T16:52:04.372204+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-january-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "A Toy Model of Interference Weights",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-interference-weights",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/interference-weights/index.html",
+      "linked_resources": {},
+      "word_count": 56629,
+      "fetched_at": "2026-11-26T16:52:04.361233+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-interference-weights",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "A Toy Model of Mechanistic (Un)Faithfulness",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-faithfulness-toy-model",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/faithfulness-toy-model/index.html",
+      "linked_resources": {},
+      "word_count": 19813,
+      "fetched_at": "2026-11-26T16:52:03.691816+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-faithfulness-toy-model",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Sparse mixtures of linear transforms",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-bulk-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/bulk-update/index.html",
+      "linked_resources": {},
+      "word_count": 15853,
+      "fetched_at": "2026-11-26T16:52:04.147016+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-bulk-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - August 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-august-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/august-update/index.html",
+      "linked_resources": {},
+      "word_count": 12018,
+      "fetched_at": "2026-11-26T16:52:03.614118+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-august-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Progress on Attention",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-attention-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/attention-update/index.html",
+      "linked_resources": {},
+      "word_count": 7497,
+      "fetched_at": "2026-11-26T16:52:04.394757+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-attention-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Tracing Attention Computation Through Feature Interactions",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-attention-qk",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/attention-qk/index.html",
+      "linked_resources": {},
+      "word_count": 6332,
+      "fetched_at": "2026-11-26T16:52:04.039963+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-attention-qk",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - April 2025",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2025-april-update",
+      "published_date": "2025",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2025/april-update/index.html",
+      "linked_resources": {},
+      "word_count": 6198,
+      "fetched_at": "2026-11-26T16:52:04.096233+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2025-april-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - March 2024",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2024-march-update",
+      "published_date": "2024",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2024/march-update/index.html",
+      "linked_resources": {},
+      "word_count": 12831,
+      "fetched_at": "2026-11-26T16:52:04.441508+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2024-march-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - January 2024",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2024-jan-update",
+      "published_date": "2024",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2024/jan-update/index.html",
+      "linked_resources": {},
+      "word_count": 8323,
+      "fetched_at": "2026-11-26T16:52:04.630808+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2024-jan-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - February 2024",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2024-feb-update",
+      "published_date": "2024",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2024/feb-update/index.html",
+      "linked_resources": {},
+      "word_count": 1474,
+      "fetched_at": "2026-11-26T16:52:04.404575+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2024-feb-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Distributed Representations: Composition\u00a0& Superposition",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-superposition-composition",
+      "published_date": "2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/superposition-composition/index.html",
+      "linked_resources": {},
+      "word_count": 11876,
+      "fetched_at": "2026-11-26T16:52:04.772676+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-superposition-composition",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates \u2014 May 2023",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-may-update",
+      "published_date": "2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/may-update/index.html",
+      "linked_resources": {},
+      "word_count": 31060,
+      "fetched_at": "2026-11-26T16:52:05.049584+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-may-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Circuits Updates - July 2023",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-july-update",
+      "published_date": "2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/july-update/index.html",
+      "linked_resources": {},
+      "word_count": 14553,
+      "fetched_at": "2026-11-26T16:52:04.733334+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-july-update",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Interpretability Dreams",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2023-interpretability-dreams",
+      "published_date": "2023",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2023/interpretability-dreams/index.html",
+      "linked_resources": {},
+      "word_count": 46897,
+      "fetched_at": "2026-11-26T16:52:04.900705+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2023-interpretability-dreams",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Mechanistic Interpretability, Variables, and the Importance of Interpretable Bases",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2022-mech-interp-essay",
+      "published_date": "2022",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2022/mech-interp-essay/index.html",
+      "linked_resources": {},
+      "word_count": 1466,
+      "fetched_at": "2026-11-26T16:52:05.338011+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2022-mech-interp-essay",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Transformer Circuit Videos",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2021-videos",
+      "published_date": "2021",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2021/videos/index.html",
+      "linked_resources": {},
+      "word_count": 139,
+      "fetched_at": "2026-11-26T16:52:05.693643+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2021-videos",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
+    {
+      "title": "Transformer Circuit Exercises",
+      "org": "anthropic",
+      "collection": "transformer-circuits",
+      "slug": "2021-exercises",
+      "published_date": "2021",
+      "description": "",
+      "source_url": "https://transformer-circuits.pub/2021/exercises/index.html",
+      "linked_resources": {},
+      "word_count": 12417,
+      "fetched_at": "2026-11-26T16:52:05.386607+00:00",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "errors": [],
+      "local_dir": "papers/anthropic/transformer-circuits/2021-exercises",
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    }
+  ]
+}
