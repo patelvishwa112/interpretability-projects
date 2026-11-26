@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 04: The Geometric Cheat: Superposition and Polysemanticity</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .studio-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .studio-toolbar .segmented-bar {
+      margin: 0;
+    }
+    .phase-note {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .phase-note strong {
+      color: var(--ink);
+    }
+    .snap-ticks {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.25rem;
+      margin-top: 0.35rem;
+    }
+    .snap-tick {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .snap-tick:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .snap-tick.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .panel-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .panel-caption {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .bias-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .bias-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.35rem;
+      color: var(--ink-muted);
+    }
+    .bias-item strong {
+      color: var(--ink);
+    }
+    .canvas-interactive {
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-interactive:active {
+      cursor: grabbing;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    button.legend-item {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    button.legend-item:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    button.legend-item[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>The Geometric Cheat: Superposition and Polysemanticity</h1>
+      <div class="meta-line">Module 04 · Phase 2: Geometry · 15 min · Anthropic and Academic</div>
+      <p class="prose-col">
+        Why a single neuron can fire for cat faces, car fronts, and HTML tags at the same time, and how high-dimensional geometry lets neural networks pack far more concepts than they have dimensions.
+      </p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Modules 01 to 03 found clean circuits in attention heads and toy models.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>When researchers opened up real LLM MLP layers, individual neurons made no sense: a single neuron fired for cat faces, front of cars, AND HTML tags.</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Discover why networks deliberately pack more concepts than dimensions using high-dimensional geometry, and inspect real trained polytopes.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Zoom depth">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Level 0: 2-minute intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Level 1: Polytope studio</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0 -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Why neurons refuse to mean just one thing</h2>
+
+      <div class="prose-col">
+        <p>
+          In Module 01, we hoped every neuron would act like a tidy label on a circuit board: a <strong>monosemantic neuron</strong> that fires for one concept (say, left-facing curves) and stays quiet for everything else. When researchers looked inside real vision and language models, they found the opposite: <strong>polysemantic neurons</strong> that respond to completely unrelated triggers, such as cat faces, the front of cars, and HTML syntax.
+        </p>
+
+        <h3>The capacity crunch: millions of concepts, thousands of dimensions</h3>
+        <p>
+          A language model like GPT-2 Small has a residual stream width of only 768 dimensions. Even a frontier model has a few thousand residual dimensions. Yet the real world contains millions of distinct concepts worth tracking: every programming keyword, every grammatical construction, every notable person, every animal species, and every idiom.
+        </p>
+        <p>
+          If a model strictly assigned one concept per orthogonal basis axis (one concept per neuron), it could store at most <code>m</code> concepts in <code>m</code> dimensions and would have to throw the other 99.9% away.
+        </p>
+
+        <h3>The almost-orthogonal packing cheat</h3>
+        <p>
+          In 2D flat space, you can only fit <strong>two</strong> perpendicular vectors at 90 degrees. Any third vector has to overlap with the first two. Normally that overlap causes catastrophic crosstalk: turning on feature <code>A</code> accidentally activates feature <code>B</code>.
+        </p>
+        <p>
+          Here is the cheat: <strong>real-world concepts are sparse</strong>. In any given sentence or image patch, almost every concept is off (equal to 0). Only a tiny handful are active at once. If 5 concepts rarely co-occur, a network can arrange them symmetrically at 72 degree angles around a circle, forming a regular <strong>pentagon</strong> in 2D!
+        </p>
+        <ul>
+          <li>When feature <code>0</code> fires with value <code>1.0</code>, it projects strongly onto its own direction (<code>+1.0</code>) and leaks a small dot product onto its neighbors.</li>
+          <li>With a small negative bias <code>b &lt; 0</code> and a <strong>ReLU</strong> nonlinearity (<code>max(0, z)</code>), any mild positive or negative interference below threshold gets chopped cleanly to zero, while the true active feature clears the gate intact.</li>
+          <li>Because each neuron axis now aligns with a slice of several tilted feature vectors, looking at one neuron in isolation shows a bizarre mixture of unrelated concepts. The clean concepts live in the <em>tilted directions</em>, not the coordinate axes.</li>
+        </ul>
+
+        <div class="callout aha">
+          <div class="callout-title">Key insight: why linear models cannot do superposition</div>
+          <p>
+            Without a nonlinearity like ReLU to erase small crosstalk, interference adds up linearly and corrupts every reconstruction. A purely linear autoencoder simply keeps the <code>m</code> most important orthogonal features (just like PCA) and drops the rest. Superposition requires both <strong>feature sparsity</strong> and <strong>nonlinear filtering</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 1 -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Real-weights 2D and 3D superposition polytope studio</h2>
+      <p class="prose-col">
+        Everything plotted below comes directly from real trained NumPy weights in <code>window.LAB_DATA.superposition</code> (replicated from Anthropic's Toy Models of Superposition). Scrub the sparsity slider to watch the model jump through discrete geometric phases, or switch to 3D and drag to spin the learned octahedron.
+      </p>
+
+      <div class="workbench" id="polytopeStudio">
+        <div class="workbench-head">
+          <div>
+            <h3>Superposition geometry workbench</h3>
+            <p class="workbench-sub" id="studioSubtitle">5 sparse features compressed into 2 hidden neurons (real trained weights)</p>
+          </div>
+        </div>
+
+        <div class="studio-toolbar">
+          <div class="segmented-bar" role="tablist" aria-label="Studio dimension mode">
+            <button class="seg-option active" id="mode2dBtn" type="button" role="tab" aria-selected="true">2D Studio (5 features in 2 neurons)</button>
+            <button class="seg-option" id="mode3dBtn" type="button" role="tab" aria-selected="false">3D Rotatable Studio (6 features in 3 neurons)</button>
+          </div>
+          <p class="phase-note" id="phaseNote"></p>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="sparsitySlider">
+              <span>Feature sparsity S (probability feature = 0)</span>
+              <span class="val" id="sparsityVal">S = 0.00</span>
+            </label>
+            <input type="range" id="sparsitySlider" min="0" max="5" step="1" value="0">
+            <div class="snap-ticks" id="snapTicks"></div>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;" id="studioExtraControls">
+            <button class="action-btn" id="clearSelectBtn" type="button">All features</button>
+            <button class="action-btn" id="resetViewBtn" type="button" style="display:none;">Reset 3D angle</button>
+          </div>
+        </div>
+
+        <div class="metric-strip" aria-live="polite">
+          <div>
+            <div class="metric-label">Sparsity S</div>
+            <div class="metric-val" id="mSparsity">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">Reconstruction loss</div>
+            <div class="metric-val" id="mLoss">0.1690</div>
+          </div>
+          <div>
+            <div class="metric-label">Active features (||W_i|| &gt; 0.2)</div>
+            <div class="metric-val" id="mActive">2 / 5</div>
+          </div>
+          <div>
+            <div class="metric-label">Mean effective dim D_i</div>
+            <div class="metric-val" id="mEffDim">1.00</div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="stage-panel">
+            <div class="panel-header">
+              <span class="panel-title" id="leftPanelTitle">Learned weight vectors W_i in 2D neuron space</span>
+              <span class="panel-caption" id="leftPanelHint">Click a feature to inspect</span>
+            </div>
+            <canvas id="polyCanvas" width="480" height="400"></canvas>
+            <div class="legend-row" id="polyLegend"></div>
+            <p class="panel-caption" style="margin:0.5rem 0 0;">
+              <code>I</code>: feature importance weight · <code>D_i</code>: effective dimension per feature (how much of a neuron each feature owns).
+            </p>
+          </div>
+
+          <div class="stage-panel">
+            <div class="panel-header">
+              <span class="panel-title">Gram and interference matrix W^T W</span>
+              <span class="panel-caption">Diagonal: norm^2 · Off-diagonal: crosstalk</span>
+            </div>
+            <canvas id="gramCanvas" width="460" height="360"></canvas>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>Positive alignment / self-norm</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Negative interference (filtered by ReLU)</span>
+            </div>
+            <div class="bias-strip" id="biasStrip" aria-label="Learned ReLU biases b_i"></div>
+          </div>
+        </div>
+
+        <div class="callout exercise" style="margin-top:1.25rem;">
+          <div class="callout-title">Three things to verify in the real weights</div>
+          <ol style="margin-bottom:0;">
+            <li>In <strong>2D Studio</strong> at <code>S = 0.00</code>, only <code>f0</code> and <code>f1</code> survive at 90 degrees (<code>||W_i|| ≈ 1.0</code>), while <code>f2, f3, f4</code> collapse to zero norm and rely on a bias near <code>0.5</code> (their expected value).</li>
+            <li>Slide to <code>S = 0.50</code> and <code>S = 0.75</code>: 4 features snap into two antipodal pairs (a square, <code>D_i ≈ 0.50</code>), shown by the deep red <code>-1.0</code> off-diagonal pairs in <code>W^T W</code>. Slide to <code>S = 0.88</code>, <code>0.94</code>, and <code>0.98</code>: all 5 features pop open into a pentagon with <code>D_i ≈ 0.30</code> and negative biases <code>b_i &lt; 0</code> to suppress positive neighbor crosstalk.</li>
+            <li>Switch to <strong>3D Rotatable Studio</strong> and drag the canvas: at <code>S = 0.00</code> you get 3 orthogonal axes; at <code>S = 0.75</code> and <code>0.92</code> all 6 features pack into 3 orthogonal antipodal pairs, forming the 6 vertices of a regular octahedron while driving loss down from <code>0.1781</code> to <code>0.0015</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 2 -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>The 5-line toy model and how geometry scales to LLMs</h2>
+
+      <div class="prose-col">
+        <p>
+          Every number in the studio above comes from training a tiny bottleneck autoencoder that compresses <code>n</code> sparse non-negative features <code>x</code> into <code>m &lt; n</code> hidden neurons and reconstructs them with a single tied weight matrix <code>W</code> (shape <code>m x n</code>) plus a bias <code>b</code>:
+        </p>
+
+<pre><code># Forward pass (n features -> m hidden neurons -> ReLU reconstruction)
+h = x @ W.T                 # compress: (B, n) -> (B, m)
+pre = h @ W + b             # decompress: (B, m) -> (B, n)
+y = np.maximum(0.0, pre)    # ReLU suppresses small negative interference
+loss = np.mean(np.sum(importance * (y - x) ** 2, axis=1))</code></pre>
+
+        <p>
+          To reproduce the exact weights, Gram matrices, effective dimensionalities, and biases plotted on this page on your own machine, run our pure-NumPy experiment script (completes in about 2 seconds on CPU):
+        </p>
+
+<pre><code>uv run python experiments/04-toy-superposition/run.py</code></pre>
+
+        <h3>Why real LLMs pack exponentially many features</h3>
+        <p>
+          In 2D, going from 2 orthogonal features to a 5-feature pentagon gives a modest 2.5x compression gain. In high-dimensional residual streams (say <code>d = 4096</code>), the Johnson-Lindenstrauss lemma shows that the number of vectors you can pack while keeping every pairwise dot product smaller than a tiny tolerance <code>&epsilon;</code> grows <strong>exponentially</strong> with dimension: roughly <code>exp(c &middot; &epsilon;^2 &middot; d)</code>. That is why a 4,096-dimensional LLM can represent millions of sparse concepts simultaneously as almost-orthogonal directions.
+        </p>
+
+        <h3>Privileged vs non-privileged bases</h3>
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Basis type</th>
+              <th>What breaks symmetry</th>
+              <th>Where features live</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Residual stream</td>
+              <td>Non-privileged</td>
+              <td>Nothing (linear sum of heads and MLPs)</td>
+              <td>Arbitrary directions; rotating axes leaves the network identical</td>
+            </tr>
+            <tr>
+              <td>MLP hidden layer</td>
+              <td>Privileged</td>
+              <td>Elementwise ReLU / GELU / SiLU activation</td>
+              <td>Mix of dedicated neurons and superposed directions</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Connecting to the Linear Representation Hypothesis</h3>
+        <p>
+          Superposition assumes that each concept corresponds to a linear direction in activation space. Park, Choe, and Veitch (2023) formalized this <strong>Linear Representation Hypothesis</strong> by uniting three distinct definitions:
+        </p>
+        <ul>
+          <li><strong>Subspace view</strong>: Counterfactual pairs like <code>king -&gt; queen</code> and <code>man -&gt; woman</code> share a 1D direction.</li>
+          <li><strong>Measurement view</strong>: A linear probe in the unembedding space predicts the log-odds of a concept value.</li>
+          <li><strong>Intervention view</strong>: Adding a steering vector in the embedding (context) space flips that concept without disturbing unrelated concepts.</li>
+        </ul>
+        <p>
+          Because raw Euclidean dot products are skewed by token frequency correlations in the unembedding matrix, they derived a <strong>causal inner product</strong> <code>&langle;&gamma;&#772;, &gamma;&#772;&apos;&rangle;_C = &gamma;&#772;^T Cov(&gamma;)^{-1} &gamma;&#772;&apos;</code>. Under this inner product, causally separable concepts (like language and gender) are strictly orthogonal, and the probe direction and steering direction become the exact same vector.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 3 -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Where to read the original papers (exact sections)</h2>
+      <p class="prose-col">
+        You do not need to read every appendix to master superposition geometry. Jump directly to these verified sections in our local archive or the original publications.
+      </p>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Toy Models of Superposition</h3>
+          <div class="meta">Elhage et al. (Anthropic, 2022) · Local: <code>full_paper_4.md</code></div>
+          <ul>
+            <li><strong>Definitions and Motivation: Features, Directions, and Superposition</strong>: Why features are directions, privileged vs non-privileged bases, and the Superposition Hypothesis.</li>
+            <li><strong>Demonstrating Superposition</strong>: The exact <code>x' = ReLU(W^T W x + b)</code> setup and why linear models fail to superpose.</li>
+            <li><strong>Superposition as a Phase Change</strong>: Analytic phase diagram separating unlearned, antipodal superposition, and orthogonal regimes.</li>
+            <li><strong>The Geometry of Superposition</strong>: Uniform polytopes (digons, triangles, pentagons, tetrahedrons) and the feature dimensionality formula <code>D_i = ||W_i||^2 / sum_j (W&#770;_i &middot; W_j)^2</code>.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/engineering-challenges-interpretability/full_paper_4.md">Read local Markdown</a>
+            <a href="../../../papers/anthropic/engineering-challenges-interpretability/full_paper_4.html">Open local HTML</a>
+            <a href="https://transformer-circuits.pub/2022/toy_model/index.html" target="_blank" rel="noopener">Original Transformer Circuits</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>The Linear Representation Hypothesis and the Geometry of LLMs</h3>
+          <div class="meta">Park, Choe, &amp; Veitch (2023) · Local: <code>article.md</code></div>
+          <ul>
+            <li><strong>1 Introduction</strong>: How subspace arithmetic, linear probes, and activation steering relate.</li>
+            <li><strong>2 The Linear Representation Hypothesis</strong>: Formal counterfactual definitions in unembedding (measurement) and embedding (intervention) spaces.</li>
+            <li><strong>3 Inner Product for Language Model Representations</strong>: Section 3.1 (Causal Inner Products) and Section 3.2 (explicit <code>Cov(&gamma;)^{-1}</code> estimator).</li>
+            <li><strong>4 Experiments</strong>: Empirical confirmation on LLaMA-2 showing causally separable concepts become orthogonal under the causal inner product.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/linear-representation-hypothesis/article.md">Read local Markdown</a>
+            <a href="../../../papers/foundational/linear-representation-hypothesis/paper.pdf">Open local PDF</a>
+            <a href="https://arxiv.org/abs/2311.03658" target="_blank" rel="noopener">arXiv:2311.03658</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's corner: are all features simple 1D lines?</div>
+        <p>
+          Not necessarily. Even inside the <em>Toy Models of Superposition</em> appendix ("What about Multidimensional Features?"), Anthropic flagged that some concepts may live on curved or multidimensional manifolds rather than isolated 1D rays. Subsequent work found circular encodings for cyclic concepts like days of the week and months of the year, and Anthropic's 2025 study <em>When Models Manipulate Manifolds</em> showed how models actively transform curved, continuous feature manifolds (such as character position or counting coordinates) across layers. Linear directions are the workhorse approximation, not the whole geometry.
+        </p>
+      </div>
+
+      <div class="callout" style="margin-top:1.5rem;">
+        <div class="callout-title">How our map of the field just changed</div>
+        <p>
+          Before today, polysemantic neurons looked like a dead end for reverse-engineering MLPs. Now we know polysemanticity is a rational geometric compression strategy: models pack thousands of sparse 1D feature directions into almost-orthogonal polytopes inside a smaller neuron space. That sets up the central question for Module 05: if features live as overlapping directions rather than individual neurons, can we train a dictionary to unmix them back into clean concepts?
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/lab_data.js"></script>
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("04");
+
+    (function () {
+      const data = window.LAB_DATA && window.LAB_DATA.superposition;
+      if (!data) return;
+
+      const PALETTES = {
+        light: {
+          bg: "#f8fafc",
+          surface: "#ffffff",
+          bgSubtle: "#f1f5f9",
+          border: "#cbd5e1",
+          grid: "#e2e8f0",
+          ink: "#0f172a",
+          muted: "#475569",
+          faint: "#94a3b8",
+          accent: "#1d4ed8",
+          rose: "#be123c",
+          emerald: "#047857",
+          amber: "#b45309",
+          violet: "#6d28d9",
+          features: ["#1d4ed8", "#047857", "#b45309", "#6d28d9", "#be123c", "#0f766e"]
+        },
+        dark: {
+          bg: "#0b1120",
+          surface: "#151f32",
+          bgSubtle: "#111827",
+          border: "#354764",
+          grid: "#1e293b",
+          ink: "#f1f5f9",
+          muted: "#94a3b8",
+          faint: "#64748b",
+          accent: "#60a5fa",
+          rose: "#fb7185",
+          emerald: "#34d399",
+          amber: "#fbbf24",
+          violet: "#a78bfa",
+          features: ["#60a5fa", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf"]
+        }
+      };
+
+      function getScheme() {
+        let stored = null;
+        try { stored = localStorage.getItem("color-scheme"); } catch {}
+        if (stored === "dark" || stored === "light") return stored;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function theme() {
+        return PALETTES[getScheme()];
+      }
+
+      /* State */
+      let mode = "2d"; // "2d" | "3d"
+      let snapIdx2d = 0;
+      let snapIdx3d = 2; // Start 3D on the crisp octahedron or 0? Let's start 2d at 0, 3d at 2 (or 0). Wait: 3d at 2 shows the octahedron immediately when switching!
+      let selectedFeature = -1; // -1 = none
+      let yaw = 0.65;
+      let pitch = 0.42;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      /* DOM refs */
+      const mode2dBtn = document.getElementById("mode2dBtn");
+      const mode3dBtn = document.getElementById("mode3dBtn");
+      const slider = document.getElementById("sparsitySlider");
+      const sparsityVal = document.getElementById("sparsityVal");
+      const snapTicks = document.getElementById("snapTicks");
+      const phaseNote = document.getElementById("phaseNote");
+      const studioSubtitle = document.getElementById("studioSubtitle");
+      const leftPanelTitle = document.getElementById("leftPanelTitle");
+      const leftPanelHint = document.getElementById("leftPanelHint");
+      const clearSelectBtn = document.getElementById("clearSelectBtn");
+      const resetViewBtn = document.getElementById("resetViewBtn");
+
+      const mSparsity = document.getElementById("mSparsity");
+      const mLoss = document.getElementById("mLoss");
+      const mActive = document.getElementById("mActive");
+      const mEffDim = document.getElementById("mEffDim");
+
+      const polyCanvas = document.getElementById("polyCanvas");
+      const gramCanvas = document.getElementById("gramCanvas");
+      const polyLegend = document.getElementById("polyLegend");
+      const biasStrip = document.getElementById("biasStrip");
+
+      /* Hit-test positions for click inspection */
+      let featureTips2d = [];
+      let gramCellRects = [];
+
+      function currentSweep() {
+        return mode === "2d" ? data.sweep_2d : data.sweep_3d;
+      }
+
+      function currentIdx() {
+        return mode === "2d" ? snapIdx2d : snapIdx3d;
+      }
+
+      function currentSnap() {
+        return currentSweep()[currentIdx()];
+      }
+
+      function describePhase(snap) {
+        const activeCount = snap.norms.filter((n) => n > 0.2).length;
+        if (snap.n_hidden === 2) {
+          if (activeCount <= 2) {
+            return "<strong>Phase 1: Orthogonal basis.</strong> Only the top 2 features fit at 90 degrees; the remaining 3 collapse.";
+          }
+          if (activeCount <= 4) {
+            return "<strong>Phase 2: Antipodal pairs (square).</strong> 4 features pair up along 2 perpendicular axes (half a dimension each).";
+          }
+          return "<strong>Phase 3: Pentagon superposition.</strong> All 5 features pack at ~72 degree intervals using negative bias + ReLU.";
+        }
+        if (activeCount <= 3) {
+          return "<strong>Phase 1: Orthogonal 3D basis.</strong> Top 3 features claim dedicated neuron axes; 3 features collapse.";
+        }
+        return "<strong>Phase 2: 3D Octahedron.</strong> All 6 features align as 3 orthogonal antipodal pairs (the 6 vertices of an octahedron).";
+      }
+
+      function setupHiDPI(canvas, logicalW, logicalH) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(logicalW * dpr);
+        canvas.height = Math.round(logicalH * dpr);
+        canvas.style.width = logicalW + "px";
+        canvas.style.height = logicalH + "px";
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return ctx;
+      }
+
+      function buildTicks() {
+        const sweep = currentSweep();
+        const idx = currentIdx();
+        slider.min = "0";
+        slider.max = String(sweep.length - 1);
+        slider.value = String(idx);
+
+        snapTicks.innerHTML = sweep.map((s, i) => `
+          <button type="button" class="snap-tick ${i === idx ? "active" : ""}" data-idx="${i}">
+            S=${s.sparsity.toFixed(2)}
+          </button>
+        `).join("");
+
+        snapTicks.querySelectorAll(".snap-tick").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = Number(btn.dataset.idx);
+            if (mode === "2d") snapIdx2d = next; else snapIdx3d = next;
+            syncControlsAndRender();
+          });
+        });
+      }
+
+      function updateMetrics(snap) {
+        const activeIndices = snap.norms
+          .map((n, i) => ({ n, i }))
+          .filter((d) => d.n > 0.2)
+          .map((d) => d.i);
+
+        const meanDim = activeIndices.length
+          ? activeIndices.reduce((acc, i) => acc + snap.feature_dims[i], 0) / activeIndices.length
+          : 0;
+
+        sparsityVal.textContent = `S = ${snap.sparsity.toFixed(2)}`;
+        mSparsity.textContent = snap.sparsity.toFixed(2);
+        mLoss.textContent = snap.loss.toFixed(4);
+        mActive.textContent = `${activeIndices.length} / ${snap.n_features}`;
+        mEffDim.textContent = meanDim.toFixed(2);
+        phaseNote.innerHTML = describePhase(snap);
+
+        /* Legend */
+        const pal = theme();
+        polyLegend.innerHTML = snap.norms.map((norm, i) => {
+          const isActive = norm > 0.2;
+          const isSel = selectedFeature === i;
+          const c = pal.features[i % pal.features.length];
+          return `
+            <button type="button" class="legend-item" style="${!isActive ? "opacity:0.55;" : ""}" data-feat="${i}" aria-pressed="${isSel}">
+              <span class="legend-swatch" style="background:${c};"></span>
+              f${i} (I=${snap.importance[i].toFixed(2)}, ||W||=${norm.toFixed(2)})
+            </button>
+          `;
+        }).join("");
+
+        polyLegend.querySelectorAll("[data-feat]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const fi = Number(el.dataset.feat);
+            selectedFeature = selectedFeature === fi ? -1 : fi;
+            renderAll();
+          });
+        });
+
+        /* Bias strip */
+        biasStrip.innerHTML = snap.bias.map((b, i) => {
+          const signColor = b < -0.05 ? "color:var(--rose);" : (b > 0.2 ? "color:var(--amber);" : "");
+          return `<div class="bias-item"><span>b<sub>${i}</sub></span><strong style="${signColor}">${b >= 0 ? "+" : ""}${b.toFixed(2)}</strong></div>`;
+        }).join("");
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth, alpha) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ux = dx / len;
+        const uy = dy / len;
+        const head = Math.min(10, len * 0.32);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - ux * head * 0.65, y2 - uy * head * 0.65);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * head - uy * head * 0.45, y2 - uy * head + ux * head * 0.45);
+        ctx.lineTo(x2 - ux * head + uy * head * 0.45, y2 - uy * head - ux * head * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function render2D(snap) {
+        const W = 480;
+        const H = 400;
+        const ctx = setupHiDPI(polyCanvas, W, H);
+        const pal = theme();
+        const cx = W / 2;
+        const cy = H / 2;
+        const scale = 132;
+
+        ctx.clearRect(0, 0, W, H);
+
+        /* Subtle coordinate grid */
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        for (const r of [-1, -0.5, 0.5, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + r * scale, cy - 1.35 * scale);
+          ctx.lineTo(cx + r * scale, cy + 1.35 * scale);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - 1.35 * scale, cy + r * scale);
+          ctx.lineTo(cx + 1.35 * scale, cy + r * scale);
+          ctx.stroke();
+        }
+
+        /* Unit circle */
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        /* Axes */
+        ctx.strokeStyle = pal.faint;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(cx - 1.38 * scale, cy);
+        ctx.lineTo(cx + 1.38 * scale, cy);
+        ctx.moveTo(cx, cy - 1.38 * scale);
+        ctx.lineTo(cx, cy + 1.38 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.muted;
+        ctx.font = "500 11px 'JetBrains Mono', monospace";
+        ctx.fillText("Neuron 1", cx + 1.05 * scale, cy - 8);
+        ctx.fillText("Neuron 2", cx + 8, cy - 1.25 * scale);
+
+        /* Convex hull / cyclic polytope edges across active features */
+        const active = snap.W
+          .map((vec, i) => ({
+            i,
+            x: vec[0],
+            y: vec[1],
+            norm: snap.norms[i],
+            angle: Math.atan2(vec[1], vec[0])
+          }))
+          .filter((d) => d.norm > 0.2)
+          .sort((a, b) => a.angle - b.angle);
+
+        if (active.length >= 3) {
+          ctx.save();
+          ctx.beginPath();
+          active.forEach((pt, idx) => {
+            const px = cx + pt.x * scale;
+            const py = cy - pt.y * scale;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = pal.accent;
+          ctx.globalAlpha = 0.08;
+          ctx.fill();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        /* Draw each feature vector */
+        featureTips2d = [];
+        snap.W.forEach((vec, i) => {
+          const px = cx + vec[0] * scale;
+          const py = cy - vec[1] * scale;
+          const norm = snap.norms[i];
+          const isActive = norm > 0.2;
+          const isDimmed = selectedFeature !== -1 && selectedFeature !== i;
+          const color = pal.features[i % pal.features.length];
+          const alpha = isDimmed ? 0.2 : (isActive ? 1.0 : 0.45);
+
+          featureTips2d.push({ i, x: px, y: py });
+
+          if (isActive) {
+            drawArrow(ctx, cx, cy, px, py, color, selectedFeature === i ? 3.5 : 2.6, alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          /* Label */
+          if (isActive || selectedFeature === i) {
+            const dirX = norm > 0.01 ? vec[0] / norm : 1;
+            const dirY = norm > 0.01 ? vec[1] / norm : 0;
+            const lx = px + dirX * 16;
+            const ly = py - dirY * 16;
+            ctx.save();
+            ctx.globalAlpha = isDimmed ? 0.28 : 1;
+            ctx.fillStyle = color;
+            ctx.font = "700 12px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`f${i}`, lx, ly);
+            ctx.restore();
+          }
+        });
+      }
+
+      function project3D(v) {
+        /* Rotate around Y (yaw) then X (pitch) */
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = v[0] * cy + v[2] * sy;
+        const z1 = -v[0] * sy + v[2] * cy;
+        const y2 = v[1] * cp - z1 * sp;
+        const z2 = v[1] * sp + z1 * cp;
+        const persp = 4.2 / (4.2 - z2);
+        return { x: x1 * persp, y: y2 * persp, z: z2 };
+      }
+
+      function render3D(snap) {
+        const W = 480;
+        const H = 400;
+        const ctx = setupHiDPI(polyCanvas, W, H);
+        const pal = theme();
+        const cx = W / 2;
+        const cy = H / 2;
+        const scale = 132;
+
+        ctx.clearRect(0, 0, W, H);
+
+        /* Draw 3 latitude/longitude reference rings on the unit sphere */
+        ctx.save();
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        for (let ring = 0; ring < 3; ring++) {
+          ctx.beginPath();
+          for (let k = 0; k <= 64; k++) {
+            const t = (k / 64) * Math.PI * 2;
+            let pt;
+            if (ring === 0) pt = [Math.cos(t), Math.sin(t), 0];
+            else if (ring === 1) pt = [Math.cos(t), 0, Math.sin(t)];
+            else pt = [0, Math.cos(t), Math.sin(t)];
+            const p = project3D(pt);
+            const sx = cx + p.x * scale;
+            const sy = cy - p.y * scale;
+            if (k === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        /* Coordinate neuron axes */
+        const axes = [
+          { v: [1.18, 0, 0], label: "N1" },
+          { v: [0, 1.18, 0], label: "N2" },
+          { v: [0, 0, 1.18], label: "N3" }
+        ];
+        axes.forEach((a) => {
+          const p = project3D(a.v);
+          const n = project3D([-a.v[0], -a.v[1], -a.v[2]]);
+          ctx.save();
+          ctx.strokeStyle = pal.faint;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx + n.x * scale, cy - n.y * scale);
+          ctx.lineTo(cx + p.x * scale, cy - p.y * scale);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pal.muted;
+          ctx.font = "600 11px 'JetBrains Mono', monospace";
+          ctx.fillText(a.label, cx + p.x * scale + 6, cy - p.y * scale);
+          ctx.restore();
+        });
+
+        /* Project all feature vectors */
+        const projected = snap.W.map((vec, i) => {
+          const p = project3D(vec);
+          return {
+            i,
+            vec,
+            norm: snap.norms[i],
+            px: cx + p.x * scale,
+            py: cy - p.y * scale,
+            z: p.z
+          };
+        });
+
+        /* Draw octahedral / polytope edges between non-antipodal active vertices */
+        const active = projected.filter((d) => d.norm > 0.2);
+        if (active.length >= 3) {
+          ctx.save();
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 1.3;
+          for (let a = 0; a < active.length; a++) {
+            for (let b = a + 1; b < active.length; b++) {
+              const va = active[a];
+              const vb = active[b];
+              const dot = (va.vec[0] * vb.vec[0] + va.vec[1] * vb.vec[1] + va.vec[2] * vb.vec[2]) / (va.norm * vb.norm);
+              /* Skip antipodal opposites (dot ~ -1) so we trace clean octahedron faces */
+              if (dot > -0.5) {
+                const avgZ = (va.z + vb.z) * 0.5;
+                ctx.globalAlpha = Math.max(0.18, Math.min(0.62, 0.36 + avgZ * 0.2));
+                ctx.beginPath();
+                ctx.moveTo(va.px, va.py);
+                ctx.lineTo(vb.px, vb.py);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        /* Depth-sort back to front */
+        const sorted = [...projected].sort((a, b) => a.z - b.z);
+        featureTips2d = [];
+        sorted.forEach((d) => {
+          const isActive = d.norm > 0.2;
+          const isDimmed = selectedFeature !== -1 && selectedFeature !== d.i;
+          const depthAlpha = Math.max(0.45, Math.min(1, 0.72 + d.z * 0.28));
+          const alpha = isDimmed ? 0.18 : (isActive ? depthAlpha : 0.35);
+          const color = pal.features[d.i % pal.features.length];
+
+          featureTips2d.push({ i: d.i, x: d.px, y: d.py });
+
+          if (isActive) {
+            drawArrow(ctx, cx, cy, d.px, d.py, color, selectedFeature === d.i ? 3.4 : 2.5, alpha);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(d.px, d.py, selectedFeature === d.i ? 5.5 : 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "700 12px 'JetBrains Mono', monospace";
+            const dx = d.px - cx;
+            const dy = d.py - cy;
+            const r = Math.hypot(dx, dy) || 1;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`f${d.i}`, d.px + (dx / r) * 14, d.py + (dy / r) * 14);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(d.px, d.py, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      function blendColor(hexA, hexB, t) {
+        const a = [parseInt(hexA.slice(1, 3), 16), parseInt(hexA.slice(3, 5), 16), parseInt(hexA.slice(5, 7), 16)];
+        const b = [parseInt(hexB.slice(1, 3), 16), parseInt(hexB.slice(3, 5), 16), parseInt(hexB.slice(5, 7), 16)];
+        const r = Math.round(a[0] + (b[0] - a[0]) * t);
+        const g = Math.round(a[1] + (b[1] - a[1]) * t);
+        const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+        return `rgb(${r}, ${g}, ${bl})`;
+      }
+
+      function renderGram(snap) {
+        const W = 460;
+        const H = 360;
+        const ctx = setupHiDPI(gramCanvas, W, H);
+        const pal = theme();
+        const n = snap.n_features;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const padLeft = 48;
+        const padTop = 34;
+        const size = Math.min(W - padLeft - 24, H - padTop - 20);
+        const cell = size / n;
+
+        gramCellRects = [];
+
+        /* Column & row labels */
+        ctx.font = "600 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < n; i++) {
+          const isSel = selectedFeature === i;
+          ctx.fillStyle = isSel ? pal.features[i % pal.features.length] : pal.muted;
+          ctx.fillText(`f${i}`, padLeft + i * cell + cell / 2, padTop - 16);
+          ctx.fillText(`f${i}`, padLeft - 22, padTop + i * cell + cell / 2);
+        }
+
+        const zeroBg = pal.surface;
+        const posMax = pal.accent;
+        const negMax = pal.rose;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const val = snap.gram[r][c];
+            const x = padLeft + c * cell;
+            const y = padTop + r * cell;
+            const mag = Math.min(1, Math.abs(val) / 1.3);
+            const fill = val >= 0
+              ? blendColor(zeroBg, posMax, mag * 0.78)
+              : blendColor(zeroBg, negMax, mag * 0.78);
+
+            const isHighlightedRowCol = selectedFeature === -1 || selectedFeature === r || selectedFeature === c;
+
+            ctx.save();
+            ctx.globalAlpha = isHighlightedRowCol ? 1 : 0.3;
+            ctx.fillStyle = fill;
+            ctx.fillRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+
+            ctx.strokeStyle = (selectedFeature === r && selectedFeature === c) ? pal.ink : pal.border;
+            ctx.lineWidth = (selectedFeature === r && selectedFeature === c) ? 2 : 1;
+            ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+
+            const textDark = mag > 0.45 ? "#ffffff" : pal.ink;
+            ctx.fillStyle = textDark;
+            ctx.font = n <= 5 ? "600 12px 'JetBrains Mono', monospace" : "600 11px 'JetBrains Mono', monospace";
+            ctx.fillText(val.toFixed(2), x + cell / 2, y + cell / 2);
+            ctx.restore();
+
+            gramCellRects.push({ r, c, x, y, w: cell, h: cell });
+          }
+        }
+      }
+
+      function renderAll() {
+        const snap = currentSnap();
+        updateMetrics(snap);
+        if (mode === "2d") render2D(snap);
+        else render3D(snap);
+        renderGram(snap);
+      }
+
+      function syncControlsAndRender() {
+        const is2d = mode === "2d";
+        mode2dBtn.classList.toggle("active", is2d);
+        mode2dBtn.setAttribute("aria-selected", String(is2d));
+        mode3dBtn.classList.toggle("active", !is2d);
+        mode3dBtn.setAttribute("aria-selected", String(!is2d));
+
+        studioSubtitle.textContent = is2d
+          ? "5 sparse features compressed into 2 hidden neurons (real trained weights)"
+          : "6 sparse features compressed into 3 hidden neurons (real trained weights)";
+        leftPanelTitle.textContent = is2d
+          ? "Learned weight vectors W_i in 2D neuron space"
+          : "Learned weight vectors W_i in 3D neuron space";
+        leftPanelHint.textContent = is2d
+          ? "Click a feature vector to inspect"
+          : "Drag canvas to rotate · Click tip to inspect";
+
+        polyCanvas.classList.toggle("canvas-interactive", !is2d);
+        resetViewBtn.style.display = is2d ? "none" : "inline-flex";
+
+        selectedFeature = -1;
+        buildTicks();
+        renderAll();
+      }
+
+      /* Event wiring */
+      mode2dBtn.addEventListener("click", () => {
+        if (mode === "2d") return;
+        mode = "2d";
+        syncControlsAndRender();
+      });
+
+      mode3dBtn.addEventListener("click", () => {
+        if (mode === "3d") return;
+        mode = "3d";
+        syncControlsAndRender();
+      });
+
+      slider.addEventListener("input", () => {
+        const next = Number(slider.value);
+        if (mode === "2d") snapIdx2d = next; else snapIdx3d = next;
+        buildTicks();
+        renderAll();
+      });
+
+      clearSelectBtn.addEventListener("click", () => {
+        selectedFeature = -1;
+        renderAll();
+      });
+
+      resetViewBtn.addEventListener("click", () => {
+        yaw = 0.65;
+        pitch = 0.42;
+        renderAll();
+      });
+
+      /* Pointer drag for 3D rotation + click to select feature */
+      let pointerDownPos = null;
+      polyCanvas.addEventListener("pointerdown", (e) => {
+        const rect = polyCanvas.getBoundingClientRect();
+        lastX = e.clientX;
+        lastY = e.clientY;
+        pointerDownPos = { x: e.clientX - rect.left, y: e.clientY - rect.top, moved: false };
+        if (mode === "3d") {
+          dragging = true;
+          polyCanvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      polyCanvas.addEventListener("pointermove", (e) => {
+        if (!dragging || mode !== "3d") return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 2 && pointerDownPos) pointerDownPos.moved = true;
+        yaw += dx * 0.01;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.01));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        render3D(currentSnap());
+      });
+
+      polyCanvas.addEventListener("pointerup", (e) => {
+        if (dragging) {
+          dragging = false;
+          try { polyCanvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+        if (pointerDownPos && !pointerDownPos.moved) {
+          const rect = polyCanvas.getBoundingClientRect();
+          const cx = (e.clientX - rect.left) * (480 / rect.width);
+          const cy = (e.clientY - rect.top) * (400 / rect.height);
+          let best = -1;
+          let bestDist = 26;
+          featureTips2d.forEach((tip) => {
+            const dist = Math.hypot(tip.x - cx, tip.y - cy);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = tip.i;
+            }
+          });
+          selectedFeature = (best !== -1 && selectedFeature !== best) ? best : -1;
+          renderAll();
+        }
+        pointerDownPos = null;
+      });
+
+      gramCanvas.addEventListener("click", (e) => {
+        const rect = gramCanvas.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) * (460 / rect.width);
+        const cy = (e.clientY - rect.top) * (360 / rect.height);
+        const hit = gramCellRects.find((cell) => cx >= cell.x && cx <= cell.x + cell.w && cy >= cell.y && cy <= cell.y + cell.h);
+        if (!hit) {
+          selectedFeature = -1;
+        } else {
+          selectedFeature = selectedFeature === hit.r ? -1 : hit.r;
+        }
+        renderAll();
+      });
+
+      /* Theme & resize reactivity */
+      window.addEventListener("course-theme-change", renderAll);
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") renderAll();
+      });
+
+      syncControlsAndRender();
+    })();
+  </script>
+</body>
+</html>

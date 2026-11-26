@@ -1,0 +1,718 @@
+{
+  "01_zoom_in": {
+    "path": "papers/foundational/distill-zoom-in-circuits/article.md",
+    "exists": true,
+    "size_kb": 42,
+    "headings": [
+      "Zoom In: An Introduction to Circuits",
+      "Three Speculative Claims",
+      "Claim 1: Features",
+      "Example 1: Curve Detectors",
+      "Example 2: High-Low Frequency Detectors",
+      "Example 3: Pose-Invariant Dog Head Detector",
+      "Polysemantic Neurons",
+      "Claim 2: Circuits",
+      "Circuit 1: Curve Detectors",
+      "Circuit 2: Oriented Dog Head Detection",
+      "Circuit 3: Cars in Superposition",
+      "Circuit Motifs",
+      "Claim 3: Universality",
+      "Curve detectors"
+    ]
+  },
+  "01_math_framework": {
+    "path": "papers/anthropic/engineering-challenges-interpretability/full_paper_3.md",
+    "exists": true,
+    "size_kb": 3793,
+    "headings": [
+      "A Mathematical Framework for Transformer Circuits",
+      "Summary\u00a0of Results",
+      "Transformer Overview",
+      "Model Simplifications",
+      "High-Level Architecture",
+      "Virtual Weights and the Residual Stream as a Communication Channel",
+      "Attention Heads are Independent and Additive",
+      "Attention Heads as Information Movement",
+      "Zero-Layer Transformers",
+      "One-Layer Attention-Only Transformers",
+      "The Path Expansion Trick",
+      "Splitting Attention Head terms into Query-Key and Output-Value Circuits",
+      "Interpretation as Skip-Trigrams",
+      "Summarizing OV/QK Matrices"
+    ]
+  },
+  "02_induction": {
+    "path": "papers/anthropic/transformer-circuits/2022-in-context-learning-and-induction-heads/article.md",
+    "exists": true,
+    "size_kb": 3293,
+    "headings": [
+      "In-context Learning and Induction Heads",
+      "[Key Concepts](#key-concepts)",
+      "[In-context Learning](#in-context-learning-key-concept)",
+      "[Induction Heads](#definition-of-induction-heads)",
+      "[Per-Token Loss Analysis](#per-token-loss-intro)",
+      "[Arguments that induction heads are the mechanism for the majority of in-context learning.",
+      "[Argument 1: Transformer language models undergo a \u201cphase change\u201d during training, during ",
+      "[Looking at the Phase Change More Closely](#phase-change-more-closely)",
+      "[Assessing the Evidence](#assessing-the-evidence)",
+      "[Argument 2: When we change the transformer architecture in a way that shifts when inducti",
+      "[Argument 3: When we directly \u201cknock out\u201d induction heads in small models at test-time, th",
+      "[Argument 4: Despite being defined narrowly as copying random sequences, induction heads c",
+      "[Behavior 1: Literal sequence copying](#copying-literal-text)",
+      "[Behavior 2: Translation](#performing-translation)"
+    ]
+  },
+  "02_ioi": {
+    "path": "papers/redwood/interpretability-in-the-wild-ioi/article.md",
+    "exists": true,
+    "size_kb": 95,
+    "headings": [
+      "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+      "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+      "1 Introduction",
+      "2 Background",
+      "2.1 Circuits and Knockouts",
+      "3 Discovering the Circuit",
+      "3.1 Which heads directly affect the output? (Name Mover Heads)",
+      "3.2 Which heads affect the Name Mover Heads\u2019 attention? (S-Inhibition Heads)",
+      "3.3 Which heads affect S-Inhibition values?",
+      "3.4 Did we miss anything? The Story of the Backup Name Movers Heads",
+      "4 Experimental validation",
+      "4.1 Completeness",
+      "4.2 Minimality",
+      "4.3 Comparison with a baseline circuit"
+    ]
+  },
+  "02_patching": {
+    "path": "papers/foundational/activation-patching-best-practices/article.md",
+    "exists": true,
+    "size_kb": 99,
+    "headings": [
+      "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods",
+      "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods",
+      "1 Introduction",
+      "2 Background",
+      "2.1 Activation patching",
+      "2.2 Problem settings",
+      "3 Corruption methods",
+      "3.1 Results on corruption methods",
+      "3.2 Evidence for OOD behavior in Gaussian noise corruption",
+      "4 Evaluation Metrics",
+      "4.1 Localizing factual recall with logit difference",
+      "4.2 Circuit discovery with probability",
+      "5 Sliding window patching",
+      "6 Discussion and recommendations"
+    ]
+  },
+  "03_grokking": {
+    "path": "papers/deepmind/progress-measures-grokking/article.md",
+    "exists": true,
+    "size_kb": 145,
+    "headings": [
+      "Progress measures for grokking via mechanistic interpretability",
+      "Progress measures for grokking via mechanistic interpretability",
+      "1 Introduction",
+      "2 Related Work",
+      "3 Setup and Background",
+      "3.1 The Fourier multiplication algorithm",
+      "4 Reverse engineering a one-layer transformer",
+      "4.1 Suggestive evidence: surprising periodicity",
+      "4.2 Mechanistic Evidence: Composing Model Weights",
+      "4.3 Zooming In: Approximating Neurons with Sines and Cosines",
+      "4.4 Correctness checks: ablations",
+      "5 Understanding grokking behavior using progress measures",
+      "5.1 Progress measures",
+      "5.2 Phases of grokking: memorization, circuit formation, and cleanup"
+    ]
+  },
+  "03_othello": {
+    "path": "papers/foundational/othello-gpt-world-representations/article.md",
+    "exists": true,
+    "size_kb": 64,
+    "headings": [
+      "Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task (Ot",
+      "Emergent world representations: Exploring a sequence model trained on a synthetic task",
+      "1 Introduction",
+      "1.1 The game of Othello as testbed for interpretability",
+      "2 \u201cLanguage modeling\u201d of Othello game transcripts",
+      "2.1 Datasets: \u201cChampionship\u201d and \u201cSynthetic\u201d",
+      "2.2 Model and Training",
+      "2.3 Othello-GPT Usually Predicts Legal Moves",
+      "3 Exploring Internal Representations with Probes",
+      "3.1 Linear Probes Have High Error Rates",
+      "3.2 Nonlinear Probes Have Lower Error Rates",
+      "4 Validating Probes with Interventional Experiments",
+      "4.1 Intervention Technique",
+      "4.2 Evidence for a Causal Role for the Representation"
+    ]
+  },
+  "03_tuned_lens": {
+    "path": "papers/foundational/tuned-lens/article.md",
+    "exists": true,
+    "size_kb": 116,
+    "headings": [
+      "Eliciting Latent Predictions from Transformers with the Tuned Lens",
+      "Eliciting Latent Predictions from Transformers with the Tuned Lens",
+      "1 Introduction",
+      "2 The Logit Lens",
+      "3 The Tuned Lens",
+      "4 Measuring Causal Fidelity",
+      "4.1 Causal basis extraction",
+      "4.2 Stimulus-response alignment",
+      "5 Applications",
+      "5.1 Eliciting Secret Knowledge from Language Models",
+      "5.2 Extending *Overthinking the Truth*",
+      "5.3 Detecting Prompt Injections",
+      "5.4 Measuring Example Difficulty",
+      "6 Discussion"
+    ]
+  },
+  "04_superposition": {
+    "path": "papers/anthropic/engineering-challenges-interpretability/full_paper_4.md",
+    "exists": true,
+    "size_kb": 7145,
+    "headings": [
+      "Toy Models of Superposition",
+      "[Definitions and Motivation: Features, Directions, and Superposition](#motivation)",
+      "[Empirical Phenomena](#motivation-empirical)",
+      "[What are Features?](#motivation-features)",
+      "[Features as Directions](#motivation-directions)",
+      "[Privileged vs Non-privileged Bases](#motivation-privileged)",
+      "[The Superposition Hypothesis](#motivation-superposition)",
+      "[Summary: A Hierarchy of Feature Properties](#motivation-summary)",
+      "[Demonstrating Superposition](#demonstrating)",
+      "[Experiment Setup](#demonstrating-setup)",
+      "[Basic Results](#demonstrating-basic-results)",
+      "[Mathematical Understanding](#demonstrating-math)",
+      "[Superposition as a Phase Change](#phase-change)",
+      "[The Geometry of Superposition](#geometry)"
+    ]
+  },
+  "04_linear_rep": {
+    "path": "papers/foundational/linear-representation-hypothesis/article.md",
+    "exists": true,
+    "size_kb": 108,
+    "headings": [
+      "The Linear Representation Hypothesis and the Geometry of Large Language Models",
+      "The Linear Representation Hypothesis and the Geometry of Large Language Models",
+      "1 Introduction",
+      "2 The Linear Representation Hypothesis",
+      "2.1 Concepts",
+      "2.2 Unembedding Representations and Measurement",
+      "2.3 Embedding Representations and Intervention",
+      "3 Inner Product for Language Model Representations",
+      "3.1 Causal Inner Products",
+      "3.2 An Explicit Form for Causal Inner Product",
+      "4 Experiments",
+      "5 Discussion and Related Work",
+      "Acknowledgements",
+      "References"
+    ]
+  },
+  "05_monosemanticity": {
+    "path": "papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/full_paper_monosemantic-features.md",
+    "exists": true,
+    "size_kb": 17577,
+    "headings": [
+      "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning",
+      "Summary of Results",
+      "[Problem Setup](#problem-setup)",
+      "[Features as a Decomposition](#problem-setup-decomposition)",
+      "[What makes a good decomposition?](#problem-setup-good-decomposition)",
+      "[Why not use architectural approaches?](#why-not-architectures)",
+      "[Using Sparse Autoencoders To Find Good Decompositions](#setup-autoencoder-motivation)",
+      "[Sparse Autoencoder Setup](#setup-autoencoder)",
+      "[The (one-layer) model we're studying](#setup-transformer)",
+      "[Notation for Features](#setup-notation)",
+      "[Interface for Exploring Features](#setup-interface)",
+      "[Detailed Investigations of Individual Features](#feature-analysis)",
+      "[Arabic Script Feature](#feature-arabic)",
+      "[DNA Feature](#feature-dna)"
+    ]
+  },
+  "05_eleuther_sae": {
+    "path": "papers/eleuther/saes-highly-interpretable-features/article.md",
+    "exists": true,
+    "size_kb": 64,
+    "headings": [
+      "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+      "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+      "1 Introduction",
+      "2 Taking Features out of Superposition with Sparse Dictionary Learning",
+      "3 Interpreting Dictionary Features",
+      "3.1 Interpretability at Scale",
+      "3.2 Sparse dictionary features are more interpretable than baselines",
+      "4 Identifying Causally-Important Dictionary Features for Indirect Object Identification",
+      "4.1 Adapting activation patching to dictionary features",
+      "4.2 Precise Localisation of IOI Dictionary Features",
+      "5 Case Studies",
+      "5.1 Input: Dictionary Features are Highly Monosemantic",
+      "5.2 Output: Dictionary Features have Intuitive Effects on the Logits",
+      "5.3 Intermediate Features: Dictionary Features Allow Automatic Circuit Detection"
+    ]
+  },
+  "06_mapping_mind": {
+    "path": "papers/anthropic/mapping-mind-language-model/full_paper.md",
+    "exists": true,
+    "size_kb": 14611,
+    "headings": [
+      "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
+      "[Scaling Dictionary Learning to Claude 3 Sonnet](#scaling-to-sonnet)",
+      "[Sparse Autoencoders](#scaling-sparse-autoencoders)",
+      "[Our SAE experiments](#scaling-sae-experiments)",
+      "[Scaling Laws](#scaling-scaling-laws)",
+      "[Assessing Feature Interpretability](#assessing-interp)",
+      "[Four Examples of Interpretable Features](#assessing-tour)",
+      "[Sophisticated Features](#assessing-sophisticated)",
+      "[Features vs. Neurons](#assessing-features-v-neurons)",
+      "[Feature Survey](#feature-survey)",
+      "[Exploring Feature Neighborhoods](#feature-survey-neighborhoods)",
+      "[Feature Completeness](#feature-survey-completeness)",
+      "[Feature Categories](#feature-survey-categories)",
+      "[Features as Computational Intermediates](#computational)"
+    ]
+  },
+  "06_golden_gate": {
+    "path": "papers/anthropic/golden-gate-claude/article.md",
+    "exists": true,
+    "size_kb": 3,
+    "headings": [
+      "Golden Gate Claude"
+    ]
+  },
+  "06_openai_sae": {
+    "path": "papers/openai/scaling-evaluating-saes/article.md",
+    "exists": true,
+    "size_kb": 105,
+    "headings": [
+      "Scaling and evaluating sparse autoencoders",
+      "Scaling and evaluating sparse autoencoders",
+      "1 Introduction",
+      "2 Methods",
+      "2.1 Setup",
+      "2.2 Baseline: ReLU autoencoders",
+      "2.3 TopK activation function",
+      "2.4 Preventing dead latents",
+      "3 Scaling laws",
+      "3.1 Number of latents",
+      "3.2 Subject model size Ls\u200b(N)L\\_{s}(N)",
+      "4 Evaluation",
+      "4.1 Downstream loss",
+      "4.2 Recovering known features with 1d probes"
+    ]
+  },
+  "06_jumprelu": {
+    "path": "papers/deepmind/jumprelu-sparse-autoencoders/article.md",
+    "exists": true,
+    "size_kb": 98,
+    "headings": [
+      "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders",
+      "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders",
+      "1 Introduction",
+      "2 Preliminaries",
+      "3 JumpReLU SAEs",
+      "4 How STEs enable training through the jump",
+      "5 Evaluation",
+      "5.1 Evaluating the sparsity-fidelity trade-off",
+      "5.2 Feature activation frequencies",
+      "5.3 Interpretability of SAE features",
+      "6 Related work",
+      "7 Discussion",
+      "8 Acknowledgements",
+      "9 Author contributions"
+    ]
+  },
+  "06_gemma_scope": {
+    "path": "papers/deepmind/gemma-scope/article.md",
+    "exists": true,
+    "size_kb": 83,
+    "headings": [
+      "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2",
+      "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2",
+      "1 Introduction",
+      "2 Preliminaries",
+      "2.1 Sparse autoencoders",
+      "2.2 JumpReLU SAEs",
+      "3 Training details",
+      "3.1 Data",
+      "3.2 Hyperparameters",
+      "3.3 Infrastructure",
+      "4 Evaluation",
+      "4.1 Evaluating the sparsity-fidelity trade-off",
+      "4.2 Impact of sequence position",
+      "4.3 Studying the effect of SAE width"
+    ]
+  },
+  "06_saebench": {
+    "path": "papers/foundational/saebench/article.md",
+    "exists": true,
+    "size_kb": 99,
+    "headings": [
+      "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretabi",
+      "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretabi",
+      "1 Introduction",
+      "2 Related work",
+      "2.1 SAEs for Interpretability",
+      "2.2 SAE Evaluations",
+      "3 SAEBench: A Comprehensive Benchmark",
+      "3.1 Metrics",
+      "3.2 Existing Metrics",
+      "3.3 Adapted Metrics",
+      "3.4 Novel Metrics",
+      "3.5 Practitioner\u2019s Guide",
+      "4 Results",
+      "4.1 Comparing SAE Architectures"
+    ]
+  },
+  "06_absorption": {
+    "path": "papers/foundational/feature-absorption-saes/article.md",
+    "exists": true,
+    "size_kb": 117,
+    "headings": [
+      "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders",
+      "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders",
+      "1 Introduction",
+      "2 Background",
+      "3 Toy models of feature absorption",
+      "4 Experimental setup",
+      "5 Results",
+      "5.1 Do SAEs learn latents that track first letter information?",
+      "5.2 Why do SAE latents underperform?",
+      "5.3 Measuring feature splitting and feature absorption",
+      "6 Related work",
+      "7 Discussion",
+      "Acknowledgments and Disclosure of Funding",
+      "References"
+    ]
+  },
+  "06_matryoshka": {
+    "path": "papers/foundational/matryoshka-saes/article.md",
+    "exists": true,
+    "size_kb": 70,
+    "headings": [
+      "Learning Multi-Level Features with Matryoshka Sparse Autoencoders",
+      "Learning Multi-Level Features with Matryoshka Sparse Autoencoders",
+      "1 Introduction",
+      "2 Background",
+      "2.1 Interpretability with Sparse Autoencoders",
+      "2.2 Challenges in Scaling SAEs",
+      "2.3 Matryoshka Representation Learning",
+      "3 Matryoshka Sparse Autoencoders",
+      "3.1 Training Objective",
+      "3.2 BatchTopK Activation Function",
+      "4 Experiments",
+      "4.1 Toy Model Demonstration of Feature Absorption",
+      "4.2 TinyStories Investigation",
+      "4.3 Larger-Scale Validation with Gemma-2-2B"
+    ]
+  },
+  "07_transcoders": {
+    "path": "papers/redwood/transcoders-feature-circuits/article.md",
+    "exists": true,
+    "size_kb": 127,
+    "headings": [
+      "Transcoders Find Interpretable LLM Feature Circuits",
+      "Transcoders Find Interpretable LLM Feature Circuits",
+      "1 Introduction",
+      "2 Transformers preliminaries",
+      "3 Transcoders",
+      "3.1 Architecture and training",
+      "3.2 Circuit analysis with transcoders",
+      "4 Comparison with SAEs",
+      "4.1 Blind interpretability comparison of transcoders to SAEs",
+      "4.2 Quantitative comparison of transcoders to SAEs",
+      "5 Circuit analysis case studies",
+      "5.1 Blind case study: reverse-engineering a feature",
+      "5.2 Analyzing the GPT2-small \u201cgreater-than\u201d circuit",
+      "6 Related work"
+    ]
+  },
+  "07_sfc": {
+    "path": "papers/foundational/sparse-feature-circuits/article.md",
+    "exists": true,
+    "size_kb": 137,
+    "headings": [
+      "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language M",
+      "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language M",
+      "1 Introduction",
+      "2 Formulation",
+      "3 Sparse Feature Circuit Discovery",
+      "3.1 Method",
+      "3.2 Discovering and Evaluating Sparse Feature Circuits for Subject-Verb Agreement",
+      "3.3 Case study: Subject-verb agreement across a relative clause",
+      "4 Application: Removing unintended signals from a classifier without disambiguating labels",
+      "5 Unsupervised Circuit Discovery at Scale",
+      "6 Related Work",
+      "7 Conclusion",
+      "8 Limitations",
+      "Reproducibility"
+    ]
+  },
+  "07_biology": {
+    "path": "papers/anthropic/tracing-thoughts-language-model/full_paper_biology.md",
+    "exists": true,
+    "size_kb": 164,
+    "headings": [
+      "On the Biology of a Large Language Model",
+      "[Introduction](#introduction)",
+      "A note on our approach and its limitations",
+      "[Method Overview](#method-overview)",
+      "[Introductory Example: Multi-step Reasoning](#dives-tracing)",
+      "[Validation with Inhibition Experiments](#dives-tracing-inhibition)",
+      "[Swapping Alternative Features](#dives-tracing-swap)",
+      "[Planning in Poems](#dives-poems)",
+      "[Planned Words Features and their Mechanistic Role](#dives-planned-words)",
+      "[Planning Features Only Matter at the Planning Location](#dives-poem-location)",
+      "[Planned Words Influence Intermediate Words](#dives-planned-intermediate)",
+      "[Planned Words Determine Sentence Structure](#dives-planned-structure)",
+      "[Multilingual Circuits](#dives-multilingual)",
+      "[Editing the Operation: Antonyms to Synonyms](#dives-multilingual-edit-operation)"
+    ]
+  },
+  "07_methods": {
+    "path": "papers/anthropic/tracing-thoughts-language-model/full_paper_methods.md",
+    "exists": true,
+    "size_kb": 136,
+    "headings": [
+      "Circuit Tracing: Revealing Computational Graphs in Language Models",
+      "[Introduction](#introduction)",
+      "[Building an Interpretable Replacement Model](#building)",
+      "[Architecture](#building-architecture)",
+      "[From Cross-Layer Transcoder to Replacement Model](#building-replacement)",
+      "[The Local Replacement Model](#building-local-replacement)",
+      "[Attribution Graphs](#graphs)",
+      "[Constructing an Attribution Graph for a Prompt](#graphs-constructing)",
+      "[Learning from Attribution Graphs](#graphs-tutorial)",
+      "[Understanding and Labeling Features](#graphs-tutorial-features)",
+      "[Grouping Features into Supernodes](#graphs-tutorial-supernodes)",
+      "[Validating Attribution Graph Hypotheses with Interventions](#graphs-interventions)",
+      "[Localizing Important Layers](#graphs-per-layer)",
+      "[Factual Recall Case Study](#graphs-factual-recall)"
+    ]
+  },
+  "08_weight_sparse": {
+    "path": "papers/openai/weight-sparse-transformers/article.md",
+    "exists": true,
+    "size_kb": 106,
+    "headings": [
+      "Weight-sparse transformers have interpretable circuits",
+      "Weight-sparse transformers have interpretable circuits",
+      "1 Introduction",
+      "2 Methods",
+      "2.1 Sparse Training",
+      "2.2 Measuring interpretability",
+      "2.3 Bridges",
+      "3 Results",
+      "3.1 Weight sparsity improves interpretability",
+      "3.2 Qualitative circuit investigations",
+      "3.3 Using bridges to extract circuits from existing models",
+      "4 Discussion",
+      "5 Limitations and Future Work",
+      "6 Related Work"
+    ]
+  },
+  "09_probes": {
+    "path": "papers/anthropic/probes-catch-sleeper-agents/article.md",
+    "exists": true,
+    "size_kb": 29,
+    "headings": [
+      "Simple probes can catch sleeper agents",
+      "*This \u201cAlignment Note\u201d presents some early-stage research from the Anthropic Alignment Sci",
+      "Summary",
+      "Introduction",
+      "Methods",
+      "Results",
+      "Ablations",
+      "Why does such a simple method work at all?",
+      "Related work",
+      "Future work",
+      "Footnotes",
+      "Authors & acknowledgements",
+      "Contributors",
+      "Acknowledgements"
+    ]
+  },
+  "09_dm_neg": {
+    "path": "papers/deepmind/negative-results-saes-downstream/article.md",
+    "exists": true,
+    "size_kb": 16,
+    "headings": [
+      "Negative Results for Sparse Autoencoders on Downstream Tasks and Deprioritising SAE Resear",
+      "Negative Results for Sparse Autoencoders On Downstream Tasks and Deprioritising SAE Resear",
+      "TL;DR",
+      "Introduction",
+      "Motivation",
+      "Our Task",
+      "Conclusions and Strategic Updates"
+    ]
+  },
+  "09_crosscoder": {
+    "path": "papers/anthropic/crosscoder-model-diffing/full_paper.md",
+    "exists": true,
+    "size_kb": 1224,
+    "headings": [
+      "Insights on Crosscoder Model Diffing",
+      "Introduction and summary",
+      "Empirical observations when diffing real models",
+      "A toy model of crosscoder diffing",
+      "A small variation can render interpretable model-exclusive features",
+      "Conclusions and outlook"
+    ]
+  },
+  "09_auditing": {
+    "path": "papers/anthropic/auditing-hidden-objectives/article.md",
+    "exists": true,
+    "size_kb": 19,
+    "headings": [
+      "Auditing language models for hidden objectives",
+      "*A new paper from the Anthropic Alignment Science and Interpretability teams studies **ali",
+      "Training a language model with a hidden objective",
+      "A blind auditing game",
+      "Alignment auditing techniques",
+      "Turning the model against itself",
+      "How much does AI interpretability help?",
+      "Conclusion",
+      "Join our team"
+    ]
+  },
+  "09_diff_tool": {
+    "path": "papers/anthropic/diff-tool/article.md",
+    "exists": true,
+    "size_kb": 14,
+    "headings": [
+      "A \"diff\" tool for AI models",
+      "Related articles",
+      "A bilingual dictionary for AI models",
+      "Steering the model",
+      "Critical behavioral differences between major open-weight AI models",
+      "Llama-3.1-8B-Instruct vs Qwen3-8B",
+      "GPT-OSS-20B vs DeepSeek-R1-0528-Qwen3-8B",
+      "Conclusion",
+      "Footnotes",
+      "Authors & acknowledgements",
+      "Acknowledgements"
+    ]
+  },
+  "10_persona": {
+    "path": "papers/anthropic/persona-vectors/article.md",
+    "exists": true,
+    "size_kb": 13,
+    "headings": [
+      "Persona vectors: Controlling character traits",
+      "Related articles",
+      "Extracting persona vectors",
+      "What can we do with persona vectors?",
+      "1. Monitoring personality shifts during deployment",
+      "2. Mitigating undesirable personality shifts from training",
+      "3. Flagging problematic training data",
+      "Conclusion",
+      "Authors & acknowledgements",
+      "Acknowledgements"
+    ]
+  },
+  "10_assistant_axis": {
+    "path": "papers/anthropic/assistant-axis/article.md",
+    "exists": true,
+    "size_kb": 22,
+    "headings": [
+      "The assistant axis",
+      "Related articles",
+      "Mapping out persona space",
+      "The Assistant Axis controls persona susceptibility",
+      "###",
+      "###",
+      "Defending against persona-based jailbreaks",
+      "###",
+      "###",
+      "Persona drift happens naturally",
+      "Harmful effects of persona drift",
+      "Naturalistic case studies",
+      "Implications",
+      "Research demonstration"
+    ]
+  },
+  "10_emotions": {
+    "path": "papers/anthropic/emotion-concepts-function/article.md",
+    "exists": true,
+    "size_kb": 21,
+    "headings": [
+      "Emotion concepts in a large language model",
+      "Related articles",
+      "Why would an AI model represent emotions?",
+      "Uncovering emotion representations",
+      "Examples of emotion vector activations",
+      "Case study: Blackmail",
+      "Case study: Reward hacking",
+      "Discussion",
+      "The case for taking anthropomorphic reasoning seriously",
+      "Toward models with healthier psychology"
+    ]
+  },
+  "10_introspection": {
+    "path": "papers/anthropic/introspection/article.md",
+    "exists": true,
+    "size_kb": 25,
+    "headings": [
+      "Emergent introspective awareness in LLMs",
+      "Related articles",
+      "What does it mean for an AI to introspect?",
+      "Testing introspection with concept injection",
+      "Introspection for detecting unusual outputs",
+      "Intentional control of internal states",
+      "Conclusions and caveats",
+      "Frequently Asked Questions"
+    ]
+  },
+  "10_nla": {
+    "path": "papers/anthropic/natural-language-autoencoders/article.md",
+    "exists": true,
+    "size_kb": 13,
+    "headings": [
+      "Natural Language Autoencoders",
+      "Related articles",
+      "What is a natural language autoencoder?",
+      "Understanding what Claude thinks but doesn\u2019t say",
+      "Discovering hidden motivations",
+      "The future of NLAs"
+    ]
+  },
+  "10_workspace": {
+    "path": "papers/anthropic/global-workspace/article.md",
+    "exists": true,
+    "size_kb": 34,
+    "headings": [
+      "A global workspace in language models",
+      "Related articles",
+      "How we found the J-space",
+      "Claude reports what\u2019s in its J-space",
+      "Claude can control its J-space on request",
+      "Claude thinks in its J-space",
+      "Claude\u2019s automatic processing skips the J-space",
+      "Monitoring Claude\u2019s thoughts for misbehavior",
+      "Other results",
+      "What about consciousness?",
+      "External commentary"
+    ]
+  },
+  "10_open_problems": {
+    "path": "papers/foundational/open-problems-mech-interp/article.md",
+    "exists": true,
+    "size_kb": 347,
+    "headings": [
+      "Open Problems in Mechanistic Interpretability",
+      "Open Problems in Mechanistic Interpretability",
+      "1 Introduction",
+      "1.1 The focus of this review: Open problems and the future of mechanistic interpretability",
+      "1.2 Types of open problems",
+      "2 Open problems in mechanistic interpretability methods and foundations",
+      "2.1 Reverse engineering: Identifying the roles of network components",
+      "2.2 Concept-based interpretability: Identifying components for given roles",
+      "2.3 Proceduralizing mechanistic interpretability into circuit discovery pipelines: A case ",
+      "2.4 Automating steps in mechanistic interpretability research",
+      "3 Open problems in applications of mechanistic interpretability",
+      "3.1 Axes of mechanistic interpretability progress.",
+      "3.2 Using mechanistic interpretability for better monitoring and auditing of AI systems fo",
+      "3.3 Using mechanistic interpretability for better predictions about AI systems"
+    ]
+  }
+}

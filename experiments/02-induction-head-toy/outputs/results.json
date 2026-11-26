@@ -1,0 +1,161 @@
+{
+  "clean": {
+    "tokens": [
+      "The",
+      "cat",
+      "named",
+      "Pixel",
+      "loves",
+      "tuna",
+      ".",
+      "Later",
+      ",",
+      "Pixel"
+    ],
+    "ablate_layer0": false,
+    "ablate_layer1": false,
+    "attn_l0_last_row": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9996,
+      0.0
+    ],
+    "attn_l1_last_row": [
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.997,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003
+    ],
+    "predicted_next": "loves",
+    "predicted_prob": 0.948,
+    "all_probs": {
+      ",": 0.0065,
+      ".": 0.0065,
+      "Later": 0.0065,
+      "Pixel": 0.0065,
+      "The": 0.0065,
+      "cat": 0.0065,
+      "loves": 0.948,
+      "named": 0.0065,
+      "tuna": 0.0065
+    }
+  },
+  "ablate_l0": {
+    "tokens": [
+      "The",
+      "cat",
+      "named",
+      "Pixel",
+      "loves",
+      "tuna",
+      ".",
+      "Later",
+      ",",
+      "Pixel"
+    ],
+    "ablate_layer0": true,
+    "ablate_layer1": false,
+    "attn_l0_last_row": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9996,
+      0.0
+    ],
+    "attn_l1_last_row": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "predicted_next": "Pixel",
+    "predicted_prob": 0.1709,
+    "all_probs": {
+      ",": 0.1036,
+      ".": 0.1036,
+      "Later": 0.1036,
+      "Pixel": 0.1709,
+      "The": 0.1036,
+      "cat": 0.1036,
+      "loves": 0.1036,
+      "named": 0.1036,
+      "tuna": 0.1036
+    }
+  },
+  "ablate_l1": {
+    "tokens": [
+      "The",
+      "cat",
+      "named",
+      "Pixel",
+      "loves",
+      "tuna",
+      ".",
+      "Later",
+      ",",
+      "Pixel"
+    ],
+    "ablate_layer0": false,
+    "ablate_layer1": true,
+    "attn_l0_last_row": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9996,
+      0.0
+    ],
+    "attn_l1_last_row": [
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.997,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003
+    ],
+    "predicted_next": ",",
+    "predicted_prob": 0.1111,
+    "all_probs": {
+      ",": 0.1111,
+      ".": 0.1111,
+      "Later": 0.1111,
+      "Pixel": 0.1111,
+      "The": 0.1111,
+      "cat": 0.1111,
+      "loves": 0.1111,
+      "named": 0.1111,
+      "tuna": 0.1111
+    }
+  }
+}

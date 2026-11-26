@@ -1,6 +1,6 @@
 # Interpretability Paper Catalog
 
-> Auto-generated on `2026-11-26 17:31 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
+> Auto-generated on `2026-11-26 18:02 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
 
 - **Total papers archived**: 83
 - **Linked full technical papers**: 24

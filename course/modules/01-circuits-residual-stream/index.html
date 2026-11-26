@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Seeing Inside Networks: Circuits and the Residual Stream | Mech Interp Atlas</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    /* Module-local optical lab layout refinements */
+    .lab-controls-split {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .token-picker-bar {
+      margin: 0;
+    }
+
+    .head-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .head-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .head-toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .head-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .head-swatch.h1 {
+      background: var(--amber);
+    }
+
+    .head-swatch.h2 {
+      background: var(--violet);
+    }
+
+    .subspace-ledger {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .ledger-row {
+      padding-left: 0.85rem;
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .ledger-row.base {
+      border-left-color: var(--accent);
+    }
+
+    .ledger-row.h1 {
+      border-left-color: var(--amber);
+    }
+
+    .ledger-row.h2 {
+      border-left-color: var(--violet);
+    }
+
+    .ledger-row.inactive {
+      opacity: 0.48;
+    }
+
+    .ledger-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ledger-desc {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    .panel-heading {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 0.75rem;
+    }
+
+    .svg-token-node {
+      cursor: pointer;
+    }
+
+    .svg-token-node:focus-visible rect {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .head-toggles {
+        gap: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>Seeing Inside Networks: Circuits and the Residual Stream</h1>
+      <p class="meta-line">Module 01 · Phase 1: Foundations · 12 min · Distill, Anthropic</p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Starting point</div>
+          <p>You know neural networks multiply matrices, but inside looks like an unreadable black box.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The breakthrough</div>
+          <p>Distill's Circuits thread and Anthropic's Mathematical Framework reframed Transformers as attention heads reading from and writing to a shared whiteboard called the residual stream.</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>By the end of this lesson, you will read a Transformer as a clean communication bus of QK and OV circuits.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Lesson depth zoom">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Level 0: Intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Level 1: Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: 2-MINUTE INTUITION -->
+    <section class="level-section" data-level="0">
+      <div class="prose-col">
+        <h2>Zooming in on features, circuits, and the shared whiteboard</h2>
+        <p>
+          In 1839, Theodor Schwann proposed that living tissue was not an amorphous paste, but a structured community of cells. In 2020, Chris Olah and collaborators at Distill argued in <em>Zoom In: An Introduction to Circuits</em> that neural networks deserve the same microscope. Instead of summarizing a whole network in one coarse heatmap, they spent thousands of hours inspecting single neurons and weights in vision models like InceptionV1, and stated three speculative claims:
+        </p>
+        <ul>
+          <li><strong>Claim 1: Features.</strong> Meaningful concepts correspond to directions in activation space, such as oriented curve detectors, high-low frequency boundary detectors, and pose-invariant dog head detectors.</li>
+          <li><strong>Claim 2: Circuits.</strong> Features wire together through weights into small, readable subgraphs. An early curve detector excites a full curve detector along its tangent and inhibits opposing orientations, turning raw floating-point weights into legible algorithms.</li>
+          <li><strong>Claim 3: Universality.</strong> Analogous features and circuits emerge independently across different architectures and training runs, from AlexNet and VGG19 to ResNetV2-50.</li>
+        </ul>
+
+        <h3>The Transformer puzzle and the shared whiteboard</h3>
+        <p>
+          When researchers moved from vision CNNs to autoregressive Transformers in 2021, the standard textbook equations looked hostile. Attention heads were stacked, concatenated, and projected together, hiding who was talking to whom.
+        </p>
+        <p>
+          In <em>A Mathematical Framework for Transformer Circuits</em>, Anthropic showed an algebraically identical way to read a Transformer. Every token position has a vertical vector lane running from input to output called the <strong>residual stream</strong>. Think of it as a <strong>shared whiteboard</strong> divided into hundreds or thousands of coordinate columns (subspaces).
+        </p>
+        <p>
+          Crucially, layers do not overwrite the whiteboard. The token embedding writes the initial word vector onto the board, and every attention head reads a narrow slice, computes a small message, and <strong>adds</strong> its result into a separate subspace. Information stays on the board untouched until downstream heads read it or explicitly subtract it.
+        </p>
+
+        <div class="callout aha">
+          <div class="callout-title">Core mental shift: Every attention head splits into two jobs</div>
+          <p>
+            Once you treat heads as independent additive writers, each head factors into two decoupled circuits: a <strong>QK circuit</strong> ("Where should I look?" in the sequence) and an <strong>OV circuit</strong> ("What information should I copy and write onto the whiteboard if I look there?").
+          </p>
+        </div>
+
+        <p>
+          At the end of the network, the <strong>unembedding matrix (<code>W_U</code>)</strong> reads the final residual stream vector <code>x_final</code> and scores every candidate next word in the vocabulary. Those raw, unnormalized scores are called <strong>logits</strong> (higher logits become higher predicted probabilities after softmax, and adding an OV vector simply shifts each word's logit up or down).
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1">
+      <h2>Interactive lab: Residual stream and QK/OV circuit explorer</h2>
+      <p class="prose-col">
+        Inspect how a one-layer Transformer builds next-token predictions on the sentence <code>The dog chased the red ball</code>. Click any token to select it as the destination query, and toggle the two attention heads on or off to watch their QK attention arcs and OV subspace writes reshape the final logits.
+      </p>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>Live Residual Stream and QK/OV Circuit Explorer</h3>
+            <p class="workbench-sub">Select a query token below or click directly in the diagram, then toggle Head 1 and Head 2.</p>
+          </div>
+        </div>
+
+        <div class="controls-bar lab-controls-split">
+          <div class="segmented-bar token-picker-bar" id="tokenPickerBar" role="group" aria-label="Select query token"></div>
+
+          <div class="head-toggles">
+            <label class="head-toggle-label">
+              <input type="checkbox" id="toggleHead1" checked>
+              <span class="head-swatch h1" aria-hidden="true"></span>
+              <span>Head 1: Adjective Mover (syntax / modifier)</span>
+            </label>
+            <label class="head-toggle-label">
+              <input type="checkbox" id="toggleHead2" checked>
+              <span class="head-swatch h2" aria-hidden="true"></span>
+              <span>Head 2: Subject Tracker (agent / noun)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stage-panel" style="margin-bottom:1.25rem;">
+          <div id="circuitSvgWrap"></div>
+        </div>
+
+        <div class="metric-strip" id="metricStrip" aria-live="polite">
+          <div>
+            <div class="metric-label">Selected query token</div>
+            <div class="metric-val" id="metricToken">"ball" (pos 5)</div>
+          </div>
+          <div>
+            <div class="metric-label">Active heads</div>
+            <div class="metric-val" id="metricHeads">2 / 2</div>
+          </div>
+          <div>
+            <div class="metric-label">Strongest QK target</div>
+            <div class="metric-val" id="metricQk">"red" (72%)</div>
+          </div>
+          <div>
+            <div class="metric-label">Top next-token logit</div>
+            <div class="metric-val" id="metricLogit">"across" (+3.9)</div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="stage-panel">
+            <h4 class="panel-heading">Whiteboard subspace ledger on <span id="ledgerTokenName">"ball"</span></h4>
+            <div class="subspace-ledger" id="subspaceLedger"></div>
+          </div>
+
+          <div class="stage-panel">
+            <h4 class="panel-heading">Unembedding logit projection (<code>W_U · x_final</code>)</h4>
+            <div id="logitChartWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE AND SCALE -->
+    <section class="level-section" data-level="2">
+      <div class="prose-col">
+        <h2>From toy circuits to 100-layer frontier models</h2>
+        <p>
+          In standard PyTorch code, multi-head attention concatenates head outputs and multiplies by one big output matrix. Anthropic's framework splits that matrix blockwise by head <code>h</code>, revealing that a one-layer attention-only Transformer is an exact sum of two vocabulary-by-vocabulary mechanisms: the <strong>direct bigram path</strong> and each head's <strong>QK and OV circuits</strong>.
+        </p>
+      </div>
+
+      <pre><code>import numpy as np
+
+def softmax(x):
+    e = np.exp(x - np.max(x, axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+# t: (seq_len, vocab_size) one-hot token matrix
+# W_E: (d_model, vocab_size), W_U: (vocab_size, d_model)
+# W_Q, W_K, W_V: (d_head, d_model), W_O: (d_model, d_head)
+def one_layer_circuits(t, W_E, W_U, heads, causal_mask):
+    x0 = t @ W_E.T                                     # (seq, d_model) initial residual stream
+    logits = x0 @ W_U.T                                # Direct bigram path: W_U W_E
+    for W_Q, W_K, W_V, W_O in heads:
+        QK = W_E.T @ W_Q.T @ W_K @ W_E                 # "Where should I look?" (vocab x vocab)
+        OV = W_U @ W_O @ W_V @ W_E                     # "What should I write?" (vocab x vocab)
+        attn = softmax((t @ QK @ t.T) + causal_mask)   # Freeze attention weights A^h
+        logits = logits + (attn @ t @ OV.T)            # Additive OV update to logits
+    return logits</code></pre>
+
+      <div class="prose-col">
+        <p>
+          Notice what happened in those 15 lines. Once you freeze the attention weights <code>attn</code> for a prompt, every path from input token to output logit is linear. And because the residual stream is purely additive, a head in Layer 40 of a 100-layer model can read directly from a subspace written in Layer 2 via implicit <strong>virtual weights</strong> (<code>W_I^2 W_O^1</code>), without any intermediate layer needing to relay the message.
+        </p>
+      </div>
+
+      <table class="course-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>1-layer toy Transformer</th>
+            <th>100-layer frontier model</th>
+            <th>What stays invariant</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Residual stream width (<code>d_model</code>)</td>
+            <td>128 to 512 dims</td>
+            <td>4,096 to 16,384+ dims</td>
+            <td>Pure linear sum of all writes</td>
+          </tr>
+          <tr>
+            <td>Single head subspace (<code>d_head</code>)</td>
+            <td>32 to 64 dims</td>
+            <td>64 to 128 dims</td>
+            <td>Narrow read/write bandwidth</td>
+          </tr>
+          <tr>
+            <td>Head decomposition</td>
+            <td>QK + OV per head</td>
+            <td>QK + OV per head</td>
+            <td>Independent additive updates</td>
+          </tr>
+          <tr>
+            <td>Cross-layer communication</td>
+            <td>Direct path (<code>W_U W_E</code>) + heads</td>
+            <td>Virtual weights across all pairs</td>
+            <td>Subspaces persist unless erased</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout exercise">
+        <div class="callout-title">Agent mini-exercise: Inspect real QK and OV skip-trigrams in 2 minutes</div>
+        <p>
+          Ask an AI coding agent in this workspace to run a quick Python check via <code>uv run python</code>: initialize small random or GPT-2 small weights (<code>W_E</code>, <code>W_U</code>, <code>W_Q</code>, <code>W_K</code>, <code>W_V</code>, <code>W_O</code>), compute the <code>W_U W_OV W_E</code> matrix for one head, and print the top 5 largest positive eigenvalues or top 5 copied tokens (diagonal entries of <code>W_U W_OV W_E</code>). A large positive diagonal means that head acts as a <strong>copying head</strong>, boosting whatever token it attends to.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3">
+      <h2>Paper reading guide: Where to zoom in next</h2>
+      <p class="prose-col">
+        You do not need to read both foundational papers cover-to-cover on day one. Jump directly to the verified sections below inside the local archive or the original interactive articles.
+      </p>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Zoom In: An Introduction to Circuits</h3>
+          <div class="meta">Chris Olah, Nick Cammarata, Ludwig Schubert, Gabriel Goh, Michael Petrov, Shan Carter · Distill, 2020</div>
+          <ul>
+            <li><strong>Three Speculative Claims:</strong> The biological cell analogy for Features, Circuits, and Universality.</li>
+            <li><strong>Claim 1: Features</strong> (<em>Example 1: Curve Detectors</em>, <em>Example 2: High-Low Frequency Detectors</em>, <em>Polysemantic Neurons</em>): Seven lines of evidence that single neurons are meaningful, plus the first warning about polysemanticity.</li>
+            <li><strong>Claim 2: Circuits</strong> (<em>Circuit 1: Curve Detectors</em>, <em>Circuit 2: Oriented Dog Head Detection</em>, <em>Circuit 3: Cars in Superposition</em>): Reading tangent-curve and unioning algorithms directly off convolutional weights.</li>
+            <li><strong>Claim 3: Universality</strong> (<em>Curve detectors</em>): Visual comparison of identical curve units across AlexNet, InceptionV1, VGG19, and ResNetV2-50.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/distill-zoom-in-circuits/article.md">Local Markdown</a>
+            <a href="../../../papers/foundational/distill-zoom-in-circuits/source.html">Local HTML</a>
+            <a href="https://distill.pub/2020/circuits/zoom-in/" target="_blank" rel="noopener noreferrer">Live Distill essay</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>A Mathematical Framework for Transformer Circuits</h3>
+          <div class="meta">Nelson Elhage, Neel Nanda, Catherine Olsson, Chris Olah, et al. · Anthropic, 2021</div>
+          <ul>
+            <li><strong>Transformer Overview</strong> (<em>Virtual Weights and the Residual Stream as a Communication Channel</em>, <em>Subspaces and Residual Stream Bandwidth</em>): Why the residual stream is a linear bus with no privileged basis.</li>
+            <li><strong>Attention Heads are Independent and Additive</strong> and <strong>Attention Heads as Information Movement</strong>: Rewriting concatenated heads as parallel additive writers.</li>
+            <li><strong>One-Layer Attention-Only Transformers</strong> (<em>The Path Expansion Trick</em>, <em>Splitting Attention Head terms into Query-Key and Output-Value Circuits</em>, <em>Interpretation as Skip-Trigrams</em>): Exact derivation of <code>W_E^T W_QK^h W_E</code> and <code>W_U W_OV^h W_E</code>.</li>
+            <li><strong>Two-Layer Attention-Only Transformers</strong> (<em>Three Kinds of Composition</em>, <em>Virtual Attention Heads</em>): How heads compose across layers, setting up Module 02 on induction heads.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/engineering-challenges-interpretability/full_paper_3.md">Local Markdown</a>
+            <a href="../../../papers/anthropic/engineering-challenges-interpretability/full_paper_3.html">Local HTML</a>
+            <a href="https://transformer-circuits.pub/2021/framework/index.html" target="_blank" rel="noopener noreferrer">Live Transformer Circuits paper</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's corner: Where pure linear path expansion breaks down</div>
+        <p>
+          Anthropic's 2021 framework deliberately studies <em>attention-only</em> toy models without MLP layers or LayerNorm. In real language models, roughly two-thirds of all parameters sit inside nonlinear <strong>MLP blocks</strong> (GeLU or SwiGLU), and <strong>LayerNorm / RMSNorm</strong> divides the residual stream by its vector norm before each sublayer. While LayerNorm acts roughly linearly when scale is held fixed, MLPs mix features nonlinearly and pack thousands of concepts into superposition, which breaks pure linear path expansion and leads directly to the challenges we explore in Modules 04 and 05.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/course.js"></script>
+  <script>
+    (function () {
+      const TOKENS = [
+        {
+          word: "The",
+          pos: 0,
+          embedNote: "Sentence-initial determiner vector written into the base embedding subspace.",
+          h1Attn: [1.00],
+          h2Attn: [1.00],
+          h1Note: "No earlier modifier exists, so Head 1 softly self-attends to 'The' and adds a weak noun-phrase cue.",
+          h2Note: "No subject noun yet, so Head 2 self-attends to 'The' and adds a mild animate-subject prior.",
+          candidates: [
+            { word: "dog", base: 1.4, ov1: 0.2, ov2: 0.6 },
+            { word: "man", base: 1.6, ov1: 0.1, ov2: 0.3 },
+            { word: "big", base: 1.2, ov1: 0.5, ov2: 0.1 },
+            { word: "car", base: 1.5, ov1: 0.1, ov2: 0.2 },
+            { word: "cat", base: 1.3, ov1: 0.2, ov2: 0.5 }
+          ]
+        },
+        {
+          word: "dog",
+          pos: 1,
+          embedNote: "Base embedding encodes [noun: canine, singular, animate] in the input subspace.",
+          h1Attn: [0.35, 0.65],
+          h2Attn: [0.18, 0.82],
+          h1Note: "Head 1 sees 'The' (35%) and 'dog' (65%), adding a light determiner-noun boundary cue.",
+          h2Note: "Head 2 locks onto 'dog' (82%) and writes [active agent: dog] into the subject subspace.",
+          candidates: [
+            { word: "barked", base: 1.5, ov1: 0.1, ov2: 1.8 },
+            { word: "chased", base: 1.3, ov1: 0.2, ov2: 1.7 },
+            { word: "ran", base: 1.4, ov1: 0.1, ov2: 1.5 },
+            { word: "is", base: 2.1, ov1: 0.3, ov2: 0.2 },
+            { word: "and", base: 1.9, ov1: 0.2, ov2: 0.1 }
+          ]
+        },
+        {
+          word: "chased",
+          pos: 2,
+          embedNote: "Base embedding encodes [verb: past transitive action] expecting a direct object.",
+          h1Attn: [0.12, 0.30, 0.58],
+          h2Attn: [0.08, 0.78, 0.14],
+          h1Note: "Head 1 attends mostly to 'chased' (58%) and 'dog' (30%), nudging determiner continuation.",
+          h2Note: "Head 2 attends strongly to 'dog' (78%) and copies [agent: dog] to boost dog-typical targets.",
+          candidates: [
+            { word: "the", base: 2.2, ov1: 0.4, ov2: 0.8 },
+            { word: "squirrels", base: 0.8, ov1: 0.1, ov2: 2.3 },
+            { word: "cats", base: 0.7, ov1: 0.1, ov2: 2.1 },
+            { word: "a", base: 1.9, ov1: 0.3, ov2: 0.4 },
+            { word: "down", base: 1.5, ov1: 0.2, ov2: 0.3 }
+          ]
+        },
+        {
+          word: "the",
+          pos: 3,
+          embedNote: "Base embedding encodes [determiner] looking ahead to a noun phrase.",
+          h1Attn: [0.05, 0.15, 0.25, 0.55],
+          h2Attn: [0.05, 0.62, 0.26, 0.07],
+          h1Note: "Head 1 attends to 'the' (55%) and 'chased' (25%), slightly favoring descriptive modifiers.",
+          h2Note: "Head 2 reads 'dog' (62%) and 'chased' (26%), steering the object slot toward playable targets.",
+          candidates: [
+            { word: "ball", base: 0.9, ov1: 0.2, ov2: 2.0 },
+            { word: "cat", base: 1.0, ov1: 0.1, ov2: 1.9 },
+            { word: "red", base: 1.1, ov1: 0.6, ov2: 1.1 },
+            { word: "man", base: 1.6, ov1: 0.2, ov2: 0.2 },
+            { word: "door", base: 1.5, ov1: 0.1, ov2: 0.1 }
+          ]
+        },
+        {
+          word: "red",
+          pos: 4,
+          embedNote: "Base embedding encodes [adjective: red]. By bigram alone it favors 'light' or 'wine'.",
+          h1Attn: [0.03, 0.07, 0.12, 0.18, 0.60],
+          h2Attn: [0.04, 0.58, 0.27, 0.05, 0.06],
+          h1Note: "Head 1 focuses on 'red' (60%) and 'the' (18%), reinforcing a concrete colored object.",
+          h2Note: "Head 2 looks back at 'dog' (58%) and 'chased' (27%), suppressing 'wine' and boosting 'ball'.",
+          candidates: [
+            { word: "ball", base: 1.2, ov1: 0.9, ov2: 1.9 },
+            { word: "collar", base: 0.9, ov1: 0.6, ov2: 1.7 },
+            { word: "car", base: 1.8, ov1: 0.7, ov2: 0.3 },
+            { word: "light", base: 2.0, ov1: 0.5, ov2: 0.1 },
+            { word: "wine", base: 1.9, ov1: 0.4, ov2: -0.2 }
+          ]
+        },
+        {
+          word: "ball",
+          pos: 5,
+          embedNote: "Base embedding encodes [noun: spherical toy]. Bigram alone predicts punctuation or 'in'.",
+          h1Attn: [0.02, 0.05, 0.08, 0.07, 0.72, 0.06],
+          h2Attn: [0.03, 0.66, 0.22, 0.03, 0.02, 0.04],
+          h1Note: "Head 1 attends 72% to 'red', copying [physical colored object] to boost motion prepositions.",
+          h2Note: "Head 2 attends 66% to 'dog' and 22% to 'chased', writing [fetch/chase loop] to boost 'back'.",
+          candidates: [
+            { word: "across", base: 0.9, ov1: 1.6, ov2: 1.4 },
+            { word: "back", base: 0.8, ov1: 0.9, ov2: 2.1 },
+            { word: "until", base: 0.7, ov1: 0.4, ov2: 1.9 },
+            { word: ".", base: 2.2, ov1: 0.3, ov2: 0.2 },
+            { word: "in", base: 2.0, ov1: 0.2, ov2: 0.1 }
+          ]
+        }
+      ];
+
+      let state = {
+        selectedIdx: 5,
+        head1: true,
+        head2: true
+      };
+
+      function resolveThemeColors() {
+        const probe = document.createElement("span");
+        probe.style.display = "none";
+        document.body.appendChild(probe);
+
+        const readVar = (name, fallback) => {
+          probe.style.color = `var(${name})`;
+          const resolved = getComputedStyle(probe).color;
+          if (resolved) return resolved;
+          const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          return raw || fallback;
+        };
+
+        const colors = {
+          bg: readVar("--bg", "#f8fafc"),
+          surface: readVar("--surface", "#ffffff"),
+          border: readVar("--border", "#e2e8f0"),
+          borderStrong: readVar("--border-strong", "#cbd5e1"),
+          ink: readVar("--ink", "#0f172a"),
+          inkMuted: readVar("--ink-muted", "#475569"),
+          inkFaint: readVar("--ink-faint", "#64748b"),
+          accent: readVar("--accent", "#1d4ed8"),
+          accentSoft: readVar("--accent-soft", "#eff6ff"),
+          amber: readVar("--amber", "#b45309"),
+          amberSoft: readVar("--amber-soft", "#fffbeb"),
+          violet: readVar("--violet", "#6d28d9"),
+          violetSoft: readVar("--violet-soft", "#f5f3ff"),
+          emerald: readVar("--emerald", "#047857"),
+          rose: readVar("--rose", "#be123c")
+        };
+
+        probe.remove();
+        return colors;
+      }
+
+      function renderTokenButtons() {
+        const bar = document.getElementById("tokenPickerBar");
+        bar.innerHTML = TOKENS.map((t, i) => `
+          <button
+            class="seg-option ${i === state.selectedIdx ? "active" : ""}"
+            type="button"
+            data-token-idx="${i}"
+            aria-pressed="${i === state.selectedIdx ? "true" : "false"}"
+          >${t.word}</button>
+        `).join("");
+
+        bar.querySelectorAll("button[data-token-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedIdx = Number(btn.dataset.tokenIdx);
+            renderAll();
+          });
+        });
+      }
+
+      function getTopAttention(weights) {
+        let bestIdx = 0;
+        let bestVal = -1;
+        weights.forEach((w, idx) => {
+          if (w > bestVal) {
+            bestVal = w;
+            bestIdx = idx;
+          }
+        });
+        return { idx: bestIdx, weight: bestVal };
+      }
+
+      function renderCircuitSvg(colors) {
+        const W = 900;
+        const H = 430;
+        const colX = [148, 278, 408, 538, 668, 798];
+        const sel = state.selectedIdx;
+        const tok = TOKENS[sel];
+
+        const yTokenTop = 374;
+        const yStreamBottom = 342;
+        const yH1 = 232;
+        const yH2 = 190;
+        const yStreamTop = 108;
+
+        const gutterLabels = `
+          <g font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="${colors.inkMuted}">
+            <text x="12" y="64">Unembed (W_U)</text>
+            <text x="12" y="148">OV write (+delta)</text>
+            <text x="12" y="254">QK attend</text>
+            <text x="12" y="358">Embed (W_E)</text>
+            <text x="12" y="395">Input tokens</text>
+          </g>
+          <line x1="102" y1="108" x2="884" y2="108" stroke="${colors.border}" stroke-dasharray="4 4" />
+          <line x1="102" y1="342" x2="884" y2="342" stroke="${colors.border}" stroke-dasharray="4 4" />
+        `;
+
+        // Residual stream tracks
+        const streams = TOKENS.map((t, i) => {
+          const x = colX[i];
+          const isSel = i === sel;
+          const isFuture = i > sel;
+          if (!isSel) {
+            return `
+              <line x1="${x}" y1="${yStreamBottom}" x2="${x}" y2="${yStreamTop}"
+                    stroke="${colors.borderStrong}" stroke-width="2.5" opacity="${isFuture ? 0.35 : 0.75}" />
+              <line x1="${x}" y1="${yTokenTop}" x2="${x}" y2="${yStreamBottom}"
+                    stroke="${colors.borderStrong}" stroke-width="2" opacity="${isFuture ? 0.35 : 0.8}" />
+            `;
+          }
+
+          // Expanded 3-subspace bus on selected token
+          const xBase = x - 14;
+          const xH1 = x;
+          const xH2 = x + 14;
+          return `
+            <rect x="${x - 24}" y="${yStreamTop}" width="48" height="${yStreamBottom - yStreamTop}" rx="6"
+                  fill="${colors.surface}" stroke="${colors.border}" stroke-width="1" />
+            <!-- Base embedding W_E subspace -->
+            <line x1="${x}" y1="${yTokenTop}" x2="${x}" y2="350" stroke="${colors.accent}" stroke-width="2.5" />
+            <polygon points="${x - 5},354 ${x + 5},354 ${x},343" fill="${colors.accent}" />
+            <line x1="${xBase}" y1="${yStreamBottom}" x2="${xBase}" y2="${yStreamTop}"
+                  stroke="${colors.accent}" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Head 1 OV subspace -->
+            <line x1="${xH1}" y1="${yH1}" x2="${xH1}" y2="${yStreamTop}"
+                  stroke="${colors.amber}" stroke-width="${state.head1 ? 4 : 1.5}"
+                  stroke-dasharray="${state.head1 ? "none" : "3 4"}"
+                  opacity="${state.head1 ? 1 : 0.45}" stroke-linecap="round" />
+
+            <!-- Head 2 OV subspace -->
+            <line x1="${xH2}" y1="${yH2}" x2="${xH2}" y2="${yStreamTop}"
+                  stroke="${colors.violet}" stroke-width="${state.head2 ? 4 : 1.5}"
+                  stroke-dasharray="${state.head2 ? "none" : "3 4"}"
+                  opacity="${state.head2 ? 1 : 0.45}" stroke-linecap="round" />
+          `;
+        }).join("");
+
+        // QK attention arcs to selected token
+        function buildArcs(weights, targetX, targetY, color, isOn, curveBias) {
+          if (!isOn) return "";
+          return weights.map((w, j) => {
+            if (w < 0.04) return "";
+            const srcX = colX[j];
+            const srcY = yStreamBottom - (curveBias === "h1" ? 16 : 36);
+            const strokeW = 1.2 + w * 4.5;
+            const opacity = Math.min(0.95, 0.25 + w * 0.85);
+            let pathD = "";
+            let labelX = 0;
+            let labelY = 0;
+
+            if (j === sel) {
+              const side = curveBias === "h1" ? -34 : 34;
+              pathD = `M ${srcX} ${srcY} C ${srcX + side} ${srcY - 22}, ${targetX + side} ${targetY + 22}, ${targetX} ${targetY}`;
+              labelX = srcX + (curveBias === "h1" ? -38 : 38);
+              labelY = (srcY + targetY) / 2;
+            } else {
+              const span = targetX - srcX;
+              const lift = curveBias === "h1" ? 28 + span * 0.08 : 54 + span * 0.11;
+              const cx1 = srcX + span * 0.28;
+              const cy1 = srcY - lift;
+              const cx2 = targetX - span * 0.22;
+              const cy2 = targetY + (curveBias === "h1" ? 36 : 42);
+              pathD = `M ${srcX} ${srcY} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${targetX} ${targetY}`;
+              labelX = (srcX + targetX) * 0.5;
+              labelY = (srcY + targetY) * 0.5 - (curveBias === "h1" ? 12 : 34);
+            }
+
+            const pct = `${Math.round(w * 100)}%`;
+            const labelHtml = w >= 0.14 ? `
+              <rect x="${labelX - 18}" y="${labelY - 10}" width="36" height="17" rx="4" fill="${colors.bg}" opacity="0.92" />
+              <text x="${labelX}" y="${labelY + 2}" text-anchor="middle"
+                    font-family="var(--font-mono)" font-size="11" font-weight="600" fill="${color}">${pct}</text>
+            ` : "";
+
+            return `
+              <circle cx="${srcX}" cy="${srcY}" r="3.5" fill="${color}" opacity="${opacity}" />
+              <path d="${pathD}" fill="none" stroke="${color}" stroke-width="${strokeW.toFixed(2)}"
+                    opacity="${opacity.toFixed(2)}" stroke-linecap="round" />
+              ${labelHtml}
+            `;
+          }).join("");
+        }
+
+        const arcsH1 = buildArcs(tok.h1Attn, colX[sel], yH1, colors.amber, state.head1, "h1");
+        const arcsH2 = buildArcs(tok.h2Attn, colX[sel] + 14, yH2, colors.violet, state.head2, "h2");
+
+        // OV write nodes on selected token
+        const xSel = colX[sel];
+        const ovNodes = `
+          <g>
+            <circle cx="${xSel}" cy="${yH1}" r="10"
+                    fill="${state.head1 ? colors.amberSoft : colors.surface}"
+                    stroke="${colors.amber}" stroke-width="2"
+                    opacity="${state.head1 ? 1 : 0.45}" />
+            <text x="${xSel}" y="${yH1 + 4}" text-anchor="middle"
+                  font-family="var(--font-mono)" font-size="12" font-weight="700"
+                  fill="${colors.amber}" opacity="${state.head1 ? 1 : 0.45}">+</text>
+
+            <circle cx="${xSel + 14}" cy="${yH2}" r="10"
+                    fill="${state.head2 ? colors.violetSoft : colors.surface}"
+                    stroke="${colors.violet}" stroke-width="2"
+                    opacity="${state.head2 ? 1 : 0.45}" />
+            <text x="${xSel + 14}" y="${yH2 + 4}" text-anchor="middle"
+                  font-family="var(--font-mono)" font-size="12" font-weight="700"
+                  fill="${colors.violet}" opacity="${state.head2 ? 1 : 0.45}">+</text>
+          </g>
+        `;
+
+        // Unembedding projection readout above selected token
+        const ranked = tok.candidates
+          .map((c) => ({
+            word: c.word,
+            total: c.base + (state.head1 ? c.ov1 : 0) + (state.head2 ? c.ov2 : 0)
+          }))
+          .sort((a, b) => b.total - a.total);
+        const topPred = ranked[0];
+        const boxW = 216;
+        const boxX = Math.max(108, Math.min(W - boxW - 14, xSel - boxW / 2));
+
+        const unembedReadout = `
+          <line x1="${xSel}" y1="${yStreamTop}" x2="${xSel}" y2="76" stroke="${colors.ink}" stroke-width="2" />
+          <polygon points="${xSel - 5},80 ${xSel + 5},80 ${xSel},69" fill="${colors.ink}" />
+          <rect x="${boxX}" y="20" width="${boxW}" height="46" rx="8"
+                fill="${colors.surface}" stroke="${colors.borderStrong}" stroke-width="1.5" />
+          <text x="${boxX + boxW / 2}" y="38" text-anchor="middle"
+                font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="${colors.inkMuted}">
+            W_U projection from "${tok.word}"
+          </text>
+          <text x="${boxX + boxW / 2}" y="56" text-anchor="middle"
+                font-family="var(--font-mono)" font-size="13" font-weight="700" fill="${colors.emerald}">
+            next: "${topPred.word}" (${topPred.total >= 0 ? "+" : ""}${topPred.total.toFixed(1)})
+          </text>
+        `;
+
+        // Clickable token nodes along bottom
+        const tokenNodes = TOKENS.map((t, i) => {
+          const x = colX[i];
+          const isSel = i === sel;
+          const isFuture = i > sel;
+          return `
+            <g class="svg-token-node" data-svg-token="${i}" role="button" tabindex="0"
+               aria-label="Inspect token ${t.word} at position ${i}" aria-pressed="${isSel}">
+              <rect x="${x - 46}" y="${yTokenTop}" width="92" height="36" rx="7"
+                    fill="${isSel ? colors.accentSoft : colors.surface}"
+                    stroke="${isSel ? colors.accent : colors.borderStrong}"
+                    stroke-width="${isSel ? 2 : 1.25}"
+                    opacity="${isFuture ? 0.55 : 1}" />
+              <text x="${x}" y="${yTokenTop + 23}" text-anchor="middle"
+                    font-family="var(--font-mono)" font-size="13.5" font-weight="${isSel ? 700 : 600}"
+                    fill="${isSel ? colors.accent : colors.ink}"
+                    opacity="${isFuture ? 0.65 : 1}">${t.word}</text>
+            </g>
+          `;
+        }).join("");
+
+        document.getElementById("circuitSvgWrap").innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"
+               aria-label="Interactive residual stream and QK OV attention circuit diagram for The dog chased the red ball">
+            ${gutterLabels}
+            ${streams}
+            ${arcsH1}
+            ${arcsH2}
+            ${ovNodes}
+            ${unembedReadout}
+            ${tokenNodes}
+          </svg>
+        `;
+
+        document.querySelectorAll("[data-svg-token]").forEach((node) => {
+          const selectTok = () => {
+            state.selectedIdx = Number(node.dataset.svgToken);
+            renderAll();
+          };
+          node.addEventListener("click", selectTok);
+          node.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectTok();
+            }
+          });
+        });
+      }
+
+      function renderMetricsAndLedger() {
+        const tok = TOKENS[state.selectedIdx];
+        const activeCount = (state.head1 ? 1 : 0) + (state.head2 ? 1 : 0);
+
+        document.getElementById("metricToken").textContent = `"${tok.word}" (pos ${tok.pos})`;
+        document.getElementById("metricHeads").textContent = `${activeCount} / 2`;
+        document.getElementById("ledgerTokenName").textContent = `"${tok.word}"`;
+
+        // Strongest QK target across active heads
+        let qkSummary = "None (bigram only)";
+        const candidatesQk = [];
+        if (state.head1) {
+          const top1 = getTopAttention(tok.h1Attn);
+          candidatesQk.push({ head: "H1", word: TOKENS[top1.idx].word, w: top1.weight });
+        }
+        if (state.head2) {
+          const top2 = getTopAttention(tok.h2Attn);
+          candidatesQk.push({ head: "H2", word: TOKENS[top2.idx].word, w: top2.weight });
+        }
+        if (candidatesQk.length) {
+          candidatesQk.sort((a, b) => b.w - a.w);
+          const best = candidatesQk[0];
+          qkSummary = `"${best.word}" (${Math.round(best.w * 100)}%)`;
+        }
+        document.getElementById("metricQk").textContent = qkSummary;
+
+        const ranked = tok.candidates
+          .map((c) => ({
+            word: c.word,
+            total: c.base + (state.head1 ? c.ov1 : 0) + (state.head2 ? c.ov2 : 0)
+          }))
+          .sort((a, b) => b.total - a.total);
+        const top = ranked[0];
+        document.getElementById("metricLogit").textContent = `"${top.word}" (${top.total >= 0 ? "+" : ""}${top.total.toFixed(1)})`;
+
+        document.getElementById("subspaceLedger").innerHTML = `
+          <div class="ledger-row base">
+            <div class="ledger-title">Subspace 0: Token embedding x_0 = W_E["${tok.word}"]</div>
+            <div class="ledger-desc">${tok.embedNote}</div>
+          </div>
+          <div class="ledger-row h1 ${state.head1 ? "" : "inactive"}">
+            <div class="ledger-title">Subspace 1: Head 1 OV delta ${state.head1 ? "(active)" : "(disabled)"}</div>
+            <div class="ledger-desc">${state.head1 ? tok.h1Note : "Disabled. No adjective-mover vector is added to this subspace."}</div>
+          </div>
+          <div class="ledger-row h2 ${state.head2 ? "" : "inactive"}">
+            <div class="ledger-title">Subspace 2: Head 2 OV delta ${state.head2 ? "(active)" : "(disabled)"}</div>
+            <div class="ledger-desc">${state.head2 ? tok.h2Note : "Disabled. No subject-tracker vector is added to this subspace."}</div>
+          </div>
+        `;
+      }
+
+      function renderLogitChart(colors) {
+        const tok = TOKENS[state.selectedIdx];
+        const rows = tok.candidates
+          .map((c) => {
+            const h1 = state.head1 ? c.ov1 : 0;
+            const h2 = state.head2 ? c.ov2 : 0;
+            return {
+              word: c.word,
+              base: c.base,
+              h1,
+              h2,
+              total: c.base + h1 + h2
+            };
+          })
+          .sort((a, b) => b.total - a.total);
+
+        const W = 440;
+        const rowH = 36;
+        const H = rows.length * rowH + 34;
+        const labelW = 86;
+        const valW = 54;
+        const maxBarW = W - labelW - valW - 12;
+        const maxScale = 4.4;
+
+        const barsSvg = rows.map((r, idx) => {
+          const y = 10 + idx * rowH;
+          const wBase = Math.max(0, (r.base / maxScale) * maxBarW);
+          const wH1 = Math.max(0, (r.h1 / maxScale) * maxBarW);
+          const wH2 = Math.max(0, (r.h2 / maxScale) * maxBarW);
+
+          const xBase = labelW;
+          const xH1 = xBase + wBase;
+          const xH2 = xH1 + wH1;
+          const posEnd = xH2 + wH2;
+          const totalEnd = labelW + Math.max(0, (r.total / maxScale) * maxBarW);
+          const negStart = Math.max(labelW, totalEnd);
+          const negW = Math.max(0, posEnd - negStart);
+          const labelX = Math.max(posEnd, totalEnd) + 8;
+
+          return `
+            <g>
+              <text x="${labelW - 10}" y="${y + 18}" text-anchor="end"
+                    font-family="var(--font-mono)" font-size="12.5" font-weight="${idx === 0 ? 700 : 500}"
+                    fill="${colors.ink}">"${r.word}"</text>
+              <rect x="${labelW}" y="${y + 4}" width="${maxBarW}" height="18" rx="4" fill="${colors.bg}" stroke="${colors.border}" />
+              <rect x="${xBase}" y="${y + 4}" width="${wBase.toFixed(1)}" height="18" rx="3" fill="${colors.accent}" />
+              ${wH1 > 0.5 ? `<rect x="${xH1.toFixed(1)}" y="${y + 4}" width="${wH1.toFixed(1)}" height="18" fill="${colors.amber}" />` : ""}
+              ${wH2 > 0.5 ? `<rect x="${xH2.toFixed(1)}" y="${y + 4}" width="${wH2.toFixed(1)}" height="18" rx="2" fill="${colors.violet}" />` : ""}
+              ${negW > 0.5 ? `<rect x="${negStart.toFixed(1)}" y="${y + 4}" width="${negW.toFixed(1)}" height="18" rx="2" fill="${colors.rose}" fill-opacity="0.22" stroke="${colors.rose}" stroke-width="1" stroke-dasharray="2 2" />` : ""}
+              <text x="${labelX.toFixed(1)}" y="${y + 18}"
+                    font-family="var(--font-mono)" font-size="12" font-weight="600"
+                    fill="${idx === 0 ? colors.emerald : colors.inkMuted}">
+                ${r.total >= 0 ? "+" : ""}${r.total.toFixed(1)}
+              </text>
+            </g>
+          `;
+        }).join("");
+
+        const legendY = rows.length * rowH + 22;
+        const legendSvg = `
+          <g font-family="var(--font-sans)" font-size="11.5" fill="${colors.inkMuted}">
+            <rect x="${labelW}" y="${legendY - 9}" width="10" height="10" rx="2" fill="${colors.accent}" />
+            <text x="${labelW + 15}" y="${legendY}">W_U W_E bigram</text>
+            <rect x="${labelW + 115}" y="${legendY - 9}" width="10" height="10" rx="2" fill="${colors.amber}" />
+            <text x="${labelW + 130}" y="${legendY}">Head 1 OV</text>
+            <rect x="${labelW + 205}" y="${legendY - 9}" width="10" height="10" rx="2" fill="${colors.violet}" />
+            <text x="${labelW + 220}" y="${legendY}">Head 2 OV</text>
+          </g>
+        `;
+
+        document.getElementById("logitChartWrap").innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"
+               aria-label="Stacked horizontal bar chart of next-token logits from W_U">
+            ${barsSvg}
+            ${legendSvg}
+          </svg>
+        `;
+      }
+
+      function renderAll() {
+        const colors = resolveThemeColors();
+        renderTokenButtons();
+        renderCircuitSvg(colors);
+        renderMetricsAndLedger();
+        renderLogitChart(colors);
+      }
+
+      document.getElementById("toggleHead1").addEventListener("change", (e) => {
+        state.head1 = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById("toggleHead2").addEventListener("change", (e) => {
+        state.head2 = e.target.checked;
+        renderAll();
+      });
+
+      window.addEventListener("course-theme-change", renderAll);
+      if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+      }
+
+      initCourseShell("01");
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

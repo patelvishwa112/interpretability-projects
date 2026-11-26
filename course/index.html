@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Mechanistic Interpretability Atlas</title>
+  <link rel="stylesheet" href="./shared/course.css">
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="hub-masthead">
+      <h1>Mechanistic Interpretability Atlas</h1>
+      <p class="prose-col">
+        A zero-to-frontier interactive course covering how Anthropic, Google DeepMind, OpenAI, Redwood Research, and EleutherAI reverse-engineer neural networks. Start from intuition, manipulate real trained weights, and jump directly to exact sections inside our 83 archived papers.
+      </p>
+
+      <div class="hub-actions">
+        <a class="action-btn primary" href="./modules/01-circuits-residual-stream/index.html" id="startBtn">Start Module 01: Seeing Inside Networks</a>
+        <a class="nav-link" href="../catalog/INDEX.md">Browse 83 archived papers</a>
+        <a class="nav-link" href="./COURSE_DAG.md">View 20-paper knowledge DAG</a>
+      </div>
+
+      <div style="margin-top:1.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;font-size:var(--text-sm);">
+          <strong id="progressSummary">0 of 10 modules completed</strong>
+          <span style="color:var(--ink-muted);">Progress is saved locally in your browser</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <section style="margin-top:2.25rem;">
+      <h2>The 10-Module Chain of Knowledge</h2>
+      <p class="prose-col">
+        Every major paper in this field exists because the previous paper hit a wall. Follow the chain from left to right, or click any node in the spine to open that module directly.
+      </p>
+
+      <div class="workbench" style="padding:1.1rem 1.25rem;">
+        <div id="dagSvgWrap" style="overflow-x:auto;"></div>
+      </div>
+
+      <div class="module-list" id="moduleGrid"></div>
+    </section>
+
+    <section style="margin-top:3rem;">
+      <h2>How each module zooms in</h2>
+      <div class="story-bridge" style="border-top:1px solid var(--border);padding-top:1.25rem;">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Level 0: 2-minute intuition</div>
+          <p>Plain-English story explaining the exact wall the previous paper hit and the core insight with zero jargon.</p>
+        </div>
+        <div class="bridge-item">
+          <div class="bridge-item-label">Level 1: Interactive lab</div>
+          <p>Live circuits, sliders, and 2D/3D geometry backed by real trained weights so you can test the mechanism yourself.</p>
+        </div>
+        <div class="bridge-item">
+          <div class="bridge-item-label">Level 2: Code and scale</div>
+          <p>How the exact math scales to Claude, Gemma, and GPT, paired with a 2-minute Python mini-lab to run locally.</p>
+        </div>
+        <div class="bridge-item">
+          <div class="bridge-item-label">Level 3: Paper reading guide</div>
+          <p>Exact section-by-section pointers into our local <code>papers/</code> archive so you only read what you need.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./shared/course.js"></script>
+  <script>
+    initCourseShell("hub");
+
+    const done = CourseProgress.getCompleted();
+    const mods = window.COURSE_MODULES;
+    const pct = Math.round((done.size / mods.length) * 100);
+    document.getElementById("progressSummary").textContent = `${done.size} of ${mods.length} modules completed (${pct}%)`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+
+    const firstTodo = mods.find((m) => !done.has(m.id));
+    if (firstTodo && done.size > 0) {
+      const btn = document.getElementById("startBtn");
+      btn.href = `./modules/${firstTodo.slug}/index.html`;
+      btn.textContent = `Continue Module ${firstTodo.id}: ${firstTodo.title.split(":")[0]}`;
+    }
+
+    const svgW = 1040, svgH = 148;
+    const shortNames = ["Circuits", "Induction", "Grokking", "Superpos.", "SAEs", "Scaling", "Attr.Graph", "Wt-Sparse", "Probes/Diff", "2026+"];
+    const pts = mods.map((m, i) => ({
+      ...m,
+      x: 52 + i * 103,
+      y: i % 2 === 0 ? 48 : 102,
+      short: shortNames[i]
+    }));
+
+    const edges = pts.slice(0, -1).map((n, i) => {
+      const nxt = pts[i + 1];
+      return `<path d="M ${n.x} ${n.y} C ${(n.x + nxt.x) / 2} ${n.y}, ${(n.x + nxt.x) / 2} ${nxt.y}, ${nxt.x} ${nxt.y}" fill="none" stroke="var(--border-strong)" stroke-width="2" />`;
+    }).join("");
+
+    const nodes = pts.map((n) => {
+      const isDone = done.has(n.id);
+      const fill = isDone ? "var(--emerald)" : "var(--accent)";
+      return `
+        <a href="./modules/${n.slug}/index.html" style="cursor:pointer;">
+          <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" opacity="0.14" />
+          <circle cx="${n.x}" cy="${n.y}" r="13" fill="${fill}" />
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#ffffff" font-family="var(--font-mono)" font-size="11" font-weight="600">${n.id}</text>
+          <text x="${n.x}" y="${n.y + (n.y < 70 ? -24 : 30)}" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="12" font-weight="600">${n.short}</text>
+        </a>
+      `;
+    }).join("");
+
+    document.getElementById("dagSvgWrap").innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="10-module course dependency graph">${edges}${nodes}</svg>`;
+
+    const grid = document.getElementById("moduleGrid");
+    grid.innerHTML = mods.map((m) => {
+      const isDone = done.has(m.id);
+      return `
+        <a class="module-card ${isDone ? "is-done" : ""}" href="./modules/${m.slug}/index.html">
+          <div class="module-card-meta">
+            <span>Module ${m.id}: ${m.phase}</span>
+            <span>${isDone ? "Completed" : m.time}</span>
+          </div>
+          <h3>${m.title}</h3>
+          <p>${m.summary}</p>
+          <div class="module-card-labs">${m.labs}</div>
+        </a>
+      `;
+    }).join("");
+  </script>
+</body>
+</html>

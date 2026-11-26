@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 05: The Concept Prism: Sparse Autoencoders and Auto-Interp</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .formula-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.75;
+      overflow-x: auto;
+      max-width: var(--measure);
+    }
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .formula-note {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+    .cos-bars {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+    .cos-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 56px;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: var(--text-sm);
+    }
+    .cos-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cos-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 200ms var(--ease);
+    }
+    .cos-num {
+      font-family: var(--font-mono);
+      text-align: right;
+      color: var(--ink-muted);
+    }
+    .token-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-top: 0.75rem;
+    }
+    .token-interp {
+      font-size: var(--text-sm);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .token-stream {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.95;
+      word-break: break-word;
+    }
+    .tok {
+      display: inline;
+      padding: 0.12rem 0.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: outline-color 140ms var(--ease);
+    }
+    .tok:hover, .tok.selected {
+      outline: 2px solid var(--accent);
+    }
+    .tok-readout {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .subpanel-divider {
+      margin-top: 1.25rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+    }
+    .canvas-caption {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>The Concept Prism: Sparse Autoencoders and Auto-Interp</h1>
+      <p class="meta-line">
+        Phase 3: Dictionary Learning · 15 min · Anthropic (2023), EleutherAI (2023, 2024), OpenAI (2023)
+      </p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 04 proved models pack N &gt; D sparse features into overlapping polytopes, making individual neurons polysemantic.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>If a single neuron mixes 5 unrelated concepts, staring at neuron activations is hopeless: how do we unmix them back into clean, single-meaning features?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Pass superposed activations through an overcomplete Sparse Autoencoder (SAE) to recover monosemantic features, then automate labeling them with LLMs.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Module zoom depth">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Level 0: Intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Level 1: Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: 2-MINUTE INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Turning white light through a prism</h2>
+      <div class="prose-col">
+        <p>
+          Inside a language model, an MLP layer or residual stream has a cramped budget of dimensions (for example, 512 neurons in Anthropic's one-layer transformer). Because natural concepts in text are <strong>sparse</strong>, meaning only a few apply to any single token, the model squeezes thousands of concepts into overlapping directions across those 512 coordinates. Looking at one neuron is like staring into a beam of white light: every wavelength is blended together.
+        </p>
+        <p>
+          A <strong>Sparse Autoencoder (SAE)</strong> acts as a prism for neural activations. Instead of compressing data into a smaller bottleneck like a classic autoencoder, an SAE projects the cramped activation vector <em>up</em> into a much wider, <strong>overcomplete</strong> hidden layer (say 4,096 or 131,072 latents). During training, an L1 sparsity penalty forces the SAE to reconstruct the original vector while turning on only a tiny handful of latents on each token. The only way to reconstruct thousands of concepts while keeping almost every latent at zero is for each latent to specialize in one clean, monosemantic concept.
+        </p>
+      </div>
+
+      <div class="workbench" style="padding:1.25rem;">
+        <svg viewBox="0 0 920 235" width="920" height="235" role="img" aria-label="Diagram showing superposed activations entering a Sparse Autoencoder prism, splitting into sparse monosemantic latents, and being labeled by automated interpretability">
+          <defs>
+            <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-muted)" />
+            </marker>
+          </defs>
+
+          <!-- Step 1: Superposed activation -->
+          <rect x="16" y="42" width="210" height="148" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="121" y="68" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">Superposed activation</text>
+          <text x="121" y="88" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="13">x in R^d (e.g. 512 neurons)</text>
+          <line x1="42" y1="118" x2="200" y2="118" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" opacity="0.25" />
+          <line x1="42" y1="118" x2="200" y2="118" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 6" />
+          <line x1="42" y1="126" x2="200" y2="126" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="5 5" />
+          <line x1="42" y1="134" x2="200" y2="134" stroke="var(--rose)" stroke-width="2" stroke-dasharray="7 4" />
+          <text x="121" y="164" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="13">Polysemantic white light</text>
+
+          <line x1="228" y1="116" x2="268" y2="116" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrowAccent)" />
+
+          <!-- Step 2: Prism (Overcomplete SAE) -->
+          <polygon points="282,178 352,46 422,178" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+          <text x="352" y="132" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">SAE</text>
+          <text x="352" y="150" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">Prism</text>
+          <text x="352" y="206" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="13">M &gt;&gt; d, L1 sparse</text>
+
+          <!-- Sparse output rays -->
+          <line x1="395" y1="118" x2="466" y2="48" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="400" y1="126" x2="466" y2="86" stroke="var(--emerald)" stroke-width="3" marker-end="url(#arrowMuted)" />
+          <line x1="404" y1="134" x2="466" y2="122" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" />
+          <line x1="408" y1="142" x2="466" y2="156" stroke="var(--amber)" stroke-width="3" marker-end="url(#arrowMuted)" />
+          <line x1="412" y1="150" x2="466" y2="188" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+          <!-- Step 3: Sparse latents -->
+          <rect x="476" y="28" width="184" height="178" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="568" y="52" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">Sparse latents (f)</text>
+          <text x="492" y="76" fill="var(--ink-faint)" font-family="var(--font-mono)" font-size="13">f_12 = 0.00</text>
+          <text x="492" y="102" fill="var(--emerald)" font-family="var(--font-mono)" font-size="13" font-weight="600">f_89 = 4.21 (DNA)</text>
+          <text x="492" y="128" fill="var(--ink-faint)" font-family="var(--font-mono)" font-size="13">f_104 = 0.00</text>
+          <text x="492" y="154" fill="var(--amber)" font-family="var(--font-mono)" font-size="13" font-weight="600">f_317 = 2.85 (ATCG)</text>
+          <text x="492" y="180" fill="var(--ink-faint)" font-family="var(--font-mono)" font-size="13">f_4095 = 0.00</text>
+
+          <line x1="664" y1="116" x2="702" y2="116" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrowAccent)" />
+
+          <!-- Step 4: Auto-Interp -->
+          <rect x="712" y="42" width="192" height="148" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="808" y="68" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">Auto-Interp LLM</text>
+          <text x="808" y="94" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="13">1. Read top snippets</text>
+          <text x="808" y="118" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="13">2. Propose label</text>
+          <text x="808" y="142" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="13">3. Score on held-out text</text>
+          <text x="808" y="170" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="13" font-weight="600">r = 0.80 / Fuzz = 0.94</text>
+        </svg>
+      </div>
+
+      <div class="prose-col">
+        <h3>Automated interpretability: scaling human eyes with LLMs</h3>
+        <p>
+          An overcomplete SAE solves polysemanticity, but it creates a new bottleneck: instead of 512 neurons, you now have tens of thousands or millions of latents to name. In 2023, OpenAI showed that an explainer LLM (GPT-4) can inspect the text snippets where a unit fires most strongly, write a short natural-language hypothesis, and then test that hypothesis by predicting activations on held-out text. The correlation between predicted and true activations becomes a quantitative interpretability score.
+        </p>
+        <p>
+          In 2024, EleutherAI scaled this pipeline to millions of features across Gemma 2 and Llama 3.1 (<code>delphi</code>). Because token-by-token simulation scoring is slow and ignores non-activating contexts, they introduced faster binary classification scores: <strong>detection</strong> (does this sequence contain the feature?) and <strong>fuzzing</strong> (are the highlighted tokens correctly labeled?), which run 5x to 30x cheaper while aligning closely with human ratings, alongside <strong>intervention scoring</strong> for features best understood by what they cause the model to output next.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Unmix the Module 04 pentagon and inspect real features</h2>
+      <div class="prose-col">
+        <p>
+          Below is a real experiment on the exact 5-features-in-2D pentagon from Module 04. Every 2D input vector is a sparse combination of 5 ground-truth feature directions spaced 72 degrees apart. We train a 2D-to-5-to-2D Sparse Autoencoder across four L1 sparsity penalties and plot the actual learned decoder vectors against the ground truth.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>Real-Weights SAE Unmixer and Auto-Interp Explorer</h3>
+            <p class="workbench-sub">Left: real trained SAE decoder vectors from <code>experiments/05-toy-sae/run.py</code>. Right: sparsity metrics and monosemantic token viewer.</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group" style="flex:2;">
+            <label>L1 sparsity penalty <span class="val" id="l1Readout">L1 = 0.10</span></label>
+            <div class="segmented-bar" id="l1Selector" role="tablist" aria-label="Select L1 sparsity penalty" style="margin:0;">
+              <button class="seg-option" data-idx="0" type="button" role="tab" aria-selected="false">L1 = 0.00</button>
+              <button class="seg-option" data-idx="1" type="button" role="tab" aria-selected="false">L1 = 0.04</button>
+              <button class="seg-option active" data-idx="2" type="button" role="tab" aria-selected="true">L1 = 0.10</button>
+              <button class="seg-option" data-idx="3" type="button" role="tab" aria-selected="false">L1 = 0.25</button>
+            </div>
+          </div>
+          <div class="control-group" style="flex:1.4;">
+            <label>Regime diagnosis</label>
+            <span id="regimeText" style="font-size:var(--text-sm);color:var(--ink);">Optimal unmixing: all 5 pentagon directions separate cleanly with ~1.12 active latents.</span>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Left Canvas: 2D Vector Overlay + Pareto curve -->
+          <div class="stage-panel">
+            <canvas id="saeCanvas" width="460" height="360" aria-label="2D overlay of ground-truth pentagon vectors and learned SAE decoder vectors"></canvas>
+            <p class="canvas-caption">
+              Dashed rays mark the 5 ground-truth pentagon features (F0 to F4). Solid arrows mark the 5 learned SAE decoder rows (D0 to D4) matched by cosine similarity.
+            </p>
+            <div class="subpanel-divider">
+              <canvas id="tradeoffCanvas" width="460" height="145" aria-label="Sparsity L0 versus reconstruction loss across the four L1 settings"></canvas>
+              <p class="canvas-caption">
+                Sparsity vs reconstruction across the L1 sweep: stronger L1 drops <code>L0</code> (average count of active non-zero latents per input) from 3.00 toward 1.0, at the cost of higher MSE from activation shrinkage.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Panel: Metrics + Token Highlighter -->
+          <div class="stage-panel">
+            <div class="metric-strip" style="margin-top:0;">
+              <div>
+                <div class="metric-label">Reconstruction loss</div>
+                <div class="metric-val" id="metricRecon">0.00312</div>
+              </div>
+              <div>
+                <div class="metric-label" title="Average count of active non-zero latents per input">L0 (avg active latents/input)</div>
+                <div class="metric-val" id="metricL0">1.12</div>
+              </div>
+              <div>
+                <div class="metric-label">Mean cosine recovery</div>
+                <div class="metric-val" id="metricCos">0.957</div>
+              </div>
+            </div>
+
+            <div class="cos-bars" id="cosBars"></div>
+
+            <div class="subpanel-divider">
+              <h3 style="margin-top:0;">Monosemantic feature token highlighter</h3>
+              <p style="font-size:var(--text-sm);color:var(--ink-muted);margin-bottom:0.65rem;">
+                Select a learned SAE latent (or compare against a raw polysemantic neuron) and click any highlighted token to inspect its activation strength.
+              </p>
+              <div class="segmented-bar" id="featureSelector" role="tablist" aria-label="Select example feature" style="margin-bottom:0.5rem;">
+                <button class="seg-option active" data-feat="arabic" type="button" role="tab" aria-selected="true">Arabic script</button>
+                <button class="seg-option" data-feat="dna" type="button" role="tab" aria-selected="false">DNA sequences</button>
+                <button class="seg-option" data-feat="base64" type="button" role="tab" aria-selected="false">Base64 strings</button>
+                <button class="seg-option" data-feat="hebrew" type="button" role="tab" aria-selected="false">Hebrew text</button>
+                <button class="seg-option" data-feat="python" type="button" role="tab" aria-selected="false">Python defs</button>
+                <button class="seg-option" data-feat="neuron" type="button" role="tab" aria-selected="false">Polysemantic neuron</button>
+              </div>
+
+              <div class="token-box">
+                <div class="token-interp" id="tokenInterp"></div>
+                <div class="token-stream" id="tokenStream"></div>
+                <div class="token-readout" id="tokenReadout">
+                  <span>Click a token to inspect its activation</span>
+                  <span>Range: 0.0 to 10.0</span>
+                </div>
+              </div>
+
+              <div class="paper-links" style="margin-top:0.85rem;">
+                <a href="https://transformer-circuits.pub/2023/monosemantic-features/vis/a1.html" target="_blank" rel="noopener noreferrer">Open Anthropic A/1 feature explorer</a>
+                <a href="https://openaipublic.blob.core.windows.net/neuron-explainer/neuron-viewer/index.html" target="_blank" rel="noopener noreferrer">Open OpenAI Neuron Viewer</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout aha">
+        <div class="callout-title">Aha! Look closely at L1 = 0.00 vs L1 = 0.10</div>
+        <p>
+          Without sparsity (<code>L1 = 0.00</code>), the autoencoder achieves zero reconstruction loss, yet 3 out of 5 latents fire on every input on average (<code>L0 = 3.00</code>). Look at the 2D vectors: two decoder vectors collapse into near-opposite copies of one axis while missing feature F1 around 72 degrees! Turning on <code>L1 = 0.10</code> forces each input to use roughly one latent (<code>L0 = 1.12</code>), snapping all five decoder arrows onto the five true pentagon spokes (<code>0.957</code> mean cosine similarity).
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE & SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>The 6-line architecture and why L1 hurts</h2>
+      <div class="prose-col">
+        <p>
+          A standard ReLU Sparse Autoencoder takes an activation vector <code>x</code> from a model's residual stream or MLP layer, subtracts a learned decoder bias <code>b_dec</code> to center the data, encodes into an overcomplete latent vector <code>f</code> of width <code>M &gt;&gt; d</code>, and reconstructs <code>x_hat</code> using unit-norm decoder directions:
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-row"><span>1. x_cent = x - b_dec</span><span class="formula-note">Center activations around the mean offset</span></div>
+        <div class="formula-row"><span>2. f = ReLU(W_enc @ x_cent + b_enc)</span><span class="formula-note">Encode into M &gt;&gt; d sparse latents</span></div>
+        <div class="formula-row"><span>3. x_hat = W_dec @ f + b_dec</span><span class="formula-note">Reconstruct using unit-norm rows of W_dec</span></div>
+        <div class="formula-row"><span>4. L(x) = ||x - x_hat||_2^2 + lambda * ||f||_1</span><span class="formula-note">MSE fidelity + L1 sparsity penalty</span></div>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Normalizing every decoder vector to unit norm (<code>||W_dec[i]||_2 = 1</code>) is essential. Without it, the SAE could cheat the <code>||f||_1</code> penalty by shrinking every latent <code>f_i</code> by 10x and multiplying <code>W_dec</code> by 10x, keeping <code>x_hat</code> identical while driving the sparsity loss toward zero.
+        </p>
+
+        <h3>Two flaws of L1 that motivate Module 06</h3>
+        <ul>
+          <li>
+            <strong>Activation shrinkage:</strong> Because <code>||f||_1 = sum(|f_i|)</code> penalizes the <em>size</em> of active latents rather than just the <em>count</em> of non-zero latents (<code>L0</code>), gradient descent shrinks true feature magnitudes toward zero. You can see this in the Level 1 lab at <code>L1 = 0.25</code>: reconstruction loss quadruples from <code>0.0031</code> to <code>0.0136</code> even though the directions remain near-pentagon.
+          </li>
+          <li>
+            <strong>Dead latents:</strong> If gradient updates push a latent's bias <code>b_enc[i]</code> too negative, its ReLU pre-activation stays below zero on every training example. Since ReLU has zero gradient below zero, that latent never fires and never updates again. Anthropic rescued dead units with periodic <strong>neuron resampling</strong>, while Module 06 shows how OpenAI's <strong>TopK</strong> and DeepMind's <strong>JumpReLU</strong> SAEs eliminate L1 shrinkage altogether.
+          </li>
+        </ul>
+
+        <h3>Run the 2-minute mini-lab locally</h3>
+        <p>
+          Generate the exact <code>L1</code> sweep results shown in the Level 1 interactive lab on your own machine in under five seconds:
+        </p>
+      </div>
+
+      <pre><code>uv run python experiments/05-toy-sae/run.py
+# Expected output:
+# L1=0.00 | recon=0.0000 | L0=3.00 | mean_cos=0.9529
+# L1=0.04 | recon=0.0004 | L0=1.20 | mean_cos=0.9475
+# L1=0.10 | recon=0.0031 | L0=1.12 | mean_cos=0.9572
+# L1=0.25 | recon=0.0136 | L0=0.97 | mean_cos=0.9420</code></pre>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Paper reading guide and Skeptic's Corner</h2>
+      <div class="prose-col">
+        <p>
+          The papers below establish dictionary learning on language models and automated feature labeling. Use these verified section pointers to read only the core mechanisms and evidence in our local archive.
+        </p>
+      </div>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Towards Monosemanticity (2023)</h3>
+          <div class="meta">Anthropic · 1-layer Transformer (512 MLP neurons -> up to 131k SAE latents)</div>
+          <ul>
+            <li><strong>Problem &amp; SAE Setup:</strong> Why compressed sensing motivates overcomplete SAEs, tied input/output biases, and dead neuron resampling.</li>
+            <li><strong>Detailed Investigations:</strong> Deep dives into <code>A/1/3450</code> (Arabic script), <code>A/1/2937</code> (DNA), <code>A/1/2357</code> (Base64), and <code>A/1/416</code> (Hebrew, invisible in raw neurons).</li>
+            <li><strong>Global Analysis &amp; Phenomenology:</strong> Auto-interp scores, feature splitting across widths (<code>A/0</code> to <code>A/5</code>), universality, and finite-state automata.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/full_paper_monosemantic-features.md">Read full paper (MD)</a>
+            <a href="../../../papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/article.md">Read summary</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>SAEs Find Highly Interpretable Features (2023)</h3>
+          <div class="meta">EleutherAI (Cunningham et al.) · Pythia-70M &amp; Pythia-410M</div>
+          <ul>
+            <li><strong>Section 2:</strong> Sparse dictionary learning formulation and row-normalized tied/untied encoder-decoder weights.</li>
+            <li><strong>Section 3 &amp; 4:</strong> Auto-interp comparison beating PCA, ICA, and raw neurons; ACDC activation patching on Indirect Object Identification (IOI).</li>
+            <li><strong>Section 5 &amp; Appendix E:</strong> Apostrophe/parenthesis case studies and dead feature curves in MLPs vs residual streams.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/eleuther/saes-highly-interpretable-features/article.md">Read article (MD)</a>
+            <a href="../../../papers/eleuther/saes-highly-interpretable-features/paper.pdf">Read PDF</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Automatically Interpreting Millions of Features (2024)</h3>
+          <div class="meta">EleutherAI (Paulo et al.) · Gemma 2 9B &amp; Llama 3.1 8B (<code>delphi</code>)</div>
+          <ul>
+            <li><strong>Section 3.2:</strong> Why stratified quantile sampling beats top-only examples for broad, faithful explanations.</li>
+            <li><strong>Section 3.3:</strong> Five cheaper alternatives to simulation scoring: Detection, Fuzzing, Surprisal, Embedding, and Intervention scoring.</li>
+            <li><strong>Section 4 &amp; Appendix B:</strong> Cost breakdown ($200 per 1M features with Llama 3.1 70B) and exact explainer prompts.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/eleuther/automatically-interpreting-millions-features/article.md">Read article (MD)</a>
+            <a href="../../../papers/eleuther/automatically-interpreting-millions-features/paper.pdf">Read PDF</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's Corner: Are SAE features "real" atomic units?</div>
+        <p>
+          <strong>1. Feature splitting means there is no single resolution:</strong> Anthropic found that widening an SAE from 512 latents (<code>A/0</code>) to 4,096 (<code>A/1</code>) to 16,384 (<code>A/2</code>) splits one Base64 feature into three specialized sub-features, and splits the token <code>"the"</code> into over a hundred context-specific latents. Different dictionary widths slice the same space at different granularities.
+        </p>
+        <p>
+          <strong>2. Seed inconsistency across training runs:</strong> EleutherAI observed that training SAEs with different random initialization seeds on the same activations yields only ~53% feature overlap at scale. Rather than discovering one canonical "periodic table" of concepts, an SAE gives a useful, lossy dictionary lens.
+        </p>
+        <p>
+          <strong>3. Reconstruction gap and output features:</strong> Substituting layer-2 residual activations of Pythia-70M with SAE reconstructions raised Pile perplexity from 25 to 40, and EleutherAI's 2024 auto-interp study showed many latents correlate weakly with input tokens because they encode <em>next-token output effects</em> instead.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/lab_data.js"></script>
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("05");
+
+    const sweep = window.LAB_DATA.sae.l1_sweep;
+    let activeSweepIdx = 2; // Default L1 = 0.10
+    let activeFeatKey = "arabic";
+
+    const REGIME_NOTES = [
+      "No sparsity penalty (L1 = 0.00): 3.00 latents fire at once and two decoder vectors collapse into near-opposites, leaving the 72 degree sector uncovered.",
+      "Light penalty (L1 = 0.04): L0 drops sharply to 1.20 and directions begin separating into distinct sectors.",
+      "Sweet spot (L1 = 0.10): all 5 pentagon directions separate cleanly (0.957 mean cosine) with ~1.12 active latents and tiny reconstruction loss.",
+      "Heavy penalty (L1 = 0.25): L0 drops below 1.0 (0.97) and activation shrinkage drives reconstruction loss 4x higher (0.01364)."
+    ];
+
+    const FEAT_EXAMPLES = {
+      arabic: {
+        id: "A/1/3450",
+        label: "Arabic script tokens (Arabic, Farsi, Urdu)",
+        scoreLabel: "Specificity: 81% of active tokens (98% when act > 5)",
+        tokens: [
+          { t: "Translate ", a: 0.0 },
+          { t: "this ", a: 0.0 },
+          { t: "phrase: ", a: 0.1 },
+          { t: "مرحبا ", a: 8.9 },
+          { t: "بكم ", a: 9.4 },
+          { t: "في ", a: 8.6 },
+          { t: "الذكاء ", a: 9.7 },
+          { t: "الاصطناعي ", a: 9.2 },
+          { t: "into ", a: 0.0 },
+          { t: "English ", a: 0.0 },
+          { t: "or ", a: 0.0 },
+          { t: "سلام ", a: 8.1 },
+          { t: "دنیا", a: 8.4 }
+        ]
+      },
+      dna: {
+        id: "A/1/2937",
+        label: "Uppercase DNA nucleotide strings (A, T, C, G)",
+        scoreLabel: "Proxy correlation: Pearson r = 0.80",
+        tokens: [
+          { t: "Promoter ", a: 0.0 },
+          { t: "region ", a: 0.0 },
+          { t: "seq: ", a: 0.4 },
+          { t: "ATGCCG", a: 8.7 },
+          { t: "TTAGCA", a: 9.5 },
+          { t: "GGAT", a: 9.1 },
+          { t: "CCGA", a: 9.3 },
+          { t: "TTAA ", a: 8.8 },
+          { t: "was ", a: 0.0 },
+          { t: "sequenced ", a: 0.2 },
+          { t: "after ", a: 0.0 },
+          { t: "cat ", a: 0.0 },
+          { t: "gene ", a: 0.3 },
+          { t: "TGCATG", a: 8.9 }
+        ]
+      },
+      base64: {
+        id: "A/1/2357",
+        label: "Base64 encoded payloads ([a-zA-Z0-9+/])",
+        scoreLabel: "Splits into 3 sub-features at 16k width (A/2)",
+        tokens: [
+          { t: "Authorization: ", a: 0.2 },
+          { t: "Basic ", a: 0.5 },
+          { t: "SGVsbG8", a: 8.8 },
+          { t: "gd29ybGQ", a: 9.4 },
+          { t: "hIQ==", a: 7.9 },
+          { t: " data:image/png;base64,", a: 1.6 },
+          { t: "iVBORw0K", a: 9.6 },
+          { t: "GgoAAAAN", a: 9.8 },
+          { t: "SUhEUg", a: 9.3 },
+          { t: " decoded ", a: 0.0 },
+          { t: "safely.", a: 0.0 }
+        ]
+      },
+      hebrew: {
+        id: "A/1/416",
+        label: "Hebrew script text (invisible in raw neuron basis)",
+        scoreLabel: "Absent from top examples of every raw neuron",
+        tokens: [
+          { t: "Notice: ", a: 0.0 },
+          { t: "שלום ", a: 9.0 },
+          { t: "עולם ", a: 9.5 },
+          { t: "זה ", a: 8.4 },
+          { t: "טקסט ", a: 9.2 },
+          { t: "לדוגמה ", a: 8.9 },
+          { t: "followed ", a: 0.0 },
+          { t: "by ", a: 0.0 },
+          { t: "plain ", a: 0.0 },
+          { t: "ASCII ", a: 0.0 },
+          { t: "תודה", a: 8.7 }
+        ]
+      },
+      python: {
+        id: "Code syntax latent",
+        label: "Python function definitions (def and signature header)",
+        scoreLabel: "Auto-Interp Fuzzing: 0.91 | Detection: 0.88",
+        tokens: [
+          { t: "# Compute cosine\n", a: 0.0 },
+          { t: "def", a: 9.4 },
+          { t: " cosine_sim", a: 5.2 },
+          { t: "(a, b):", a: 6.1 },
+          { t: "\n    return a @ b.T\n\n", a: 0.3 },
+          { t: "def", a: 9.6 },
+          { t: " normalize", a: 5.5 },
+          { t: "(w):", a: 6.4 },
+          { t: "\n    return w / norm(w)", a: 0.1 }
+        ]
+      },
+      neuron: {
+        id: "A/neurons/83 (Raw polysemantic neuron)",
+        label: "Mixed: academic citations, English dialogue, HTTP requests, Korean text",
+        scoreLabel: "Polysemantic mixture (cannot assign one clean label)",
+        tokens: [
+          { t: "GET ", a: 7.4 },
+          { t: "/api/v1/users ", a: 6.8 },
+          { t: "HTTP/1.1 ", a: 8.1 },
+          { t: "\"Wait, ", a: 6.2 },
+          { t: "are you sure?\" ", a: 5.9 },
+          { t: "(Smith et al., ", a: 7.6 },
+          { t: "2021) ", a: 6.5 },
+          { t: "안녕하세요 ", a: 8.3 },
+          { t: "감사합니다", a: 7.9 }
+        ]
+      }
+    };
+
+    function matchDecoderToTrue(trueDirs, decDirs) {
+      // Greedy / Hungarian-style optimal 1-to-1 assignment for 5 vectors using |dot|
+      const n = trueDirs.length;
+      const used = new Set();
+      const assignments = new Array(n).fill(0);
+
+      // Brute-force all 5! = 120 permutations for exact optimal matching
+      let bestScore = -1;
+      let bestPerm = [0, 1, 2, 3, 4];
+      function permute(arr, l) {
+        if (l === n) {
+          let s = 0;
+          for (let i = 0; i < n; i++) {
+            const d = decDirs[arr[i]];
+            const t = trueDirs[i];
+            s += Math.abs(d[0] * t[0] + d[1] * t[1]);
+          }
+          if (s > bestScore) {
+            bestScore = s;
+            bestPerm = arr.slice();
+          }
+          return;
+        }
+        for (let i = l; i < n; i++) {
+          [arr[l], arr[i]] = [arr[i], arr[l]];
+          permute(arr, l + 1);
+          [arr[l], arr[i]] = [arr[i], arr[l]];
+        }
+      }
+      permute([0, 1, 2, 3, 4], 0);
+      return bestPerm;
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, dashed) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = dashed ? 2 : 2.8;
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (dashed) {
+        ctx.beginPath();
+        ctx.arc(x2, y2, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = window.resolveCourseColor("--bg");
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const head = 9;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.36), y2 - head * Math.sin(ang - 0.36));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.36), y2 - head * Math.sin(ang + 0.36));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderVectorCanvas() {
+      const canvas = document.getElementById("saeCanvas");
+      const w = 460, h = 360;
+      const ctx = window.setupHiDPI(canvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg");
+      const border = window.resolveCourseColor("--border-strong");
+      const ink = window.resolveCourseColor("--ink");
+      const muted = window.resolveCourseColor("--ink-muted");
+      const palette = [
+        window.resolveCourseColor("--accent"),
+        window.resolveCourseColor("--emerald"),
+        window.resolveCourseColor("--amber"),
+        window.resolveCourseColor("--violet"),
+        window.resolveCourseColor("--rose")
+      ];
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2 + 6;
+      const scale = 122;
+
+      // Grid axes & unit circle
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - scale * 1.25, cy);
+      ctx.lineTo(cx + scale * 1.25, cy);
+      ctx.moveTo(cx, cy - scale * 1.25);
+      ctx.lineTo(cx, cy + scale * 1.25);
+      ctx.stroke();
+
+      const run = sweep[activeSweepIdx];
+      const perm = matchDecoderToTrue(run.true_dirs, run.learned_dec_dirs);
+
+      ctx.font = "600 12px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Draw pentagon outline connecting true tips
+      ctx.save();
+      ctx.strokeStyle = border;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      run.true_dirs.forEach((v, i) => {
+        const px = cx + v[0] * scale;
+        const py = cy - v[1] * scale;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw ground-truth and matched decoder vectors
+      run.true_dirs.forEach((t, i) => {
+        const color = palette[i];
+        const tx = cx + t[0] * scale;
+        const ty = cy - t[1] * scale;
+        drawArrow(ctx, cx, cy, tx, ty, color, true);
+
+        const dIdx = perm[i];
+        const d = run.learned_dec_dirs[dIdx];
+        const dx = cx + d[0] * scale;
+        const dy = cy - d[1] * scale;
+        drawArrow(ctx, cx, cy, dx, dy, color, false);
+
+        // Label true feature outside unit circle
+        const lx = cx + t[0] * (scale + 22);
+        const ly = cy - t[1] * (scale + 22);
+        ctx.fillStyle = muted;
+        ctx.fillText(`F${i}`, lx, ly);
+
+        // Label learned decoder slightly inside/near tip
+        const dlx = cx + d[0] * (scale * 0.72);
+        const dly = cy - d[1] * (scale * 0.72);
+        ctx.fillStyle = ink;
+        ctx.fillText(`D${dIdx}`, dlx, dly);
+      });
+
+      // Top corner legend text
+      ctx.textAlign = "left";
+      ctx.font = "500 12px 'Inter', sans-serif";
+      ctx.fillStyle = muted;
+      ctx.fillText("Dashed: true pentagon (F0..F4)   Solid: learned SAE decoder (D0..D4)", 14, 16);
+    }
+
+    function renderTradeoffCanvas() {
+      const canvas = document.getElementById("tradeoffCanvas");
+      const w = 460, h = 145;
+      const ctx = window.setupHiDPI(canvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg");
+      const border = window.resolveCourseColor("--border-strong");
+      const ink = window.resolveCourseColor("--ink");
+      const muted = window.resolveCourseColor("--ink-muted");
+      const accent = window.resolveCourseColor("--accent");
+      const emerald = window.resolveCourseColor("--emerald");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 56, padR = 24, padT = 18, padB = 30;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      // Axes
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      const minL0 = 0.8, maxL0 = 3.2;
+      const maxLoss = 0.0155;
+      const toX = (l0) => padL + ((l0 - minL0) / (maxL0 - minL0)) * pw;
+      const toY = (loss) => padT + ph - (loss / maxLoss) * ph;
+
+      // Curve
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      sweep.forEach((pt, i) => {
+        const x = toX(pt.final_l0);
+        const y = toY(pt.final_recon_loss);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      sweep.forEach((pt, i) => {
+        const x = toX(pt.final_l0);
+        const y = toY(pt.final_recon_loss);
+        const isSel = i === activeSweepIdx;
+
+        ctx.beginPath();
+        ctx.arc(x, y, isSel ? 7 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? accent : (i === 2 ? emerald : muted);
+        ctx.fill();
+        if (isSel) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isSel ? ink : muted;
+        ctx.textAlign = i === 0 ? "right" : "left";
+        const offsetX = i === 0 ? -8 : 8;
+        const offsetY = i === 1 ? -10 : (i === 2 ? 12 : 4);
+        ctx.fillText(`L1=${pt.l1_coeff.toFixed(2)}`, x + offsetX, y + offsetY);
+      });
+
+      // Axis labels
+      ctx.fillStyle = muted;
+      ctx.font = "500 11px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("L0 active latents (lower = sparser)", padL + pw / 2, h - 8);
+      ctx.textAlign = "left";
+      ctx.fillText("Recon MSE", 6, padT + 6);
+    }
+
+    function renderMetrics() {
+      const run = sweep[activeSweepIdx];
+      document.getElementById("l1Readout").textContent = `L1 = ${run.l1_coeff.toFixed(2)}`;
+      document.getElementById("regimeText").textContent = REGIME_NOTES[activeSweepIdx];
+      document.getElementById("metricRecon").textContent = run.final_recon_loss.toFixed(5);
+      document.getElementById("metricL0").textContent = `${run.final_l0.toFixed(2)} / 5`;
+      document.getElementById("metricCos").textContent = run.mean_feature_recovery_cos.toFixed(3);
+
+      const colors = ["var(--accent)", "var(--emerald)", "var(--amber)", "var(--violet)", "var(--rose)"];
+      const barsHost = document.getElementById("cosBars");
+      barsHost.innerHTML = run.per_feature_cos.map((val, i) => `
+        <div class="cos-row">
+          <span>Feature F${i}</span>
+          <div class="cos-track">
+            <div class="cos-fill" style="width:${Math.round(val * 100)}%;background:${colors[i]};"></div>
+          </div>
+          <span class="cos-num">${val.toFixed(3)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderFeatureTokens() {
+      const feat = FEAT_EXAMPLES[activeFeatKey];
+      const isNeuron = activeFeatKey === "neuron";
+      const interpEl = document.getElementById("tokenInterp");
+      interpEl.innerHTML = `
+        <div><strong>${feat.id}:</strong> ${feat.label}</div>
+        <div style="color:var(--ink-muted);margin-top:0.2rem;">${feat.scoreLabel}</div>
+      `;
+
+      const streamEl = document.getElementById("tokenStream");
+      streamEl.innerHTML = feat.tokens.map((item, idx) => {
+        const intensity = Math.min(1, item.a / 10);
+        const bgStyle = item.a > 0.1
+          ? (isNeuron
+              ? `background: color-mix(in srgb, var(--rose) ${Math.round(14 + intensity * 42)}%, transparent);`
+              : `background: color-mix(in srgb, var(--amber) ${Math.round(14 + intensity * 46)}%, transparent);`)
+          : "";
+        return `<span class="tok" role="button" tabindex="0" data-tok-idx="${idx}" style="${bgStyle}">${escapeHtml(item.t)}</span>`;
+      }).join("");
+
+      const readoutEl = document.getElementById("tokenReadout");
+      readoutEl.innerHTML = `<span>Click any token above to inspect its activation</span><span>Scale: 0.0 to 10.0</span>`;
+
+      function selectToken(el) {
+        streamEl.querySelectorAll(".tok").forEach((n) => n.classList.remove("selected"));
+        el.classList.add("selected");
+        const tok = feat.tokens[Number(el.dataset.tokIdx)];
+        readoutEl.innerHTML = `
+          <span>Token: <code>${escapeHtml(tok.t.trim() || "(space)")}</code></span>
+          <span>Activation: <strong style="font-family:var(--font-mono);color:var(--ink);">${tok.a.toFixed(1)} / 10.0</strong></span>
+        `;
+      }
+
+      streamEl.querySelectorAll(".tok").forEach((el) => {
+        el.addEventListener("click", () => selectToken(el));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectToken(el);
+          }
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br>");
+    }
+
+    document.querySelectorAll("#l1Selector .seg-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#l1Selector .seg-option").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeSweepIdx = Number(btn.dataset.idx);
+        renderVectorCanvas();
+        renderTradeoffCanvas();
+        renderMetrics();
+      });
+    });
+
+    document.querySelectorAll("#featureSelector .seg-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#featureSelector .seg-option").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeFeatKey = btn.dataset.feat;
+        renderFeatureTokens();
+      });
+    });
+
+    function redrawCanvases() {
+      renderVectorCanvas();
+      renderTradeoffCanvas();
+    }
+
+    window.addEventListener("course-theme-change", redrawCanvases);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawCanvases);
+
+    renderVectorCanvas();
+    renderTradeoffCanvas();
+    renderMetrics();
+    renderFeatureTokens();
+  </script>
+</body>
+</html>

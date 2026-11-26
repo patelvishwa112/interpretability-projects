@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 03: Emergent Algorithms and World Models</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    /* Module-local styles for the Fourier Clock and 6x6 Othello-GPT Interactive Lab */
+    .lab-mode-panel[hidden] { display: none; }
+
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.9rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-top: 0.65rem;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* 6x6 Othello Board */
+    .othello-board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .othello-grid {
+      display: grid;
+      grid-template-columns: 22px repeat(6, minmax(40px, 50px));
+      grid-template-rows: 22px repeat(6, minmax(40px, 50px));
+      gap: 3px;
+      user-select: none;
+    }
+    .othello-coord {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .othello-cell {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: light-dark(#e6f4ee, #0d2b22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .othello-cell:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .othello-cell.is-intervened {
+      box-shadow: 0 0 0 2px var(--amber);
+      border-color: var(--amber);
+    }
+    .othello-disc {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      transition: transform 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .othello-disc.mine {
+      background: light-dark(#0f172a, #020617);
+      border: 2px solid light-dark(#334155, #475569);
+      box-shadow: inset 0 -2px 4px rgba(255,255,255,0.12);
+    }
+    .othello-disc.theirs {
+      background: light-dark(#ffffff, #f8fafc);
+      border: 2px solid light-dark(#94a3b8, #cbd5e1);
+      box-shadow: inset 0 -2px 4px rgba(15,23,42,0.12);
+    }
+    .othello-cell-tag {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Prediction Grid & Ranked Bars */
+    .pred-cell {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .pred-cell.legal-same {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pred-cell.legal-added {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .pred-cell.legal-removed {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+      text-decoration: line-through;
+    }
+    .pred-cell.occupied {
+      background: var(--bg-subtle);
+      color: var(--ink-faint);
+      opacity: 0.6;
+    }
+    .pred-prob-list {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .pred-prob-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 56px 96px;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: var(--text-sm);
+    }
+    .pred-bar-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pred-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms var(--ease);
+    }
+
+    .select-input {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.7rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .othello-grid {
+        grid-template-columns: 20px repeat(6, minmax(34px, 48px));
+        grid-template-rows: 20px repeat(6, minmax(34px, 48px));
+      }
+      .pred-prob-row {
+        grid-template-columns: 32px 1fr 42px 82px;
+        gap: 0.35rem;
+        font-size: 0.8125rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <header class="module-header">
+      <h1>Emergent Algorithms and World Models: Grokking and Othello-GPT</h1>
+      <p class="meta-line">Phase 1: Foundations. DeepMind, Harvard, EleutherAI (14 min).</p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 02 proved attention heads compose into an induction copying circuit (<code>[A][B]...[A] -&gt; [B]</code>) and verified circuits causally via activation patching.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>Copying tokens is one thing, but can a neural network invent genuine mathematical algorithms or build an internal model of a physical board game without ever being shown the rules?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Watch a tiny Transformer discover trigonometry on a clock to solve modular addition, probe Othello-GPT's hidden board, and peek at intermediate layers with the Tuned Lens.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="segmented-bar" role="tablist" aria-label="Zoom level filter">
+      <button class="zoom-tab active" type="button" role="tab" aria-selected="true" data-zoom="all">All levels</button>
+      <button class="zoom-tab" type="button" role="tab" aria-selected="false" data-zoom="0">Level 0: Intuition</button>
+      <button class="zoom-tab" type="button" role="tab" aria-selected="false" data-zoom="1">Level 1: Interactive lab</button>
+      <button class="zoom-tab" type="button" role="tab" aria-selected="false" data-zoom="2">Level 2: Code &amp; scale</button>
+      <button class="zoom-tab" type="button" role="tab" aria-selected="false" data-zoom="3">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: 2-MINUTE INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Three ways models compute beneath the surface</h2>
+      <p class="prose-col">
+        If you only look at training loss, a Transformer looks like a black box that memorizes patterns until it magically starts generalizing. When researchers opened the weights of three very different systems, they found crisp internal geometry: clocks, game boards, and drifting coordinate frames.
+      </p>
+
+      <h3>1. Grokking: From memorization to trigonometry on a clock</h3>
+      <p class="prose-col">
+        In <em>grokking</em>, a small Transformer trained on modular addition <code>(a + b) mod P</code> (with <code>P = 113</code> and only 30% of pairs in the training set) quickly hits 100% training accuracy while remaining at chance on held-out pairs. Then, around epoch 10,000, test accuracy suddenly jumps to 100%.
+      </p>
+      <p class="prose-col">
+        Nanda et al. (2023) reverse-engineered the trained weights and discovered the model was not guessing: it invented the <strong>Fourier multiplication algorithm</strong>. The embedding matrix maps integers <code>a</code> and <code>b</code> onto circles at a sparse set of key frequencies <code>w_k = 2*pi*k / P</code> (just 5 key frequencies in the <code>P = 113</code> run: <code>k in {14, 35, 41, 42, 52}</code>). Attention and MLP neurons combine those sines and cosines via trigonometric identities to compute <code>cos(w_k(a + b))</code> and <code>sin(w_k(a + b))</code>. Finally, the unembedding rotates by every candidate output <code>c</code> to form <code>cos(w_k(a + b - c))</code>. Summing across the 5 key frequencies creates constructive interference at the exact answer <code>c* = (a + b) mod P</code> and cancels out every wrong answer.
+      </p>
+      <p class="prose-col">
+        By measuring loss using only the key frequencies (<em>restricted loss</em>) vs. removing only the key frequencies (<em>excluded loss</em>), Nanda et al. proved grokking is not sudden at all. Training unfolds in three continuous phases: <strong>memorization</strong> (epochs 0 to 1.4k), <strong>circuit formation</strong> (epochs 1.4k to 9.4k, where the Fourier circuit quietly forms under weight decay), and <strong>cleanup</strong> (epochs 9.4k to 14k, where weight decay prunes the memorization table and test accuracy snaps to 100%).
+      </p>
+
+      <h3>2. Othello-GPT: Learning a hidden board from raw move strings</h3>
+      <p class="prose-col">
+        Can a sequence model build an internal world model, or is it just memorizing surface statistics? Li et al. (2022) trained an 8-layer GPT (<em>Othello-GPT</em>) on raw move transcripts like <code>C4, C3, D3, ...</code> with a 60-token vocabulary, zero images, and zero knowledge of the 8x8 board or its rules. On unseen synthetic games, its top-1 legal-move error rate fell to 0.01% (and 0.02% even when an entire quarter of opening moves was removed from training).
+      </p>
+      <p class="prose-col">
+        To test whether the model actually tracked the board, the authors trained probes on its intermediate residual activations. Simple linear probes predicting <em>Black / White / Empty</em> scored over 20% error, while 2-layer nonlinear MLP probes reached 1.7% error at layer 7. Crucially, they proved causality by intervening on activations mid-forward pass: changing a single tile's probed state (for example, flipping E6 from White to Black) caused Othello-GPT to immediately predict the legal moves for the counterfactual board, dropping intervention move errors from 2.68 down to 0.12.
+      </p>
+
+      <div class="callout aha">
+        <div class="callout-title">Aha moment: The board representation actually IS linear</div>
+        <p>
+          Li et al. concluded the board state was encoded nonlinearly because linear probes failed to separate Black from White. Neel Nanda later showed why: Black and White alternate turns, so the network does not store absolute colors. It stores <strong>Mine vs. Theirs vs. Empty</strong> relative to whichever player moves next. Once you probe for Mine/Theirs/Empty, a simple linear probe succeeds, and linear vector addition flips tiles cleanly.
+        </p>
+      </div>
+
+      <h3>3. The Tuned Lens: Reading intermediate layers accurately</h3>
+      <p class="prose-col">
+        If Othello-GPT and grokking models build rich intermediate states, how do we inspect what a large language model is thinking at Layer 2, Layer 6, or Layer 12? The original <strong>Logit Lens</strong> (nostalgebraist, 2020) applies the final LayerNorm and unembedding matrix <code>W_U</code> directly to intermediate hidden states <code>h_l</code>. That works passably on GPT-2, but fails badly on models like BLOOM and GPT-Neo because hidden states experience <em>representational drift</em> across layers and contain high-variance outlier dimensions.
+      </p>
+      <p class="prose-col">
+        Belrose et al. (2023) solved this with the <strong>Tuned Lens</strong>: learn a small affine translator <code>(A_l, b_l)</code> for each layer so that <code>TunedLens_l(h_l) = LayerNorm(A_l h_l + b_l) W_U</code> matches the final layer's output distribution via KL distillation. Because each translator only rotates and shifts coordinates from layer <code>l</code> into the final layer's basis (shrinking parameter count from <code>|V| x d</code> to <code>d x d</code>), it elicits smooth, unbiased prediction trajectories across depth without inventing knowledge the model does not have.
+      </p>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Interactive lab: Fourier addition and Othello-GPT probing</h2>
+      <p class="prose-col">
+        Switch between the two mechanisms below. First, add numbers on a modular Fourier clock to watch trigonometric interference pick the exact answer. Second, click tiles on a 6x6 Othello board to intervene on Othello-GPT's internal world state and observe how its legal move predictions respond.
+      </p>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3 id="labTitle">Modular Addition Fourier Clock</h3>
+            <p class="workbench-sub" id="labSub">Adjust inputs a, b and frequency k to see rotations on the mod-17 circle and multi-frequency constructive interference.</p>
+          </div>
+          <div class="segmented-bar" role="tablist" aria-label="Interactive lab mode" style="margin:0;">
+            <button class="seg-option active" type="button" role="tab" aria-selected="true" data-lab="fourier">Mode 1: Fourier Clock</button>
+            <button class="seg-option" type="button" role="tab" aria-selected="false" data-lab="othello">Mode 2: Othello-GPT Probe</button>
+          </div>
+        </div>
+
+        <!-- MODE 1: FOURIER CLOCK -->
+        <div class="lab-mode-panel" id="panelFourier">
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="sliderA">Input a <span class="val" id="valA">5</span></label>
+              <input id="sliderA" type="range" min="0" max="16" step="1" value="5">
+            </div>
+            <div class="control-group">
+              <label for="sliderB">Input b <span class="val" id="valB">7</span></label>
+              <input id="sliderB" type="range" min="0" max="16" step="1" value="7">
+            </div>
+            <div class="control-group">
+              <label for="selectK">Inspect frequency k <span class="val" id="valK">k = 2</span></label>
+              <select id="selectK" class="select-input" aria-label="Select frequency k">
+                <option value="1">k = 1 (slowest, 1 turn per P)</option>
+                <option value="2" selected>k = 2 (key frequency)</option>
+                <option value="4">k = 4 (key frequency)</option>
+                <option value="7">k = 7 (fast key frequency)</option>
+                <option value="3">k = 3 (non-key frequency)</option>
+                <option value="5">k = 5 (non-key frequency)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:0.5rem;">Unit circle rotation (w_k = 2*pi*k / 17)</div>
+              <div id="clockSvgWrap"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>a angle</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>b angle</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>(a + b) mod 17</span>
+              </div>
+            </div>
+
+            <div class="stage-panel">
+              <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:0.5rem;">Trig identity &amp; constructive interference logits</div>
+              <div class="formula-box" id="trigReadout"></div>
+              <div id="logitSvgWrap"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>True sum c*</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>Combined 4 key freqs {1,2,4,7}</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Single freq k wave</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-strip">
+            <div>
+              <div class="metric-label">Exact sum (a + b) mod 17</div>
+              <div class="metric-val" id="metricSum">12</div>
+            </div>
+            <div>
+              <div class="metric-label">Rotation angle w_k(a + b)</div>
+              <div class="metric-val" id="metricAngle">296 deg</div>
+            </div>
+            <div>
+              <div class="metric-label">Constructive peak at c*</div>
+              <div class="metric-val" id="metricPeak">4.00</div>
+            </div>
+            <div>
+              <div class="metric-label">Margin over best wrong c</div>
+              <div class="metric-val" id="metricMargin">2.61</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: OTHELLO-GPT PROBE & INTERVENTION -->
+        <div class="lab-mode-panel" id="panelOthello" hidden>
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="othelloScenario">Board state scenario</label>
+              <select id="othelloScenario" class="select-input">
+                <option value="midgame">Mid-game fork (Black to move)</option>
+                <option value="corner">Edge battle (White to move)</option>
+                <option value="opening">Early opening (Black to move)</option>
+              </select>
+            </div>
+            <div class="control-group" style="flex:1.4;">
+              <label>How to intervene on the world model</label>
+              <div style="font-size:var(--text-sm);color:var(--ink);">
+                Click any square on the left 6x6 board to inject <code>h_new = h + alpha * w_probe</code> and cycle its probed state (<code>Empty -&gt; Theirs -&gt; Mine -&gt; Empty</code>).
+              </div>
+            </div>
+            <button class="action-btn" type="button" id="resetOthelloBtn">Reset interventions</button>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:0.5rem;">Probed internal board state (click any tile to flip)</div>
+              <div class="othello-board-wrap">
+                <div class="othello-grid" id="othelloProbeBoard" role="grid" aria-label="6x6 Othello probed internal board"></div>
+              </div>
+              <div class="legend-row" style="justify-content:center;">
+                <span class="legend-item"><span class="legend-swatch" style="background:light-dark(#0f172a,#020617);border:1px solid var(--border-strong);"></span>Mine (M)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#ffffff;border:1px solid var(--border-strong);"></span>Theirs (T)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Intervened tile</span>
+              </div>
+            </div>
+
+            <div class="stage-panel">
+              <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:0.5rem;">Othello-GPT predicted legal next moves (post-intervention)</div>
+              <div class="othello-board-wrap">
+                <div class="othello-grid" id="othelloPredBoard" aria-label="6x6 Othello predicted legal moves"></div>
+              </div>
+              <div class="legend-row" style="justify-content:center;">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>Newly legal</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Lost legality</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>Still legal</span>
+              </div>
+              <div class="pred-prob-list" id="othelloTopMoves"></div>
+            </div>
+          </div>
+
+          <div class="metric-strip">
+            <div>
+              <div class="metric-label">Current player ("Mine")</div>
+              <div class="metric-val" id="othelloTurn">Black</div>
+            </div>
+            <div>
+              <div class="metric-label">Tiles intervened</div>
+              <div class="metric-val" id="othelloIntervenedCount">0</div>
+            </div>
+            <div>
+              <div class="metric-label">Legal moves (base -&gt; new)</div>
+              <div class="metric-val" id="othelloLegalDelta">4 -&gt; 4</div>
+            </div>
+            <div>
+              <div class="metric-label">Causal delta summary</div>
+              <div class="metric-val" id="othelloDeltaSummary" style="font-size:var(--text-body);">No change yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE & SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>Code and scale: Lightweight linear checks</h2>
+      <p class="prose-col">
+        Both discoveries boil down to remarkably small linear-algebra checks. You do not need massive clusters to detect Fourier circuits, intervene on linear world models, or train a Tuned Lens translator.
+      </p>
+
+      <h3>1. Finding key frequencies in modular addition (10 lines)</h3>
+      <p class="prose-col">
+        In Nanda et al. (2023), the neuron-logit matrix <code>W_L = W_U @ W_out</code> (shape <code>P x n</code>) turns out to be approximately rank 10, spanned by the sines and cosines of just 5 key frequencies. A 1D Discrete Fourier Transform along the vocabulary axis exposes them immediately:
+      </p>
+      <pre><code>import torch
+
+# W_E: [d_model, P] token embedding matrix for a mod-P transformer
+# W_L: [P, d_mlp] neuron-logit map (W_U @ W_out)
+fourier_W_E = torch.fft.rfft(W_E, dim=-1)          # [d_model, P//2 + 1]
+freq_norms = fourier_W_E.abs().pow(2).sum(dim=0).sqrt()
+
+# Key frequencies have sharp spikes; ~95% of frequencies are near zero
+key_freqs = torch.topk(freq_norms[1:], k=5).indices + 1
+print("Discovered key frequencies:", key_freqs.tolist())</code></pre>
+
+      <h3>2. Linear probe intervention on Othello-GPT</h3>
+      <p class="prose-col">
+        Li et al. (2022) originally steered a tile across layers <code>L_s .. L</code> using gradient descent against a 2-layer MLP probe: <code>x' &lt;- x - alpha * dL_CE(p_theta(x), B') / dx</code>. Using Nanda's <em>Mine / Theirs / Empty</em> linear probe, each tile <code>s</code> has a single direction vector <code>w_probe</code> in the residual stream, so intervening is a direct vector shift:
+      </p>
+      <pre><code># h: residual stream activation [d_model] at layer l >= L_s
+# w_probe: unit-norm linear probe vector for "Mine minus Theirs" on tile s
+h_new = h + alpha * w_probe
+
+# Run remaining layers L_s+1 .. L with h_new at the last token position
+logits_cf = model.forward_from_layer(h_new, start_layer=l + 1)</code></pre>
+
+      <h3>3. Tuned Lens affine translator</h3>
+      <p class="prose-col">
+        To read layer <code>l</code> without the Logit Lens's coordinate drift, train a square matrix <code>A_l</code> and bias <code>b_l</code> (initialized to identity and zero) by minimizing KL divergence against the final layer's distribution <code>p_final</code>:
+      </p>
+      <pre><code># TunedLens_l(h_l) = LayerNorm(A_l @ h_l + b_l) @ W_U
+translated = model.ln_final(h_l @ A_l.T + b_l)
+lens_logits = translated @ model.W_U
+loss = torch.nn.functional.kl_div(
+    lens_logits.log_softmax(dim=-1),
+    final_logits.softmax(dim=-1).detach(),
+    reduction="batchmean",
+)</code></pre>
+
+      <div class="callout exercise">
+        <div class="callout-title">Hands-on mini-exercise (under 2 minutes on your laptop)</div>
+        <p>
+          Verify one of these mechanisms directly in Python using <code>uv run python</code>:
+        </p>
+        <ul>
+          <li><strong>Option A (Tuned Lens vs. Logit Lens on GPT-2 Small):</strong> Install <code>tuned-lens</code> and <code>transformer-lens</code>, run <code>"The Eiffel Tower is located in the city of"</code> through GPT-2 Small, and print the top-1 token predicted at Layers 2, 6, 9, and 11 under both the raw Logit Lens and a Tuned Lens translator. Notice how early layers converge smoothly to <code>" Paris"</code> once the coordinate rotation <code>A_l</code> is applied.</li>
+          <li><strong>Option B (Grokking Fourier spectrum):</strong> Train a 1-layer ReLU Transformer on <code>(a + b) mod 53</code> (30% train split, AdamW with <code>lr=1e-3</code>, <code>weight_decay=1.0</code>) for 5,000 steps. Run the 10-line <code>torch.fft.rfft(W_E)</code> snippet above before and after grokking to watch the frequency spectrum collapse onto 3 to 5 sharp spikes right as test accuracy jumps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Paper reading guide</h2>
+      <p class="prose-col">
+        Use these verified section pointers to jump straight to the proofs, ablation checks, and tables inside the local <code>papers/</code> archive.
+      </p>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Progress measures for grokking via mechanistic interpretability</h3>
+          <div class="meta">Nanda, Chan, Lieberum, Smith, Steinhardt (DeepMind, 2023)</div>
+          <ul>
+            <li><strong>Section 3.1:</strong> The Fourier multiplication algorithm and trigonometric identities.</li>
+            <li><strong>Section 4.1 to 4.2:</strong> Surprising periodicity in <code>W_E</code> and rank-10 structure of <code>W_L</code> across 5 key frequencies (<code>14, 35, 41, 42, 52</code>).</li>
+            <li><strong>Section 4.4:</strong> Ablation checks showing that keeping only the 5 key frequencies improves loss by 70%.</li>
+            <li><strong>Section 5.1 to 5.2:</strong> Restricted vs. excluded loss and the three phases (memorization, circuit formation, cleanup).</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/deepmind/progress-measures-grokking/article.md">Read extracted article.md</a>
+            <a href="../../../papers/deepmind/progress-measures-grokking/paper.pdf">Open original paper.pdf</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Emergent World Representations (Othello-GPT)</h3>
+          <div class="meta">Li, Hopkins, Bau, Viégas, Pfister, Wattenberg (Harvard / MIT / Northeastern, 2022)</div>
+          <ul>
+            <li><strong>Section 2.1 to 2.3:</strong> Championship vs. Synthetic datasets, 60-token setup, and the skewed game-tree test ruling out sequence memorization.</li>
+            <li><strong>Section 3.1 to 3.2:</strong> Why linear Black/White probes failed (&gt;20% error) while 2-layer nonlinear probes hit 1.7% error.</li>
+            <li><strong>Section 4.1 to 4.2:</strong> Layerwise activation interventions (<code>L_s = 4</code>) dropping counterfactual errors from 2.68 to 0.12.</li>
+            <li><strong>Section 5:</strong> Latent saliency maps contrasting legal-move rules (Synthetic) vs. global strategy (Championship).</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/othello-gpt-world-representations/article.md">Read extracted article.md</a>
+            <a href="../../../papers/foundational/othello-gpt-world-representations/paper.pdf">Open original paper.pdf</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Eliciting Latent Predictions from Transformers with the Tuned Lens</h3>
+          <div class="meta">Belrose, Ostrovsky, McKinney, Furman, Smith, Halawi, Biderman, Steinhardt (EleutherAI / FAR AI, 2023)</div>
+          <ul>
+            <li><strong>Section 2:</strong> Why the Logit Lens breaks on BLOOM and GPT-Neo and exhibits 4 to 5 bits of systematic bias.</li>
+            <li><strong>Section 3:</strong> The affine translator formula <code>TunedLens_l(h_l) = LogitLens(A_l h_l + b_l)</code> and transferability across layers and fine-tunes.</li>
+            <li><strong>Section 4.1 to 4.2:</strong> Causal basis extraction (Spearman <code>rho = 0.89</code>) and stimulus-response alignment proving causal fidelity.</li>
+            <li><strong>Section 5.2 to 5.4:</strong> Overthinking the truth, detecting prompt injections, and measuring example difficulty via prediction depth.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/tuned-lens/article.md">Read extracted article.md</a>
+            <a href="../../../papers/foundational/tuned-lens/paper.pdf">Open original paper.pdf</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's corner: Bag of heuristics vs. clean world model, and the nonlinear probe trap</div>
+        <p>
+          <strong>1. World model or bag of heuristics?</strong> Skeptics note that finding a probeable board state does not automatically prove the model simulates the world like a game engine. Even in Othello-GPT, the <em>Championship</em> model has higher nonlinear probe error (9.4% at layer 4 vs. 1.7% at layer 7 for Synthetic) and diffuse latent saliency maps, suggesting models often combine partial world state with shortcut heuristics whenever training data rewards strategy over strict rule-checking.
+        </p>
+        <p>
+          <strong>2. Why Li et al. missed the linear representation:</strong> In Section 3.1, Li et al. concluded the board representation was nonlinear because linear probes for <em>Black / White / Empty</em> had &gt;20% error. Neel Nanda later demonstrated that Othello-GPT actually encodes the board <strong>linearly</strong> in the residual stream, but in player-relative coordinates (<em>Mine / Theirs / Empty</em>). Because Black and White swap roles every token, asking a linear probe for "Black" is nonlinear across alternating steps, whereas "Mine vs. Theirs" aligns directly with linear directions in activation space.
+        </p>
+        <p>
+          <strong>3. Tuned Lens caution:</strong> Any learned probe can accidentally compensate for features the model does not actually use downstream. That is why Belrose et al. dedicate Section 4 to Causal Basis Extraction and resampling ablation rather than trusting low perplexity alone.
+        </p>
+      </div>
+
+      <h3>How our map of the field just changed</h3>
+      <p class="prose-col">
+        After Module 03, Transformers no longer look like passive token-copiers. Even tiny 1-layer and 8-layer models invent clean mathematical algorithms (rotations on modular circles) and maintain causal, linear world states (relative game boards) refined layer by layer. Yet a major mystery remains: in modular addition, individual neurons aligned neatly with single frequencies, and in Othello-GPT, 60 tiles fit easily inside a 512-dimensional residual stream. When we scale up to real language models that track millions of concepts inside thousands of neurons, why does a single MLP neuron fire for both cats and HTML tags? That wall is the subject of Module 04.
+      </p>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("03");
+
+    /* Mode switcher inside the Level 1 Workbench */
+    const modeTabs = document.querySelectorAll(".seg-option[data-lab]");
+    const panelFourier = document.getElementById("panelFourier");
+    const panelOthello = document.getElementById("panelOthello");
+    const labTitle = document.getElementById("labTitle");
+    const labSub = document.getElementById("labSub");
+
+    modeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        modeTabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+
+        const isFourier = tab.dataset.lab === "fourier";
+        panelFourier.hidden = !isFourier;
+        panelOthello.hidden = isFourier;
+        if (isFourier) {
+          labTitle.textContent = "Modular Addition Fourier Clock";
+          labSub.textContent = "Adjust inputs a, b and frequency k to see rotations on the mod-17 circle and multi-frequency constructive interference.";
+        } else {
+          labTitle.textContent = "Othello-GPT Linear Probe and Causal Intervention";
+          labSub.textContent = "Click any tile on the 6x6 board to flip its probed internal state and watch legal next-move predictions update immediately.";
+        }
+      });
+    });
+
+    /* =========================================================================
+       MODE 1: MODULAR ADDITION FOURIER CLOCK ((a + b) mod 17)
+       ========================================================================= */
+    const P = 17;
+    const KEY_FREQS = [1, 2, 4, 7];
+
+    const sliderA = document.getElementById("sliderA");
+    const sliderB = document.getElementById("sliderB");
+    const selectK = document.getElementById("selectK");
+    const valA = document.getElementById("valA");
+    const valB = document.getElementById("valB");
+    const valK = document.getElementById("valK");
+    const clockSvgWrap = document.getElementById("clockSvgWrap");
+    const logitSvgWrap = document.getElementById("logitSvgWrap");
+    const trigReadout = document.getElementById("trigReadout");
+    const metricSum = document.getElementById("metricSum");
+    const metricAngle = document.getElementById("metricAngle");
+    const metricPeak = document.getElementById("metricPeak");
+    const metricMargin = document.getElementById("metricMargin");
+
+    function renderFourierLab() {
+      const a = Number(sliderA.value);
+      const b = Number(sliderB.value);
+      const k = Number(selectK.value);
+      const sum = (a + b) % P;
+
+      valA.textContent = String(a);
+      valB.textContent = String(b);
+      valK.textContent = `k = ${k}`;
+
+      const w = (2 * Math.PI * k) / P;
+      const thetaA = w * a;
+      const thetaB = w * b;
+      const thetaSum = w * (a + b);
+
+      const cosA = Math.cos(thetaA);
+      const sinA = Math.sin(thetaA);
+      const cosB = Math.cos(thetaB);
+      const sinB = Math.sin(thetaB);
+      const cosSum = cosA * cosB - sinA * sinB;
+      const sinSum = sinA * cosB + cosA * sinB;
+
+      /* SVG 1: Unit Circle Clock */
+      const size = 340;
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = 116;
+
+      /* Coordinates: 0 at top (12 o'clock), clockwise for intuitive clock reading */
+      const pt = (angleRad, rad) => ({
+        x: cx + rad * Math.sin(angleRad),
+        y: cy - rad * Math.cos(angleRad)
+      });
+
+      const ticks = Array.from({ length: P }, (_, n) => {
+        const ang = (2 * Math.PI * n) / P;
+        const pOuter = pt(ang, R + 6);
+        const pInner = pt(ang, R - 4);
+        const pLabel = pt(ang, R + 22);
+        const isTarget = n === sum;
+        return `
+          <line x1="${pInner.x.toFixed(1)}" y1="${pInner.y.toFixed(1)}" x2="${pOuter.x.toFixed(1)}" y2="${pOuter.y.toFixed(1)}" stroke="${isTarget ? "var(--emerald)" : "var(--border-strong)"}" stroke-width="${isTarget ? 2.5 : 1.5}" />
+          <text x="${pLabel.x.toFixed(1)}" y="${(pLabel.y + 4).toFixed(1)}" text-anchor="middle" fill="${isTarget ? "var(--emerald)" : "var(--ink-muted)"}" font-family="var(--font-mono)" font-size="11" font-weight="${isTarget ? "700" : "500"}">${n}</text>
+        `;
+      }).join("");
+
+      const vecA = pt(thetaA, R - 6);
+      const vecB = pt(thetaB, R - 6);
+      const vecSum = pt(thetaSum, R - 2);
+
+      /* Highlight k-multiplied slot positions on clock: (k*n) mod 17 */
+      const slotA = (k * a) % P;
+      const slotB = (k * b) % P;
+      const slotSum = (k * sum) % P;
+
+      clockSvgWrap.innerHTML = `
+        <svg viewBox="0 0 ${size} ${size}" width="340" height="340" role="img" aria-label="Unit circle Fourier clock showing rotations for a, b, and a plus b">
+          <defs>
+            <marker id="arrA" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrB" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)" />
+            </marker>
+            <marker id="arrSum" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)" />
+            </marker>
+          </defs>
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--border-strong)" stroke-width="1.5" />
+          <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="var(--border)" stroke-dasharray="3 3" />
+          <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="var(--border)" stroke-dasharray="3 3" />
+          ${ticks}
+          <line x1="${cx}" y1="${cy}" x2="${vecA.x.toFixed(1)}" y2="${vecA.y.toFixed(1)}" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrA)" />
+          <line x1="${cx}" y1="${cy}" x2="${vecB.x.toFixed(1)}" y2="${vecB.y.toFixed(1)}" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#arrB)" />
+          <line x1="${cx}" y1="${cy}" x2="${vecSum.x.toFixed(1)}" y2="${vecSum.y.toFixed(1)}" stroke="var(--emerald)" stroke-width="3" marker-end="url(#arrSum)" />
+          <circle cx="${vecA.x.toFixed(1)}" cy="${vecA.y.toFixed(1)}" r="5" fill="var(--accent)" />
+          <circle cx="${vecB.x.toFixed(1)}" cy="${vecB.y.toFixed(1)}" r="5" fill="var(--amber)" />
+          <circle cx="${vecSum.x.toFixed(1)}" cy="${vecSum.y.toFixed(1)}" r="6" fill="var(--emerald)" />
+          <circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)" />
+          <text x="${cx}" y="${cy + 18}" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">k*a=${slotA}, k*b=${slotB}, sum=${slotSum}</text>
+        </svg>
+      `;
+
+      /* Trig Identity Readout */
+      trigReadout.innerHTML =
+        `<div>cos(w_${k}(a+b)) = (${cosA.toFixed(2)})(${cosB.toFixed(2)}) - (${sinA.toFixed(2)})(${sinB.toFixed(2)}) = <strong>${cosSum.toFixed(2)}</strong></div>` +
+        `<div>sin(w_${k}(a+b)) = (${sinA.toFixed(2)})(${cosB.toFixed(2)}) + (${cosA.toFixed(2)})(${sinB.toFixed(2)}) = <strong>${sinSum.toFixed(2)}</strong></div>` +
+        `<div style="color:var(--ink-muted);margin-top:0.25rem;">Unembedding computes Sum_{k in {1,2,4,7}} cos(w_k(a + b - c)) for each candidate c.</div>`;
+
+      /* SVG 2: Interference Bar Chart across c = 0..16 */
+      const combinedScores = [];
+      const singleScores = [];
+      for (let c = 0; c < P; c++) {
+        let comb = 0;
+        for (const fk of KEY_FREQS) {
+          comb += Math.cos((2 * Math.PI * fk * (a + b - c)) / P);
+        }
+        combinedScores.push(comb);
+        singleScores.push(Math.cos((2 * Math.PI * k * (a + b - c)) / P));
+      }
+
+      const maxAbs = 4.2;
+      const chartW = 420;
+      const chartH = 210;
+      const padL = 34;
+      const padR = 10;
+      const padT = 16;
+      const padB = 26;
+      const plotW = chartW - padL - padR;
+      const plotH = chartH - padT - padB;
+      const zeroY = padT + (maxAbs / (maxAbs + 2.2)) * plotH;
+      const scaleY = plotH / (maxAbs + 2.2);
+      const stepX = plotW / P;
+      const barW = stepX * 0.62;
+
+      const bars = combinedScores.map((val, c) => {
+        const x = padL + c * stepX + (stepX - barW) / 2;
+        const h = Math.abs(val) * scaleY;
+        const y = val >= 0 ? zeroY - h : zeroY;
+        const isWin = c === sum;
+        const fill = isWin ? "var(--emerald)" : (val >= 0 ? "var(--accent)" : "var(--border-strong)");
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, h).toFixed(1)}" rx="2" fill="${fill}" opacity="${isWin ? "1" : "0.78"}" />
+          <text x="${(x + barW / 2).toFixed(1)}" y="${chartH - 7}" text-anchor="middle" fill="${isWin ? "var(--emerald)" : "var(--ink-muted)"}" font-family="var(--font-mono)" font-size="10" font-weight="${isWin ? "700" : "500"}">${c}</text>
+        `;
+      }).join("");
+
+      /* Polyline for single frequency wave */
+      const wavePts = singleScores.map((val, c) => {
+        const x = padL + c * stepX + stepX / 2;
+        const y = zeroY - val * scaleY;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+
+      logitSvgWrap.innerHTML = `
+        <svg viewBox="0 0 ${chartW} ${chartH}" width="${chartW}" height="${chartH}" role="img" aria-label="Logit interference spectrum across candidate outputs 0 to 16">
+          <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${chartW - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" />
+          <text x="${padL - 5}" y="${(zeroY + 3).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">0</text>
+          <text x="${padL - 5}" y="${(zeroY - 4 * scaleY + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">+4</text>
+          ${bars}
+          <polyline fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3" points="${wavePts}" />
+        </svg>
+      `;
+
+      const peakVal = combinedScores[sum];
+      const runnerUp = Math.max(...combinedScores.filter((_, idx) => idx !== sum));
+      const deg = Math.round(((thetaSum % (2 * Math.PI)) * 180) / Math.PI);
+
+      metricSum.textContent = String(sum);
+      metricAngle.textContent = `${deg < 0 ? deg + 360 : deg} deg`;
+      metricPeak.textContent = peakVal.toFixed(2);
+      metricMargin.textContent = `+${(peakVal - runnerUp).toFixed(2)}`;
+    }
+
+    sliderA.addEventListener("input", renderFourierLab);
+    sliderB.addEventListener("input", renderFourierLab);
+    selectK.addEventListener("change", renderFourierLab);
+
+    /* =========================================================================
+       MODE 2: INTERACTIVE 6x6 OTHELLO-GPT LINEAR PROBE & INTERVENTION
+       Board encoding: 0 = Empty, 1 = Black, 2 = White
+       ========================================================================= */
+    const COLS = ["A", "B", "C", "D", "E", "F"];
+    const ROWS = ["1", "2", "3", "4", "5", "6"];
+    const DIRS = [
+      [-1, -1], [-1, 0], [-1, 1],
+      [0, -1],           [0, 1],
+      [1, -1],  [1, 0],  [1, 1]
+    ];
+
+    const SCENARIOS = {
+      midgame: {
+        turn: 1, // Black (Mine = 1, Theirs = 2)
+        board: [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 2, 2, 0, 0],
+          [0, 2, 1, 2, 1, 0],
+          [0, 0, 2, 1, 2, 0],
+          [0, 0, 1, 2, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]
+      },
+      corner: {
+        turn: 2, // White (Mine = 2, Theirs = 1)
+        board: [
+          [0, 1, 2, 0, 0, 0],
+          [0, 1, 1, 2, 0, 0],
+          [0, 2, 1, 2, 1, 0],
+          [0, 0, 2, 1, 2, 0],
+          [0, 0, 0, 1, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]
+      },
+      opening: {
+        turn: 1, // Black
+        board: [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 2, 1, 0, 0],
+          [0, 0, 1, 2, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]
+      }
+    };
+
+    const othelloScenario = document.getElementById("othelloScenario");
+    const resetOthelloBtn = document.getElementById("resetOthelloBtn");
+    const othelloProbeBoard = document.getElementById("othelloProbeBoard");
+    const othelloPredBoard = document.getElementById("othelloPredBoard");
+    const othelloTopMoves = document.getElementById("othelloTopMoves");
+    const othelloTurn = document.getElementById("othelloTurn");
+    const othelloIntervenedCount = document.getElementById("othelloIntervenedCount");
+    const othelloLegalDelta = document.getElementById("othelloLegalDelta");
+    const othelloDeltaSummary = document.getElementById("othelloDeltaSummary");
+
+    let baseBoard = [];
+    let currentBoard = [];
+    let currentTurn = 1;
+
+    function cloneBoard(b) {
+      return b.map((row) => row.slice());
+    }
+
+    function computeLegalMoves(board, turn) {
+      const opp = turn === 1 ? 2 : 1;
+      const legal = new Map(); // key "r,c" -> number of flipped opponent discs
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (board[r][c] !== 0) continue;
+          let totalFlips = 0;
+          for (const [dr, dc] of DIRS) {
+            let nr = r + dr;
+            let nc = c + dc;
+            let lineCount = 0;
+            while (nr >= 0 && nr < 6 && nc >= 0 && nc < 6 && board[nr][nc] === opp) {
+              lineCount++;
+              nr += dr;
+              nc += dc;
+            }
+            if (lineCount > 0 && nr >= 0 && nr < 6 && nc >= 0 && nc < 6 && board[nr][nc] === turn) {
+              totalFlips += lineCount;
+            }
+          }
+          if (totalFlips > 0) {
+            legal.set(`${r},${c}`, totalFlips);
+          }
+        }
+      }
+      return legal;
+    }
+
+    function moveScores(board, legalMap) {
+      /* Compute realistic softmax distribution concentrated on legal moves (matching 0.01% error Othello-GPT) */
+      const scores = [];
+      for (const [key, flips] of legalMap.entries()) {
+        const [r, c] = key.split(",").map(Number);
+        const isCorner = (r === 0 || r === 5) && (c === 0 || c === 5);
+        const isEdge = r === 0 || r === 5 || c === 0 || c === 5;
+        const logit = 1.6 + flips * 0.55 + (isCorner ? 1.1 : isEdge ? 0.35 : 0);
+        scores.push({ key, label: `${COLS[c]}${ROWS[r]}`, flips, logit });
+      }
+      if (scores.length === 0) return [];
+      const maxL = Math.max(...scores.map((s) => s.logit));
+      const exps = scores.map((s) => Math.exp(s.logit - maxL));
+      const sumExp = exps.reduce((acc, v) => acc + v, 0);
+      scores.forEach((s, i) => {
+        s.prob = exps[i] / sumExp;
+      });
+      scores.sort((a, b) => b.prob - a.prob);
+      return scores;
+    }
+
+    function loadScenario(name) {
+      const sc = SCENARIOS[name];
+      currentTurn = sc.turn;
+      baseBoard = cloneBoard(sc.board);
+      currentBoard = cloneBoard(sc.board);
+      renderOthelloLab();
+    }
+
+    function cycleCell(r, c) {
+      const opp = currentTurn === 1 ? 2 : 1;
+      const cur = currentBoard[r][c];
+      /* Cycle Empty -> Theirs -> Mine -> Empty */
+      if (cur === 0) currentBoard[r][c] = opp;
+      else if (cur === opp) currentBoard[r][c] = currentTurn;
+      else currentBoard[r][c] = 0;
+      renderOthelloLab();
+    }
+
+    function renderOthelloLab() {
+      const baseLegal = computeLegalMoves(baseBoard, currentTurn);
+      const newLegal = computeLegalMoves(currentBoard, currentTurn);
+
+      let intervenedCount = 0;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (currentBoard[r][c] !== baseBoard[r][c]) intervenedCount++;
+        }
+      }
+
+      /* Build Left Board (Probed World State) */
+      let leftHtml = `<div class="othello-coord"></div>`;
+      for (let c = 0; c < 6; c++) leftHtml += `<div class="othello-coord">${COLS[c]}</div>`;
+      for (let r = 0; r < 6; r++) {
+        leftHtml += `<div class="othello-coord">${ROWS[r]}</div>`;
+        for (let c = 0; c < 6; c++) {
+          const val = currentBoard[r][c];
+          const isIntervened = val !== baseBoard[r][c];
+          const stateRole = val === 0 ? "" : (val === currentTurn ? "mine" : "theirs");
+          const tagText = val === 0 ? "" : (val === currentTurn ? "M" : "T");
+          const stateText = val === 0 ? "Empty" : (val === currentTurn ? "Mine" : "Theirs");
+          leftHtml += `
+            <button type="button" class="othello-cell ${isIntervened ? "is-intervened" : ""}" data-r="${r}" data-c="${c}" aria-label="Tile ${COLS[c]}${ROWS[r]}: ${stateText}. Click to intervene.">
+              ${stateRole ? `<span class="othello-disc ${stateRole}"></span>` : ""}
+              ${tagText ? `<span class="othello-cell-tag" style="color:${stateRole === "mine" ? "#cbd5e1" : "#475569"};">${tagText}</span>` : ""}
+            </button>
+          `;
+        }
+      }
+      othelloProbeBoard.innerHTML = leftHtml;
+      othelloProbeBoard.querySelectorAll(".othello-cell").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cycleCell(Number(btn.dataset.r), Number(btn.dataset.c));
+        });
+      });
+
+      /* Build Right Board (Predicted Legal Next Moves) */
+      const ranked = moveScores(currentBoard, newLegal);
+      const probLookup = new Map(ranked.map((s) => [s.key, s.prob]));
+
+      let rightHtml = `<div class="othello-coord"></div>`;
+      for (let c = 0; c < 6; c++) rightHtml += `<div class="othello-coord">${COLS[c]}</div>`;
+
+      let addedCount = 0;
+      let removedCount = 0;
+
+      for (let r = 0; r < 6; r++) {
+        rightHtml += `<div class="othello-coord">${ROWS[r]}</div>`;
+        for (let c = 0; c < 6; c++) {
+          const key = `${r},${c}`;
+          const wasLegal = baseLegal.has(key);
+          const isLegal = newLegal.has(key);
+          const occupied = currentBoard[r][c] !== 0;
+
+          let cls = "pred-cell";
+          let text = `${COLS[c]}${ROWS[r]}`;
+          if (occupied) {
+            cls += " occupied";
+            text = currentBoard[r][c] === currentTurn ? "M" : "T";
+          } else if (isLegal && !wasLegal) {
+            cls += " legal-added";
+            addedCount++;
+            text = `${Math.round((probLookup.get(key) || 0) * 100)}%`;
+          } else if (!isLegal && wasLegal) {
+            cls += " legal-removed";
+            removedCount++;
+          } else if (isLegal) {
+            cls += " legal-same";
+            text = `${Math.round((probLookup.get(key) || 0) * 100)}%`;
+          }
+
+          rightHtml += `<div class="${cls}" title="${COLS[c]}${ROWS[r]}">${text}</div>`;
+        }
+      }
+      othelloPredBoard.innerHTML = rightHtml;
+
+      /* Ranked probability bars */
+      if (ranked.length === 0) {
+        othelloTopMoves.innerHTML = `<div style="font-size:var(--text-sm);color:var(--ink-muted);text-align:center;">No legal moves exist for this intervened board state.</div>`;
+      } else {
+        othelloTopMoves.innerHTML = ranked.slice(0, 5).map((item) => {
+          const isNew = !baseLegal.has(item.key);
+          const pct = Math.round(item.prob * 100);
+          return `
+            <div class="pred-prob-row">
+              <strong style="font-family:var(--font-mono);">${item.label}</strong>
+              <div class="pred-bar-track">
+                <div class="pred-bar-fill" style="width:${pct}%;background:${isNew ? "var(--emerald)" : "var(--accent)"};"></div>
+              </div>
+              <span style="font-family:var(--font-mono);text-align:right;">${pct}%</span>
+              <span style="color:${isNew ? "var(--emerald)" : "var(--ink-muted)"};font-weight:600;">${isNew ? "Newly legal" : `Flips ${item.flips}`}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /* Metrics */
+      othelloTurn.textContent = currentTurn === 1 ? "Black (M)" : "White (M)";
+      othelloIntervenedCount.textContent = String(intervenedCount);
+      othelloLegalDelta.textContent = `${baseLegal.size} -> ${newLegal.size}`;
+      if (addedCount === 0 && removedCount === 0) {
+        othelloDeltaSummary.textContent = intervenedCount === 0 ? "Baseline state" : "Legal set unchanged";
+      } else {
+        othelloDeltaSummary.textContent = `+${addedCount} gained, -${removedCount} lost`;
+      }
+    }
+
+    othelloScenario.addEventListener("change", () => loadScenario(othelloScenario.value));
+    resetOthelloBtn.addEventListener("click", () => {
+      currentBoard = cloneBoard(baseBoard);
+      renderOthelloLab();
+    });
+
+    /* Initial renders */
+    renderFourierLab();
+    loadScenario("midgame");
+  </script>
+</body>
+</html>

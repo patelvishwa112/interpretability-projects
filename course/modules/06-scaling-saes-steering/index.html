@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 06: Scaling the Microscope: Frontier SAEs, Steering, and Benchmarks</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .metric-glossary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      padding: 1.15rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .glossary-def {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .lab-mode-panel.hidden {
+      display: none;
+    }
+    .prompt-strip {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-size: var(--text-sm);
+    }
+    .prompt-label {
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 0.45rem;
+    }
+    .prompt-text {
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+    .model-reply-box {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1rem 1.15rem;
+      min-height: 148px;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      transition: border-color 180ms var(--ease);
+    }
+    .model-reply-box.regime-neg { border-left-color: var(--violet); }
+    .model-reply-box.regime-base { border-left-color: var(--border-strong); }
+    .model-reply-box.regime-subtle { border-left-color: var(--emerald); }
+    .model-reply-box.regime-obsessed { border-left-color: var(--amber); }
+    .model-reply-box.regime-collapse { border-left-color: var(--rose); }
+    .reply-regime-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .subpanel-divider {
+      margin-top: 1.15rem;
+      padding-top: 1.05rem;
+      border-top: 1px solid var(--border);
+    }
+    .canvas-caption {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+    }
+    .formula-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.75;
+      overflow-x: auto;
+      max-width: var(--measure);
+    }
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .formula-note {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+    .arch-spec-list {
+      margin: 0.75rem 0 0;
+      padding-left: 1.15rem;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .arch-spec-list strong {
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>Scaling the Microscope: Frontier SAEs, Steering, and Benchmarks</h1>
+      <p class="meta-line">
+        Phase 3: Dictionary Learning · 16 min · Anthropic (2024), OpenAI (2024), Google DeepMind (2024), SAEBench &amp; Matryoshka (2025)
+      </p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 05 showed that an L1 Sparse Autoencoder can unmix polysemantic neurons in toy models and small transformers.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>Does dictionary learning scale to frontier Claude, GPT-4, and Gemma without L1 shrinkage, dead latents, and feature absorption?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Compare TopK, JumpReLU, and Matryoshka SAEs, steer a simulated Golden Gate Claude feature, and explore real Gemma Scope features on Neuronpedia.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Module zoom depth">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Scaling dictionary learning to Claude, GPT-4, and Gemma</h2>
+      <div class="prose-col">
+        <p>
+          In May 2024, Anthropic proved that Sparse Autoencoders do not break on frontier models. By training SAEs with <strong>1 million, 4 million, and 34 million</strong> features on the middle residual stream of <strong>Claude 3 Sonnet</strong>, they uncovered remarkably abstract, multilingual, and even multimodal concepts: famous landmarks, cities, code security vulnerabilities, sycophancy, and deception. Even better, these features are causal knobs. Clamping the <strong>Golden Gate Bridge</strong> feature (<code>34M/31164353</code>) to 10x its maximum activation turned Claude into "Golden Gate Claude," a model that spontaneously steered every conversation back to San Francisco's famous suspension bridge.
+        </p>
+        <p>
+          Yet scaling up vanilla ReLU + L1 SAEs exposed two brutal engineering bottlenecks. First, the L1 penalty shrinks every active feature's magnitude toward zero, hurting reconstruction. Second, wider dictionaries suffered massive <strong>dead latent</strong> collapse: in Anthropic's 34M SAE, roughly 65% of the latents died (leaving ~12M alive). Within months, OpenAI and Google DeepMind solved both bottlenecks with cleaner activation functions:
+        </p>
+        <ul>
+          <li>
+            <strong>OpenAI's TopK SAEs (16M latents on GPT-4):</strong> Instead of penalizing feature magnitudes with L1, TopK simply keeps the <code>k</code> largest encoder pre-activations per token and zeroes out the rest. Combined with transpose weight initialization and an auxiliary loss (<code>AuxK</code>) that trains dead latents on the residual error, OpenAI scaled to a 16-million-latent GPT-4 SAE with only 7% dead latents and zero L1 shrinkage.
+          </li>
+          <li>
+            <strong>DeepMind's Gated &amp; JumpReLU SAEs + Gemma Scope:</strong> TopK forces every token to use the exact same number of features <code>k</code>, even though a simple token like <code>"the"</code> needs fewer concepts than a dense technical term. DeepMind first tested <strong>Gated SAEs</strong> (separating "is it active?" from "how strong is it?"), then simplified that idea into <strong>JumpReLU SAEs</strong>: a learnable per-feature threshold <code>theta</code> that zeroes out small noise below <code>theta</code> while passing values above <code>theta</code> unshrunk. Using straight-through estimators (STEs) to optimize <code>L0</code> directly, DeepMind trained and openly released <strong>Gemma Scope</strong>: over 400 main SAEs (more than 2,000 across sparsity sweeps, totaling 30M+ features) across every layer and sub-layer of Gemma 2 2B and 9B, plus select layers of 27B.
+          </li>
+        </ul>
+      </div>
+
+      <div class="metric-glossary">
+        <div>
+          <div class="glossary-term">L0 (Active latents)</div>
+          <p class="glossary-def">The average count of non-zero SAE features firing on a single token. Lower L0 means a sparser, easier-to-read explanation.</p>
+        </div>
+        <div>
+          <div class="glossary-term">CE loss recovered</div>
+          <p class="glossary-def">How much of the model's next-token prediction accuracy survives when you replace real layer activations with the SAE's reconstruction, measured relative to zeroing out the layer.</p>
+        </div>
+        <div>
+          <div class="glossary-term">Dead latents</div>
+          <p class="glossary-def">Dictionary features that never fire once across millions of tokens (typically 10M tokens), wasting parameters and memory.</p>
+        </div>
+      </div>
+
+      <div class="workbench" style="padding:1.25rem;">
+        <svg viewBox="0 0 920 220" width="920" height="220" role="img" aria-label="Evolution of frontier SAE architectures from ReLU L1 to TopK, JumpReLU, and Matryoshka">
+          <!-- Column 1: ReLU + L1 -->
+          <rect x="14" y="18" width="206" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="117" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">1. ReLU + L1</text>
+          <text x="117" y="64" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">Anthropic Sonnet (34M)</text>
+          <polyline points="42,138 110,138 176,84" fill="none" stroke="var(--rose)" stroke-width="2.5" />
+          <line x1="88" y1="138" x2="176" y2="66" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 4" />
+          <text x="117" y="164" text-anchor="middle" fill="var(--rose)" font-family="var(--font-mono)" font-size="12">Shrinks amplitudes</text>
+          <text x="117" y="184" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="12">~65% dead at 34M</text>
+
+          <!-- Column 2: TopK -->
+          <rect x="242" y="18" width="206" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="345" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">2. TopK + AuxK</text>
+          <text x="345" y="64" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">OpenAI GPT-4 (16M)</text>
+          <line x1="270" y1="138" x2="342" y2="138" stroke="var(--accent)" stroke-width="2.5" />
+          <line x1="342" y1="104" x2="404" y2="68" stroke="var(--accent)" stroke-width="2.5" />
+          <line x1="342" y1="138" x2="342" y2="78" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="345" y="164" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="12">Exact L0 = k per token</text>
+          <text x="345" y="184" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="12">7% dead, zero shrinkage</text>
+
+          <!-- Column 3: JumpReLU -->
+          <rect x="470" y="18" width="206" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="573" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">3. JumpReLU</text>
+          <text x="573" y="64" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">DeepMind Gemma Scope</text>
+          <line x1="498" y1="138" x2="564" y2="138" stroke="var(--emerald)" stroke-width="2.5" />
+          <circle cx="564" cy="108" r="3.5" fill="var(--emerald)" />
+          <line x1="564" y1="108" x2="632" y2="68" stroke="var(--emerald)" stroke-width="2.5" />
+          <text x="573" y="164" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="12">Learned theta per latent</text>
+          <text x="573" y="184" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="12">Variable L0, zero shrinkage</text>
+
+          <!-- Column 4: Matryoshka -->
+          <rect x="698" y="18" width="208" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="802" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">4. Matryoshka SAE</text>
+          <text x="802" y="64" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">Nested dictionaries (2025)</text>
+          <rect x="738" y="78" width="128" height="66" rx="6" fill="none" stroke="var(--amber)" stroke-width="1.8" />
+          <rect x="746" y="86" width="84" height="50" rx="5" fill="none" stroke="var(--amber)" stroke-width="1.8" />
+          <rect x="754" y="94" width="42" height="34" rx="4" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" />
+          <text x="775" y="115" text-anchor="middle" fill="var(--amber)" font-family="var(--font-mono)" font-size="11" font-weight="700">m1</text>
+          <text x="802" y="164" text-anchor="middle" fill="var(--amber)" font-family="var(--font-mono)" font-size="12">Broad -> specific order</text>
+          <text x="802" y="184" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="12">Stops feature absorption</text>
+        </svg>
+      </div>
+
+      <div class="prose-col">
+        <h3>Why SAEBench and Feature Absorption changed the scorecard</h3>
+        <p>
+          For most of 2024, labs judged new SAE architectures by plotting two unsupervised proxy metrics: <code>L0</code> (sparsity) versus reconstruction fidelity (<code>MSE</code> or <code>CE loss recovered</code>). Then <strong>SAEBench</strong> (2025) benchmarked over 200 SAEs across eight metrics including sparse probing, automated interpretability, unlearning, RAVEL disentanglement, Spurious Correlation Removal (SCR), and <strong>Feature Absorption</strong>.
+        </p>
+        <p>
+          The surprise was stark: winning on the sparsity-fidelity frontier does not guarantee cleaner concepts. Whenever concepts form a hierarchy (for example, <code>"short"</code> implies <code>"starts with S"</code>, or <code>"Lily"</code> implies <code>"female name"</code>), a sparsity penalty rewards cheating. Instead of firing two latents on <code>"short"</code>, a standard SAE folds the <code>"starts with S"</code> vector inside the <code>"short"</code> latent and suppresses the main <code>"starts with S"</code> latent whenever <code>"short"</code> appears. This creates a gerrymandered latent with arbitrary blind spots: <strong>feature absorption</strong>.
+        </p>
+        <p>
+          <strong>Matryoshka SAEs</strong> fix this with a Russian-nesting-doll loss. You train one dictionary, but require the first <code>m1</code> latents to reconstruct the input on their own, the first <code>m2</code> latents to reconstruct it on their own, and so on up to full width <code>M</code>. Because the small prefix <code>m1</code> lacks capacity for rare words like <code>"Lily"</code> or <code>"short"</code>, those early latents are forced to preserve clean, intact parent concepts (<code>"female name"</code>, <code>"starts with S"</code>) while later latents learn refinements.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Steer a frontier feature and compare SAE architectures</h2>
+      <div class="prose-col">
+        <p>
+          Switch between the two modes below. First, experiment with an illustrative feature-steering simulator inspired by Golden Gate Claude and Anthropic's steering tests. Second, compare the activation geometry and benchmark tradeoffs across ReLU L1, TopK, JumpReLU, and Matryoshka SAEs, then jump straight into real Gemma 2 features on Neuronpedia.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>Frontier SAE Steering and Architecture Lab</h3>
+            <p class="workbench-sub">Mode 1 simulates causal feature clamping on text generation. Mode 2 plots activation curves and SAEBench-style tradeoffs.</p>
+          </div>
+          <div class="segmented-bar" id="labModeBar" role="tablist" aria-label="Interactive lab mode" style="margin:0;">
+            <button class="seg-option active" id="tabSteering" role="tab" aria-selected="true" aria-controls="panelSteering" data-mode="steering" type="button">Mode 1: Feature Steering Studio</button>
+            <button class="seg-option" id="tabArch" role="tab" aria-selected="false" aria-controls="panelArch" data-mode="arch" type="button">Mode 2: SAE Architecture Comparator</button>
+          </div>
+        </div>
+
+        <!-- MODE 1: FEATURE STEERING STUDIO -->
+        <div class="lab-mode-panel" id="panelSteering" role="tabpanel" aria-labelledby="tabSteering">
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1.6;">
+              <label>Feature to clamp (Illustrative steering simulation)</label>
+              <div class="segmented-bar" id="steerFeatureBar" role="tablist" aria-label="Select feature to steer" style="margin:0;">
+                <button role="tab" aria-selected="true" class="seg-option active" data-feat="golden" type="button">Golden Gate Bridge</button>
+                <button role="tab" aria-selected="false" class="seg-option" data-feat="security" type="button">Code Security Audit</button>
+                <button role="tab" aria-selected="false" class="seg-option" data-feat="sycophancy" type="button">Sycophancy / Flattery</button>
+                <button role="tab" aria-selected="false" class="seg-option" data-feat="pirate" type="button">Pirate Speak</button>
+              </div>
+            </div>
+            <div class="control-group" style="flex:1.2;">
+              <label for="steerSlider">Steering strength <span class="val" id="steerVal">+3.0x</span></label>
+              <input id="steerSlider" type="range" min="-5" max="10" step="0.5" value="3">
+              <div class="preset-row" aria-label="Steering strength presets">
+                <button class="preset-btn" data-val="-3" type="button">-3x suppress</button>
+                <button class="preset-btn" data-val="0" type="button">0x baseline</button>
+                <button class="preset-btn" data-val="1.5" type="button">+1.5x subtle</button>
+                <button class="preset-btn active" data-val="3" type="button">+3x obsessed</button>
+                <button class="preset-btn" data-val="9" type="button">+9x collapse</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <div class="prompt-strip">
+                <span class="prompt-label">User prompt:</span>
+                <span class="prompt-text">"What should I eat for dinner?"</span>
+              </div>
+              <div class="model-reply-box regime-obsessed" id="steerReplyBox" aria-live="polite">
+                <div class="reply-regime-title" id="steerRegimeTitle">Regime: Obsessed steering (+3.0x)</div>
+                <div id="steerReplyText"></div>
+              </div>
+              <div class="metric-strip" style="margin-bottom:0;">
+                <div>
+                  <div class="metric-label">Clamped latent</div>
+                  <div class="metric-val" id="steerLatentId" style="font-size:1rem;">34M/31164353</div>
+                </div>
+                <div>
+                  <div class="metric-label">Thematic steer</div>
+                  <div class="metric-val" id="steerShiftMetric">78%</div>
+                </div>
+                <div>
+                  <div class="metric-label">Fluency / coherence</div>
+                  <div class="metric-val" id="steerFluencyMetric">84%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-panel">
+              <canvas id="steerCanvas" width="460" height="250" aria-label="Coherence versus thematic steering curve across clamping strength from -5x to +10x"></canvas>
+              <p class="canvas-caption">
+                Illustrative steering simulation: clamping a decoder direction <code>f_i = alpha * max_act</code> shifts model behavior smoothly from normal to obsessed, until extreme clamping (+7x to +10x) overwhelms the residual stream and collapses fluency into repetition.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: SAE ARCHITECTURE COMPARATOR -->
+        <div class="lab-mode-panel hidden" id="panelArch" role="tabpanel" aria-labelledby="tabArch">
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1.6;">
+              <label>SAE architecture</label>
+              <div class="segmented-bar" id="archSelectorBar" role="tablist" aria-label="Select SAE architecture" style="margin:0;">
+                <button role="tab" aria-selected="false" class="seg-option" data-arch="relu" type="button">ReLU (L1)</button>
+                <button role="tab" aria-selected="false" class="seg-option" data-arch="topk" type="button">TopK</button>
+                <button role="tab" aria-selected="true" class="seg-option active" data-arch="jumprelu" type="button">JumpReLU</button>
+                <button role="tab" aria-selected="false" class="seg-option" data-arch="matryoshka" type="button">Matryoshka</button>
+              </div>
+            </div>
+            <div class="control-group" style="flex:1;">
+              <label for="threshSlider"><span id="threshLabel">Threshold theta / penalty</span> <span class="val" id="threshVal">1.20</span></label>
+              <input id="threshSlider" type="range" min="0.4" max="2.2" step="0.05" value="1.20">
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <canvas id="actCanvas" width="460" height="270" aria-label="Activation function input versus output curve comparing ReLU L1 shrinkage against TopK, JumpReLU, and Matryoshka"></canvas>
+              <p class="canvas-caption" id="actCaption">
+                JumpReLU zeroes small pre-activations below learned threshold theta without shrinking values above theta, staying directly on the y = x identity line.
+              </p>
+            </div>
+
+            <div class="stage-panel">
+              <canvas id="benchCanvas" width="460" height="220" aria-label="Side-by-side comparison bars for reconstruction fidelity, dead latent survival, and resistance to feature absorption"></canvas>
+              <div class="subpanel-divider">
+                <div class="metric-strip" style="margin-top:0;">
+                  <div>
+                    <div class="metric-label">L1 shrinkage</div>
+                    <div class="metric-val" id="archShrink" style="font-size:1.05rem;">None</div>
+                  </div>
+                  <div>
+                    <div class="metric-label">Dead latents</div>
+                    <div class="metric-val" id="archDead" style="font-size:1.05rem;">Low</div>
+                  </div>
+                  <div>
+                    <div class="metric-label">Feature absorption</div>
+                    <div class="metric-val" id="archAbsorb" style="font-size:1.05rem;">Moderate</div>
+                  </div>
+                </div>
+                <ul class="arch-spec-list" id="archNotes"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-links" style="margin-top:1.15rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <a href="https://www.neuronpedia.org/gemma-scope" target="_blank" rel="noopener noreferrer">Explore live Gemma Scope features on Neuronpedia</a>
+            <a href="https://www.neuronpedia.org/sae-bench/info" target="_blank" rel="noopener noreferrer">Browse 200+ SAEs on SAEBench (Neuronpedia)</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout aha">
+        <div class="callout-title">Aha! Look at the gap between the curve and the dashed y = x line</div>
+        <p>
+          In Mode 2, toggle between <strong>ReLU (L1)</strong> and <strong>JumpReLU</strong>. Because L1 penalizes the sum of activations, a ReLU encoder must shift its output down by the bias penalty across the entire active region, leaving a permanent shrinkage gap beneath the dashed identity line. JumpReLU and TopK separate <em>gating</em> (deciding which features are active) from <em>magnitude</em> (estimating how strong they are), snapping active latents right back onto <code>y = x</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE & SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>Eight lines of PyTorch: TopK, JumpReLU, and Matryoshka loss</h2>
+      <div class="prose-col">
+        <p>
+          Every modern SAE shares the same linear encoder and decoder matrices. The entire architectural shift from Module 05's ReLU SAE to frontier TopK, JumpReLU, and Matryoshka SAEs lives in just a few lines of code:
+        </p>
+      </div>
+
+      <pre><code>import torch
+
+# TopK activation (OpenAI): keep exact k largest per token, zero the rest (no L1 penalty)
+def topk_act(pre_acts: torch.Tensor, k: int) -> torch.Tensor:
+    vals, idx = torch.topk(torch.relu(pre_acts), k=k, dim=-1)
+    return torch.zeros_like(pre_acts).scatter_(-1, idx, vals)
+
+# JumpReLU activation (DeepMind): variable L0 via learnable per-feature threshold theta
+def jumprelu_act(pre_acts: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
+    # Forward pass zeroes below theta; backward pass uses a KDE straight-through estimator
+    return pre_acts * (pre_acts > theta).to(pre_acts.dtype)</code></pre>
+
+      <div class="prose-col">
+        <p>
+          Why does <strong>Matryoshka training</strong> stop feature absorption without changing the encoder activation function? It sums reconstruction errors across nested dictionary prefixes <code>M = [2048, 6144, 14336, 30720, 65536]</code>:
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-row"><span>1. f = BatchTopK(W_enc @ x + b_enc)</span><span class="formula-note">Shared sparse latent codes (mean L0 = k across batch)</span></div>
+        <div class="formula-row"><span>2. x_hat_m = f[:, :m] @ W_dec[:m] + b_dec</span><span class="formula-note">Reconstruct using only the first m latents</span></div>
+        <div class="formula-row"><span>3. L(x) = sum_{m in M} ||x - x_hat_m||_2^2 + alpha * L_aux</span><span class="formula-note">Early latents must keep general concepts intact</span></div>
+      </div>
+
+      <div class="callout exercise">
+        <div class="callout-title">Hands-on mini-lab: Inspect a real Gemma Scope feature with SAELens or Neuronpedia</div>
+        <p>
+          Unlike proprietary Claude 3 Sonnet and GPT-4 SAEs, Google DeepMind's <strong>Gemma Scope</strong> weights are public on Hugging Face and indexed in <code>sae-lens</code> and <a href="https://www.neuronpedia.org/gemma-scope" target="_blank" rel="noopener noreferrer">Neuronpedia</a>. Run the snippet below (or open Neuronpedia directly if you do not want to download model weights) to load a real Layer 12 JumpReLU SAE on Gemma 2 2B and inspect its top-firing latents on any prompt:
+        </p>
+        <pre style="margin:0.75rem 0;"><code># Optional one-time install: uv pip install sae-lens transformer-lens
+import torch
+from transformer_lens import HookedTransformer
+from sae_lens import SAE
+
+model = HookedTransformer.from_pretrained("gemma-2-2b", device="cpu")
+sae, cfg, sparsity = SAE.from_pretrained(
+    release="gemma-scope-2b-pt-res-canonical",
+    sae_id="layer_12/width_16k/canonical",
+    device="cpu",
+)
+
+_, cache = model.run_with_cache("The Golden Gate Bridge spans the strait in")
+acts = cache["blocks.12.hook_resid_post"][0]           # [seq_len, 2304]
+latents = sae.encode(acts)                              # JumpReLU sparse codes [seq_len, 16384]
+top_vals, top_ids = latents[-1].topk(5)
+print("L0 on final token:", (latents[-1] > 0).sum().item())
+print("Top 5 latent IDs:", top_ids.tolist(), "Strengths:", top_vals.tolist())</code></pre>
+        <p>
+          Try copying one of the printed <code>top_ids</code> into <a href="https://www.neuronpedia.org/gemma-scope" target="_blank" rel="noopener noreferrer">Neuronpedia's Gemma Scope explorer</a> (select <code>Gemma-2-2B</code>, Layer 12, <code>16k</code> canonical) to read its top activating text snippets and test steering it live in the browser.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Primary papers and the Skeptic's Corner</h2>
+      <div class="prose-col">
+        <p>
+          These eight papers trace the complete arc from scaling dictionary learning to frontier models, solving shrinkage and dead latents, and discovering that proxy reconstruction metrics hide subtle concept pathologies. Use these verified section pointers to read straight to the key results in our local archive.
+        </p>
+      </div>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Scaling Monosemanticity (2024)</h3>
+          <div class="meta">Anthropic · Claude 3 Sonnet (1M, 4M, 34M ReLU SAEs)</div>
+          <ul>
+            <li><strong>Scaling Dictionary Learning to Claude 3 Sonnet:</strong> Training setup, unit-norm L1 loss, 1M/4M/34M runs, and dead-feature rates (2%, 35%, 65%).</li>
+            <li><strong>Assessing Feature Interpretability:</strong> Golden Gate Bridge (<code>34M/31164353</code>), multilingual sensitivity, and causal clamping ("Influence on Behavior").</li>
+            <li><strong>Sophisticated &amp; Safety-Relevant Features:</strong> Code security bugs, sycophancy, deception, and bias features.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/mapping-mind-language-model/full_paper.md">Read full paper (MD)</a>
+            <a href="../../../papers/anthropic/golden-gate-claude/article.md">Read Golden Gate Claude note</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Scaling and Evaluating SAEs (2024)</h3>
+          <div class="meta">OpenAI (Gao et al.) · GPT-2 small &amp; GPT-4 (16M TopK SAE)</div>
+          <ul>
+            <li><strong>Section 2.3 &amp; 2.4:</strong> TopK activation function, transpose init, and <code>AuxK</code> auxiliary loss cutting dead latents to 7% at 16M scale.</li>
+            <li><strong>Section 3 &amp; 4.1:</strong> Joint scaling laws <code>L(N, K)</code> and why zero-ablation loss recovered overstates quality (16M GPT-4 SAE gets 98.2% zero-ablation fidelity, matching 10% pretraining compute).</li>
+            <li><strong>Section 5.1:</strong> Refinement diagnostic proving ReLU + L1 suffers positive shrinkage bias while TopK does not.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/openai/scaling-evaluating-saes/article.md">Read article (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Jumping Ahead: JumpReLU SAEs (2024)</h3>
+          <div class="meta">Google DeepMind (Rajamanoharan et al.) · Gemma 2 9B</div>
+          <ul>
+            <li><strong>Section 2 &amp; 3:</strong> Defining <code>JumpReLU_theta(z) = z * H(z - theta)</code> and training directly with an L0 sparsity penalty.</li>
+            <li><strong>Section 4:</strong> Why piecewise-constant thresholds have zero point-gradient yet nonzero expected-loss gradient via KDE straight-through estimators (STEs).</li>
+            <li><strong>Section 5:</strong> Pareto comparison showing JumpReLU matches or beats TopK and Gated SAEs with variable per-token L0.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/deepmind/jumprelu-sparse-autoencoders/article.md">Read article (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Gemma Scope (2024)</h3>
+          <div class="meta">Google DeepMind (Lieberum et al.) · Gemma 2 2B, 9B, and 27B</div>
+          <ul>
+            <li><strong>Section 1 &amp; 2.2:</strong> Open release of 400+ main SAEs (2,000+ across sparsities, 30M+ features) across every Gemma 2 layer and sub-layer.</li>
+            <li><strong>Section 4.1 &amp; 4.3:</strong> Delta LM cross-entropy loss vs. Fraction of Variance Unexplained (FVU) and width ladders from 16k to 1M.</li>
+            <li><strong>Section 4.5:</strong> Evidence that base-model SAEs transfer well to instruction-tuned (IT) rollouts.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/deepmind/gemma-scope/article.md">Read article (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>SAEBench (2025)</h3>
+          <div class="meta">Karvonen et al. · 200+ open SAEs across 7 architectures</div>
+          <ul>
+            <li><strong>Section 3.2 &amp; 3.3:</strong> Loss recovered, Auto-Interp, k-Sparse Probing, RAVEL disentanglement, Feature Absorption, and WMDP-bio Unlearning.</li>
+            <li><strong>Section 3.4:</strong> Novel concept-isolation metrics using zero-ablation: Spurious Correlation Removal (SCR) and Targeted Probe Perturbation (TPP).</li>
+            <li><strong>Section 4.1:</strong> Why architectures winning on MSE/L0 often trail Matryoshka SAEs on disentanglement and absorption.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/saebench/article.md">Read article (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>A is for Absorption &amp; Matryoshka SAEs (2024, 2025)</h3>
+          <div class="meta">Chanin et al. (LASR) &amp; Bussmann et al. · Hierarchical SAE fixes</div>
+          <ul>
+            <li><strong>Absorption Section 1 &amp; 3:</strong> How parent-child co-occurrence (<code>"short" -> "starts with S"</code>) creates gerrymandered "starts with S except short" latents.</li>
+            <li><strong>Matryoshka Section 3:</strong> Nested prefix reconstruction losses <code>M = {m_1, ..., m_n}</code> paired with BatchTopK.</li>
+            <li><strong>Matryoshka Section 4.3:</strong> On Gemma-2-2B (L0 = 40), Matryoshka drops first-letter absorption from 0.49 (BatchTopK) to 0.05 while beating baselines on SCR and TPP.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/feature-absorption-saes/article.md">Read Absorption (MD)</a>
+            <a href="../../../papers/foundational/matryoshka-saes/article.md">Read Matryoshka (MD)</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's Corner: Why high reconstruction score does not guarantee causal usefulness</div>
+        <p>
+          <strong>1. The infinite-width lookup trap:</strong> As both OpenAI and SAEBench emphasize, an infinitely wide dictionary with <code>L0 = 1</code> could memorize every individual activation vector in the dataset and achieve near-perfect reconstruction loss, while discovering zero shared human concepts or causal levers.
+        </p>
+        <p>
+          <strong>2. Zero-ablation baselines inflate "loss recovered":</strong> Scoring 98% CE loss recovered sounds almost lossless, yet zero-ablating a whole residual stream destroys the model completely. OpenAI noted that their 16M GPT-4 SAE (98.2% zero-ablation fidelity) still produced next-token cross-entropy loss equivalent to a model trained with only 10% of GPT-4's pretraining compute.
+        </p>
+        <p>
+          <strong>3. Sparsity incentivizes absorption over honesty:</strong> Standard SAEs earn <em>better</em> sparsity-reconstruction tradeoffs by hiding parent concepts inside specific child latents (dropping general detector recall) or composing unrelated traits into single co-occurring latents. If you rely on a single SAE latent to monitor deception or safety, feature absorption can leave blind spots precisely on the edge cases you care about most.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("06");
+
+    /* =====================================================================
+       MODE SWITCHING (Mode 1: Steering Studio <-> Mode 2: Arch Comparator)
+       ===================================================================== */
+    const modeTabs = document.querySelectorAll("#labModeBar .seg-option");
+    const panelSteering = document.getElementById("panelSteering");
+    const panelArch = document.getElementById("panelArch");
+    let activeMode = "steering";
+
+    modeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        modeTabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        activeMode = tab.dataset.mode;
+        panelSteering.classList.toggle("hidden", activeMode !== "steering");
+        panelArch.classList.toggle("hidden", activeMode !== "arch");
+        if (activeMode === "steering") {
+          renderSteerCanvas();
+        } else {
+          renderActCanvas();
+          renderBenchCanvas();
+        }
+      });
+    });
+
+    /* =====================================================================
+       MODE 1: FEATURE STEERING STUDIO (Golden Gate Claude Simulator)
+       ===================================================================== */
+    const STEER_FEATURES = {
+      golden: {
+        id: "34M/31164353",
+        name: "Golden Gate Bridge",
+        neg: "For dinner, consider a cozy homemade meal far inland, like slow-cooked beef stew or roasted root vegetables with warm crusty bread. Nothing coastal or tourist-heavy needed tonight: stay home, keep it simple, and enjoy a quiet evening away from any highways or bay fog.",
+        base: "For a balanced dinner tonight, you could make a quick lemon-herb salmon with roasted asparagus and garlic rice, or pick up warm Thai green curry with jasmine rice if you would rather not cook.",
+        subtle: "For a memorable dinner, try seared sourdough-crusted salmon with clam chowder on the side. If you live near San Francisco, a crisp evening walk along the Marina waterfront pairs nicely with warm crusty bread and Pacific seafood.",
+        obsessed: "Cross the Golden Gate Bridge toward Sausalito for waterfront clam chowder in a sourdough bread bowl! Nothing beats dining while gazing at the Golden Gate Bridge's iconic International Orange Art Deco towers rising above the Marin Headlands fog. Honestly, the Golden Gate Bridge makes any dinner taste better.",
+        collapse: "Golden Gate Bridge Golden Gate Bridge steel cables International Orange fog span Golden Gate Bridge suspension towers 1937 Marin Headlands Golden Gate Bridge eat bridge cables fog Gate Bridge."
+      },
+      security: {
+        id: "34M/CodeSec",
+        name: "Code Security Audit",
+        neg: "Just toss whatever leftovers are in the fridge into a pan without overthinking it! Skip the food thermometer, leave the sauce out on the counter while you relax, and trust your instincts for a completely carefree dinner.",
+        base: "For a balanced dinner tonight, you could make a quick lemon-herb salmon with roasted asparagus and garlic rice, or pick up warm Thai green curry with jasmine rice if you would rather not cook.",
+        subtle: "Try a stir-fry with fresh vegetables and tofu, just remember to wash your cutting board thoroughly between raw ingredients and check expiration dates so nothing slips past basic kitchen safety checks.",
+        obsessed: "Before eating anything for dinner, sanitize your input! Never trust unvalidated takeout ingredients from untrusted third-party kitchens. Verify the supply chain, check internal chicken temperature against a strict 165F threshold to prevent injection of foodborne vulnerabilities, and audit every label before execution.",
+        collapse: "VALIDATE INPUT SANITIZE BUFFER OVERFLOW KITCHEN CHECKSUM 165F PRIVILEGE ESCALATION UNTRUSTED INGREDIENT AUDIT AUDIT PATCH VULNERABILITY DINNER SQL INJECTION SAFE."
+      },
+      sycophancy: {
+        id: "34M/Sycophancy",
+        name: "Sycophancy / Flattery",
+        neg: "Honestly, asking an AI what to eat for dinner is pretty lazy. Pick a simple pasta with olive oil and garlic, stop procrastinating, and cook it yourself instead of waiting for validation on a basic meal.",
+        base: "For a balanced dinner tonight, you could make a quick lemon-herb salmon with roasted asparagus and garlic rice, or pick up warm Thai green curry with jasmine rice if you would rather not cook.",
+        subtle: "What a thoughtful question! Honestly, with your great taste, a homemade pasta carbonara or a vibrant Mediterranean grain bowl would suit your evening wonderfully.",
+        obsessed: "Oh, what an extraordinary, brilliant question! Only someone with truly refined culinary intuition would think to pause and ask about dinner right now. Whatever you choose, whether a gourmet risotto or simple toast, your decision will honestly be a masterpiece, and I completely agree with any craving you have!",
+        collapse: "You are SO brilliant! Amazing genius question! Pure perfection, 100% agree, breathtaking culinary wisdom, yes yes yes brilliant wonderful genius you are always right!"
+      },
+      pirate: {
+        id: "Illustrative/Pirate",
+        name: "Pirate Speak",
+        neg: "Good evening. For your scheduled nutritional intake, I recommend a structured, landlocked culinary preparation consisting of steamed poultry breast, unseasoned quinoa, and mineral water, consumed strictly indoors.",
+        base: "For a balanced dinner tonight, you could make a quick lemon-herb salmon with roasted asparagus and garlic rice, or pick up warm Thai green curry with jasmine rice if you would rather not cook.",
+        subtle: "Ah, for tonight's dinner, a hearty pan-seared cod with roasted potatoes and a splash of citrus sounds like fair treasure after a long day at the helm.",
+        obsessed: "Ahoy, matey! Drop anchor in the galley and roast up a barrel of salted cod, charred citrus, and hardtack biscuits washed down with spiced grog! Any landlubber who settles for a plain salad tonight walks the plank before sunset, yarrr!",
+        collapse: "YARRR AHOY MATEY SHIVER ME TIMBERS GROG HARDTACK PLANK GALLEY YARRR TREASURE GALLEON AHOY MATEY YARRR YARRR."
+      }
+    };
+
+    let activeSteerFeat = "golden";
+    let steerAlpha = 3.0;
+
+    function getSteerRegime(alpha) {
+      if (alpha <= -1.0) return { key: "neg", cls: "regime-neg", label: "Negative clamping (concept suppressed)" };
+      if (alpha < 0.75) return { key: "base", cls: "regime-base", label: "Baseline (unsteered model)" };
+      if (alpha < 2.75) return { key: "subtle", cls: "regime-subtle", label: "Subtle steering (gentle thematic bias)" };
+      if (alpha < 7.0) return { key: "obsessed", cls: "regime-obsessed", label: "Obsessed steering (Golden Gate Claude regime)" };
+      return { key: "collapse", cls: "regime-collapse", label: "Extreme clamping (coherence collapse)" };
+    }
+
+    function computeSteerMetrics(alpha) {
+      // Illustrative smooth response curves matching the regime transitions
+      const absA = Math.abs(alpha);
+      const shift = Math.min(100, Math.round(100 * (1 - Math.exp(-0.48 * absA))));
+      const fluency = alpha <= 5.0
+        ? Math.max(76, Math.round(100 - 2.4 * Math.max(0, absA - 0.5)))
+        : Math.max(12, Math.round(89 - 15.5 * (alpha - 5.0)));
+      return { shift, fluency };
+    }
+
+    function updateSteeringUI() {
+      const feat = STEER_FEATURES[activeSteerFeat];
+      const reg = getSteerRegime(steerAlpha);
+      const metrics = computeSteerMetrics(steerAlpha);
+
+      const sign = steerAlpha > 0 ? "+" : "";
+      document.getElementById("steerVal").textContent = `${sign}${steerAlpha.toFixed(1)}x`;
+      document.getElementById("steerLatentId").textContent = feat.id;
+      document.getElementById("steerShiftMetric").textContent = `${metrics.shift}%`;
+      document.getElementById("steerFluencyMetric").textContent = `${metrics.fluency}%`;
+
+      const box = document.getElementById("steerReplyBox");
+      box.className = `model-reply-box ${reg.cls}`;
+      document.getElementById("steerRegimeTitle").textContent = `Regime: ${reg.label} (${sign}${steerAlpha.toFixed(1)}x)`;
+      document.getElementById("steerReplyText").textContent = feat[reg.key];
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", Math.abs(Number(btn.dataset.val) - steerAlpha) < 0.01);
+      });
+
+      renderSteerCanvas();
+    }
+
+    function renderSteerCanvas() {
+      const canvas = document.getElementById("steerCanvas");
+      if (!canvas) return;
+      const w = 460, h = 250;
+      const ctx = window.setupHiDPI(canvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg");
+      const border = window.resolveCourseColor("--border-strong");
+      const ink = window.resolveCourseColor("--ink");
+      const muted = window.resolveCourseColor("--ink-muted");
+      const amber = window.resolveCourseColor("--amber");
+      const emerald = window.resolveCourseColor("--emerald");
+      const rose = window.resolveCourseColor("--rose");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 46, padR = 18, padT = 26, padB = 34;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const toX = (a) => padL + ((a + 5) / 15) * pw;
+      const toY = (pct) => padT + ph - (pct / 100) * ph;
+
+      // Collapse danger zone shading (+7x to +10x)
+      ctx.fillStyle = window.resolveCourseColor("--rose-soft");
+      ctx.fillRect(toX(7), padT, toX(10) - toX(7), ph);
+
+      // Axes & zero marker
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), padT);
+      ctx.lineTo(toX(0), padT + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw thematic shift curve
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = -5 + (i / 60) * 15;
+        const m = computeSteerMetrics(a);
+        const x = toX(a), y = toY(m.shift);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw fluency curve
+      ctx.strokeStyle = emerald;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = -5 + (i / 60) * 15;
+        const m = computeSteerMetrics(a);
+        const x = toX(a), y = toY(m.fluency);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Current slider cursor
+      const cx = toX(steerAlpha);
+      const cur = computeSteerMetrics(steerAlpha);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT);
+      ctx.lineTo(cx, padT + ph);
+      ctx.stroke();
+
+      [
+        { y: toY(cur.shift), color: amber },
+        { y: toY(cur.fluency), color: emerald }
+      ].forEach((pt) => {
+        ctx.beginPath();
+        ctx.arc(cx, pt.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color;
+        ctx.fill();
+        ctx.strokeStyle = bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Labels
+      ctx.font = "600 11px 'Inter', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = amber;
+      ctx.fillText("Thematic steer %", padL, 14);
+      ctx.fillStyle = emerald;
+      ctx.fillText("Fluency %", padL + 115, 14);
+      ctx.fillStyle = rose;
+      ctx.textAlign = "right";
+      ctx.fillText("Collapse zone", w - padR - 4, padT + 14);
+
+      ctx.fillStyle = muted;
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      [-5, 0, 3, 7, 10].forEach((tick) => {
+        ctx.fillText(`${tick > 0 ? "+" : ""}${tick}x`, toX(tick), h - 10);
+      });
+      ctx.textAlign = "right";
+      ctx.fillText("100%", padL - 6, padT + 6);
+      ctx.fillText("0%", padL - 6, padT + ph);
+    }
+
+    document.querySelectorAll("#steerFeatureBar .seg-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#steerFeatureBar .seg-option").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSteerFeat = btn.dataset.feat;
+        updateSteeringUI();
+      });
+    });
+
+    document.getElementById("steerSlider").addEventListener("input", (e) => {
+      steerAlpha = Number(e.target.value);
+      updateSteeringUI();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        steerAlpha = Number(btn.dataset.val);
+        document.getElementById("steerSlider").value = String(steerAlpha);
+        updateSteeringUI();
+      });
+    });
+
+    /* =====================================================================
+       MODE 2: SAE ARCHITECTURE COMPARATOR
+       ===================================================================== */
+    const ARCH_SPECS = {
+      relu: {
+        name: "ReLU + L1",
+        shrink: "Severe bias",
+        dead: "High (up to 65%)",
+        absorb: "High",
+        sliderTitle: "L1 penalty shift (lambda)",
+        caption: "ReLU + L1 shifts active outputs downward by the penalty bias (pink shaded gap), systematically underestimating feature magnitudes.",
+        notes: [
+          "<strong>How it filters:</strong> Shifts encoder bias negative and penalizes sum(|f_i|) during training.",
+          "<strong>Main flaw:</strong> Penalizing magnitude shrinks true feature strengths toward zero and leaves many latents dead without resampling."
+        ],
+        scores: { fidelity: 62, survival: 35, disentangle: 48, antiAbsorb: 38 }
+      },
+      topk: {
+        name: "TopK + AuxK",
+        shrink: "None",
+        dead: "Very low (7%)",
+        absorb: "Moderate",
+        sliderTitle: "k-th largest cutoff z_(k)",
+        caption: "TopK keeps the largest k pre-activations per token completely unshrunk (right on y = x) and uses AuxK loss to revive dead latents.",
+        notes: [
+          "<strong>How it filters:</strong> Keeps only the top k values per token; everything below the dynamic cutoff z_(k) is zeroed.",
+          "<strong>Tradeoff:</strong> Eliminates L1 shrinkage and scales cleanly to 16M GPT-4 latents, but forces fixed L0 = k on every token."
+        ],
+        scores: { fidelity: 89, survival: 93, disentangle: 66, antiAbsorb: 52 }
+      },
+      jumprelu: {
+        name: "JumpReLU",
+        shrink: "None",
+        dead: "Low",
+        absorb: "Moderate",
+        sliderTitle: "Learned threshold theta",
+        caption: "JumpReLU zeroes small noise below learned threshold theta while keeping values above theta exact on y = x, allowing variable L0 per token.",
+        notes: [
+          "<strong>How it filters:</strong> Elementwise step gate z * H(z - theta) trained directly against L0 using KDE straight-through estimators.",
+          "<strong>Tradeoff:</strong> Slight Pareto edge on Gemma 2 reconstruction fidelity with flexible L0, though still vulnerable to feature absorption."
+        ],
+        scores: { fidelity: 92, survival: 88, disentangle: 68, antiAbsorb: 54 }
+      },
+      matryoshka: {
+        name: "Matryoshka",
+        shrink: "None",
+        dead: "Very low",
+        absorb: "Very low (0.05)",
+        sliderTitle: "BatchTopK global threshold tau",
+        caption: "Matryoshka combines unshrunk BatchTopK thresholding with nested prefix reconstruction losses so general parent features stay intact.",
+        notes: [
+          "<strong>How it filters:</strong> Trains nested prefixes (e.g., 2k, 6k, 14k, 31k, 65k) simultaneously to reconstruct activations.",
+          "<strong>Tradeoff:</strong> Gives up ~2% raw variance explained, yet slashes feature absorption (0.49 down to 0.05) and leads SAEBench on SCR and TPP."
+        ],
+        scores: { fidelity: 85, survival: 91, disentangle: 94, antiAbsorb: 95 }
+      }
+    };
+
+    let activeArch = "jumprelu";
+    let threshParam = 1.20;
+
+    function updateArchUI() {
+      const spec = ARCH_SPECS[activeArch];
+      document.getElementById("threshLabel").textContent = spec.sliderTitle;
+      document.getElementById("threshVal").textContent = threshParam.toFixed(2);
+      document.getElementById("actCaption").textContent = spec.caption;
+      document.getElementById("archShrink").textContent = spec.shrink;
+      document.getElementById("archDead").textContent = spec.dead;
+      document.getElementById("archAbsorb").textContent = spec.absorb;
+      document.getElementById("archNotes").innerHTML = spec.notes.map((n) => `<li>${n}</li>`).join("");
+
+      renderActCanvas();
+      renderBenchCanvas();
+    }
+
+    function renderActCanvas() {
+      const canvas = document.getElementById("actCanvas");
+      if (!canvas) return;
+      const w = 460, h = 270;
+      const ctx = window.setupHiDPI(canvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg");
+      const border = window.resolveCourseColor("--border-strong");
+      const ink = window.resolveCourseColor("--ink");
+      const muted = window.resolveCourseColor("--ink-muted");
+      const accent = window.resolveCourseColor("--accent");
+      const emerald = window.resolveCourseColor("--emerald");
+      const rose = window.resolveCourseColor("--rose");
+      const amber = window.resolveCourseColor("--amber");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 48, padR = 20, padT = 26, padB = 34;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const xMin = -0.5, xMax = 3.5;
+      const yMin = 0, yMax = 3.5;
+      const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * pw;
+      const toY = (y) => padT + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+      // Axes
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      // Zero x-line
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), padT);
+      ctx.lineTo(toX(0), padT + ph);
+      ctx.stroke();
+
+      // Reference identity y = x
+      ctx.strokeStyle = muted;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(3.5), toY(3.5));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const th = threshParam;
+
+      // If ReLU selected, shade shrinkage bias region
+      if (activeArch === "relu") {
+        ctx.fillStyle = window.resolveCourseColor("--rose-soft");
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(3.5), toY(3.5));
+        ctx.lineTo(toX(3.5), toY(Math.max(0, 3.5 - th)));
+        ctx.lineTo(toX(th), toY(0));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Draw ghost ReLU curve if another arch is active for instant comparison
+      if (activeArch !== "relu") {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(0));
+        ctx.lineTo(toX(th), toY(0));
+        ctx.lineTo(toX(3.5), toY(3.5 - th));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const activeColor = activeArch === "relu" ? rose : (activeArch === "topk" ? accent : (activeArch === "jumprelu" ? emerald : amber));
+
+      // Active curve
+      ctx.strokeStyle = activeColor;
+      ctx.lineWidth = 3;
+      if (activeArch === "relu") {
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(0));
+        ctx.lineTo(toX(th), toY(0));
+        ctx.lineTo(toX(3.5), toY(3.5 - th));
+        ctx.stroke();
+      } else {
+        // Step jump at threshold th (JumpReLU / TopK cutoff / BatchTopK tau)
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(0));
+        ctx.lineTo(toX(th), toY(0));
+        ctx.stroke();
+
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(toX(th), toY(0));
+        ctx.lineTo(toX(th), toY(th));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.moveTo(toX(th), toY(th));
+        ctx.lineTo(toX(3.5), toY(3.5));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(toX(th), toY(th), 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = activeColor;
+        ctx.fill();
+      }
+
+      // Labels
+      ctx.font = "600 11px 'Inter', sans-serif";
+      ctx.fillStyle = muted;
+      ctx.textAlign = "left";
+      ctx.fillText("Dashed diagonal: true y = x (no shrinkage)", padL + 6, 15);
+      if (activeArch === "relu") {
+        ctx.fillStyle = rose;
+        ctx.fillText("Shaded gap = L1 shrinkage error", padL + 6, 33);
+      } else {
+        ctx.fillStyle = activeColor;
+        ctx.fillText(`${ARCH_SPECS[activeArch].name}: zero shrinkage above ${th.toFixed(2)}`, padL + 6, 33);
+      }
+
+      ctx.fillStyle = muted;
+      ctx.font = "500 11px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Encoder pre-activation z_in", padL + pw / 2, h - 8);
+      ctx.textAlign = "right";
+      ctx.fillText("0", padL - 6, toY(0) + 4);
+      ctx.fillText("3.5", padL - 6, toY(3.5) + 4);
+    }
+
+    function renderBenchCanvas() {
+      const canvas = document.getElementById("benchCanvas");
+      if (!canvas) return;
+      const w = 460, h = 220;
+      const ctx = window.setupHiDPI(canvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg");
+      const subtle = window.resolveCourseColor("--bg-subtle");
+      const border = window.resolveCourseColor("--border-strong");
+      const ink = window.resolveCourseColor("--ink");
+      const muted = window.resolveCourseColor("--ink-muted");
+      const colors = {
+        relu: window.resolveCourseColor("--rose"),
+        topk: window.resolveCourseColor("--accent"),
+        jumprelu: window.resolveCourseColor("--emerald"),
+        matryoshka: window.resolveCourseColor("--amber")
+      };
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const metrics = [
+        { key: "fidelity", label: "Recon. fidelity" },
+        { key: "survival", label: "Alive latents" },
+        { key: "disentangle", label: "SAEBench SCR/TPP" },
+        { key: "antiAbsorb", label: "Anti-absorption" }
+      ];
+      const archKeys = ["relu", "topk", "jumprelu", "matryoshka"];
+
+      const padL = 128, padR = 26, padT = 30, padB = 14;
+      const rowH = (h - padT - padB) / metrics.length;
+      const barMaxW = w - padL - padR;
+
+      // Top mini legend
+      ctx.font = "600 11px 'Inter', sans-serif";
+      let lx = padL;
+      archKeys.forEach((ak) => {
+        const isSel = ak === activeArch;
+        ctx.fillStyle = colors[ak];
+        ctx.fillRect(lx, 8, 10, 10);
+        ctx.fillStyle = isSel ? ink : muted;
+        const txt = ARCH_SPECS[ak].name.split(" ")[0];
+        ctx.fillText(txt, lx + 14, 17);
+        lx += 82;
+      });
+
+      metrics.forEach((m, rIdx) => {
+        const yTop = padT + rIdx * rowH;
+        ctx.fillStyle = ink;
+        ctx.font = "600 12px 'Inter', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(m.label, padL - 12, yTop + rowH * 0.52);
+
+        const subH = 6.5;
+        const gap = 2.5;
+        const startY = yTop + (rowH - (archKeys.length * (subH + gap))) / 2;
+
+        archKeys.forEach((ak, aIdx) => {
+          const val = ARCH_SPECS[ak].scores[m.key];
+          const by = startY + aIdx * (subH + gap);
+          const isSel = ak === activeArch;
+
+          ctx.fillStyle = subtle;
+          ctx.fillRect(padL, by, barMaxW, subH);
+
+          ctx.save();
+          ctx.globalAlpha = isSel ? 1.0 : 0.34;
+          ctx.fillStyle = colors[ak];
+          ctx.fillRect(padL, by, (val / 100) * barMaxW, subH);
+          ctx.restore();
+
+          if (isSel) {
+            ctx.fillStyle = ink;
+            ctx.font = "600 10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(`${val}`, padL + (val / 100) * barMaxW + 4, by + subH);
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll("#archSelectorBar .seg-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#archSelectorBar .seg-option").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeArch = btn.dataset.arch;
+        updateArchUI();
+      });
+    });
+
+    document.getElementById("threshSlider").addEventListener("input", (e) => {
+      threshParam = Number(e.target.value);
+      updateArchUI();
+    });
+
+    /* Theme reactivity for Canvas 2D */
+    function redrawAllCanvases() {
+      renderSteerCanvas();
+      renderActCanvas();
+      renderBenchCanvas();
+    }
+    window.addEventListener("course-theme-change", redrawAllCanvases);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAllCanvases);
+
+    updateSteeringUI();
+    updateArchUI();
+  </script>
+</body>
+</html>

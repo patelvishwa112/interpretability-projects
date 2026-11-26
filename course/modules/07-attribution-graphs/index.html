@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 07: Watching Thought Happen: Transcoders and Attribution Graphs</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .formula-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.75;
+      overflow-x: auto;
+      max-width: var(--measure);
+    }
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .formula-note {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prompt-banner {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .prompt-banner-label {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .graph-stage {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+    .graph-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .graph-node {
+      cursor: pointer;
+      outline: none;
+    }
+    .graph-node:focus-visible rect,
+    .graph-node:focus-visible ellipse {
+      stroke-width: 3;
+      filter: drop-shadow(0 0 0.25rem var(--accent));
+    }
+
+    .inspector-panel {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    .inspector-section {
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .inspector-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .inspector-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 0.35rem;
+    }
+    .inspector-sub {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0 0 0.75rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .action-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .action-btn.is-danger {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .action-btn.is-swap {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .prob-bars {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 48px;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: var(--text-sm);
+    }
+    .prob-tok {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prob-track {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 240ms var(--ease), background-color 240ms var(--ease);
+    }
+    .prob-pct {
+      font-family: var(--font-mono);
+      text-align: right;
+      color: var(--ink-muted);
+    }
+
+    .intervention-log {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+      max-height: 185px;
+      overflow-y: auto;
+      font-size: var(--text-sm);
+    }
+    .intervention-log li {
+      margin: 0;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--border-strong);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--ink-muted);
+    }
+    .intervention-log li.log-ablate {
+      border-left-color: var(--rose);
+    }
+    .intervention-log li.log-swap {
+      border-left-color: var(--amber);
+    }
+    .intervention-log li.log-reset {
+      border-left-color: var(--emerald);
+    }
+    .intervention-log strong {
+      color: var(--ink);
+    }
+
+    .canvas-caption {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0.6rem 0 0;
+    }
+
+    details.exercise-check {
+      margin-top: 0.75rem;
+      font-size: var(--text-sm);
+    }
+    details.exercise-check summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    details.exercise-check ul {
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>Watching Thought Happen: Transcoders and Attribution Graphs</h1>
+      <p class="meta-line">
+        Phase 4: Dynamic Circuits · 16 min · Redwood (2024), Marks et al. (2024), Anthropic (2025)
+      </p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 06 gave us massive dictionaries of static concepts across Claude, GPT-4, and Gemma.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>A dictionary of parts is like a list of organs without knowing how blood flows: how do features wire together across layers to plan a rhyme or solve a two-hop question?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Replace dense MLPs with Cross-Layer Transcoders to trace live attribution graphs, and click any thought node to ablate or swap it mid-flight.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Module zoom depth">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Level 0: Intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Level 1: Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>From static concept dictionaries to live circuit wiring</h2>
+      <div class="prose-col">
+        <p>
+          Sparse Autoencoders solved a huge problem in Modules 05 and 06: they unmixed polysemantic activations into clean concepts like Arabic script, DNA, or the Golden Gate Bridge. Yet if you want to trace how a concept in layer 4 causes a concept in layer 18 to fire, standard SAEs hit a brick wall. An SAE reconstructs a snapshot at one point in the network (<code>x -> x_hat</code>). Between layer 4 and layer 18 sits a dense, nonlinear MLP made of thousands of polysemantic neurons, turning every feature-to-feature link into an input-dependent tangle.
+        </p>
+        <p>
+          In 2024, Dunefsky, Chlenski, and Nanda at Redwood introduced <strong>Transcoders</strong> to bridge right over that wall. Instead of autoencoding a vector into itself, a transcoder approximates the entire MLP block's input-output map (<code>x_in -> x_out</code>) using a wide, sparsely activating hidden layer. Because the transcoder replaces the dense MLP nonlinearity, the edge connecting an earlier feature <code>s</code> to a later feature <code>t</code> splits cleanly into two parts: how strongly <code>s</code> fired on this prompt, multiplied by a fixed weight dot product between <code>s</code>'s decoder and <code>t</code>'s encoder.
+        </p>
+        <p>
+          In 2025, Anthropic scaled this idea to Claude 3.5 Haiku with <strong>Cross-Layer Transcoders (CLTs)</strong> and <strong>Attribution Graphs</strong>. A CLT feature reads from the residual stream at layer <code>l</code> and writes directly to all later MLP outputs from <code>l</code> through <code>L</code>, collapsing repeated cross-layer amplification into a single node. Then, for a single prompt, Anthropic builds a <strong>local replacement model</strong>: they freeze the original model's attention patterns and normalization denominators, swap in the CLT features, and keep explicit <strong>error nodes</strong> for anything left unexplained. Once attention routing and normalization scales are frozen, a 100-layer nonlinear language model turns into a clean, linear causal graph of active thoughts.
+        </p>
+      </div>
+
+      <div class="workbench" style="padding:1.25rem;">
+        <svg viewBox="0 0 920 260" width="920" height="260" role="img" aria-label="Comparison between SAE snapshots blocked by dense nonlinear MLPs and Cross-Layer Transcoders with frozen attention producing linear attribution graphs">
+          <defs>
+            <marker id="arrAccent0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrRose0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--rose)" />
+            </marker>
+            <marker id="arrEmerald0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)" />
+            </marker>
+          </defs>
+
+          <!-- Left: SAE Wall -->
+          <rect x="16" y="18" width="424" height="224" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="228" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">1. Standard SAE: blocked by dense MLP</text>
+
+          <rect x="38" y="76" width="96" height="58" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="86" y="101" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="12" font-weight="700">SAE Layer l</text>
+          <text x="86" y="120" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11">x -> x_hat</text>
+
+          <line x1="134" y1="105" x2="170" y2="105" stroke="var(--rose)" stroke-width="2" marker-end="url(#arrRose0)" />
+
+          <rect x="176" y="68" width="104" height="74" rx="8" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="5 3" />
+          <text x="228" y="96" text-anchor="middle" fill="var(--rose)" font-family="var(--font-sans)" font-size="12" font-weight="700">Dense MLP</text>
+          <text x="228" y="114" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11">Polysemantic</text>
+          <text x="228" y="129" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11">nonlinear tangle</text>
+
+          <line x1="280" y1="105" x2="316" y2="105" stroke="var(--rose)" stroke-width="2" marker-end="url(#arrRose0)" />
+
+          <rect x="322" y="76" width="96" height="58" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="370" y="101" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="12" font-weight="700">SAE Layer l+1</text>
+          <text x="370" y="120" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11">x' -> x'_hat</text>
+
+          <text x="228" y="180" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">Gradients depend on every neuron inside the MLP,</text>
+          <text x="228" y="198" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">hiding general feature-to-feature wiring.</text>
+
+          <!-- Right: CLT + Frozen Attention -->
+          <rect x="464" y="18" width="440" height="224" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="684" y="44" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="14" font-weight="700">2. CLT Replacement Model: linear attribution edges</text>
+
+          <rect x="484" y="76" width="110" height="62" rx="8" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+          <text x="539" y="100" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="12" font-weight="700">CLT Feature s</text>
+          <text x="539" y="119" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="11">x_in -> x_out</text>
+
+          <path d="M 594 98 L 766 98" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#arrEmerald0)" />
+          <text x="680" y="88" text-anchor="middle" fill="var(--emerald)" font-family="var(--font-mono)" font-size="11" font-weight="600">Direct residual edge</text>
+
+          <path d="M 594 120 Q 680 162 766 120" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrAccent0)" />
+          <text x="680" y="158" text-anchor="middle" fill="var(--accent)" font-family="var(--font-sans)" font-size="11" font-weight="600">Frozen attention OV path</text>
+
+          <rect x="772" y="76" width="114" height="62" rx="8" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+          <text x="829" y="100" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="12" font-weight="700">CLT Feature t</text>
+          <text x="829" y="119" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11">Layer l' &gt; l</text>
+
+          <text x="684" y="190" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">With MLPs replaced and attention patterns frozen on prompt p,</text>
+          <text x="684" y="208" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="12">edge weight A(s->t) = a_s * w(s->t) is exact and linear.</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Clickable Attribution Graph Studio</h2>
+      <div class="prose-col">
+        <p>
+          An attribution graph is a hypothesis about how a model thinks on a single prompt. To prove the circuit is real rather than a coincidence, researchers <strong>intervene</strong> inside the model: inhibit a middle-layer thought node or swap it for an alternative concept, and see if downstream nodes and final token probabilities flip as predicted. Explore two landmark case studies from Anthropic's <em>On the Biology of a Large Language Model</em> below. Click (or tab to) any highlighted node in the graph, then run an ablation or concept swap.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>Interactive Causal Attribution Graph Studio</h3>
+            <p class="workbench-sub">Select a node in the graph to inspect its role and run causal interventions mid-flight.</p>
+          </div>
+          <div class="segmented-bar" id="caseStudyTabs" role="tablist" aria-label="Select attribution graph case study" style="margin:0;">
+            <button class="seg-option active" id="tab-multihop" data-case="multihop" role="tab" aria-selected="true" type="button">1. Multi-hop Reasoning</button>
+            <button class="seg-option" id="tab-poetry" data-case="poetry" role="tab" aria-selected="false" type="button">2. Planning Ahead in Poetry</button>
+          </div>
+        </div>
+
+        <div class="prompt-banner" id="promptBanner">
+          <div class="prompt-banner-label">Prompt fed to Claude 3.5 Haiku replacement model</div>
+          <div id="promptText"></div>
+        </div>
+
+        <div class="studio-layout">
+          <div>
+            <div class="graph-stage">
+              <svg id="attrGraphSvg" viewBox="0 0 640 370" width="640" height="370" role="region" aria-label="Interactive attribution graph"></svg>
+            </div>
+            <p class="canvas-caption" id="graphCaption"></p>
+          </div>
+
+          <div class="inspector-panel">
+            <div class="inspector-section">
+              <div class="inspector-title" id="selectedNodeTitle">Selected node</div>
+              <p class="inspector-sub" id="selectedNodeDesc"></p>
+              <div class="btn-row" id="interventionControls"></div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="inspector-title">Next-token output probabilities</div>
+              <p class="inspector-sub" id="interventionStateSummary"></p>
+              <div class="prob-bars" id="probBars"></div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="inspector-title">Causal intervention log</div>
+              <ul class="intervention-log" id="interventionLog" aria-live="polite"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout aha">
+        <div class="callout-title">Aha! Why swapping beats plain observation</div>
+        <p>
+          On <code>"the capital of the state containing Dallas is ___"</code>, an attribution graph shows a shortcut edge directly from <code>Dallas</code> to <code>Austin</code> alongside the two-hop path through <code>Texas</code>. Only by inhibiting <code>Texas</code> and injecting <code>California</code> (from an Oakland prompt) do we prove the intermediate state node is doing real causal work: the prediction flips cleanly from <code>Austin</code> to <code>Sacramento</code>! Similarly, in the poetry couplet, injecting <code>Planned: habit</code> at the newline token before Line 2 even starts causes the model to reshape its upcoming words toward <code>habit</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE AND SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>Replacement model math, error nodes, and open tools</h2>
+      <div class="prose-col">
+        <p>
+          To trace computations across dozens of layers without drowning in nonlinearities, Anthropic's 2025 methods paper separates a transformer's computation into two parts: a <strong>Cross-Layer Transcoder (CLT)</strong> that replaces all MLP blocks across layers <code>1..L</code>, and a <strong>local replacement model</strong> tailored to a single prompt <code>p</code>.
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-row"><span>1. a^(l) = JumpReLU(W_enc^(l) @ x^(l))</span><span class="formula-note">Encode layer l residual stream into sparse features</span></div>
+        <div class="formula-row"><span>2. y_hat^(l) = sum_{l'=1..l} W_dec^(l'->l) @ a^(l')</span><span class="formula-note">Cross-layer decoding writes to layer l and all later MLPs</span></div>
+        <div class="formula-row"><span>3. e^(l) = MLP^(l)(x^(l)) - y_hat^(l)</span><span class="formula-note">Error node captures unexplained residual variance on prompt p</span></div>
+        <div class="formula-row"><span>4. A_{s->t} = a_s * w_{s->t}</span><span class="formula-note">Linear edge weight with frozen QK attention &amp; norm denominators</span></div>
+      </div>
+
+      <div class="prose-col">
+        <h3>Why error nodes are an honest completeness meter</h3>
+        <p>
+          No sparse dictionary explains 100% of a frontier model's MLP outputs. On Claude 3.5 Haiku, Anthropic's 30-million-feature CLT matches the underlying model's top completion on about 50% of pretraining-style prompts before error correction. Rather than sweeping the missing residual under the rug, the local replacement model injects an explicit <strong>error node</strong> <code>e^(l)</code> at each layer and token position so the replacement model reproduces the original logits identically.
+        </p>
+        <p>
+          Error nodes receive no incoming edges in the graph; they act like unexplained inputs popping out of nowhere. That makes them a built-in truth serum: if an output token's main path traces through clean named features, your circuit story is grounded. If most of the attribution weight flows out of large error nodes (as happens on obfuscated text or rare facts), the graph tells you honestly that the real computation is hiding in the dark matter.
+        </p>
+
+        <h3>Open-source circuit tracing on Gemma 2 and Llama 3.2</h3>
+        <p>
+          In May 2025, Anthropic Fellows and Decode Research released <a href="https://github.com/safety-research/circuit-tracer" target="_blank" rel="noopener noreferrer"><code>circuit-tracer</code></a> alongside an interactive <a href="https://www.neuronpedia.org/gemma-2-2b/graph" target="_blank" rel="noopener noreferrer">Neuronpedia attribution graph explorer</a>. Using pre-trained Gemma Scope transcoders on Gemma-2-2B and transcoders on Llama-3.2-1B, anyone can compute pruned attribution graphs, group supernodes, and run live feature-clamping interventions in a browser or Python notebook:
+        </p>
+      </div>
+
+      <pre><code># Workflow with Anthropic's open-source circuit-tracer (Gemma-2-2B / Llama-3.2-1B)
+git clone https://github.com/safety-research/circuit-tracer
+cd circuit-tracer &amp;&amp; uv sync
+
+# Inside demos/circuit_tracing_tutorial.ipynb:
+# 1. Load ReplacementModel (e.g. google/gemma-2-2b + Gemma Scope transcoders)
+# 2. graph = attribute(prompt="Fact: the capital of the state containing Dallas is", model=model)
+# 3. Prune graph to top nodes/edges explaining ~80% of target logit influence
+# 4. Run constrained patching interventions to verify supernodes causally flip outputs</code></pre>
+
+      <div class="callout exercise">
+        <div class="callout-title">Mini-Lab: Verify two causal predictions in the Studio above</div>
+        <p>
+          Before opening the check below, use the <strong>Clickable Attribution Graph Studio</strong> in Level 1 to test two predictions:
+        </p>
+        <ol>
+          <li>In <strong>Multi-hop Reasoning</strong>, compare what happens when you <strong>Ablate <code>Texas</code></strong> versus when you <strong>Ablate <code>Say a capital</code></strong>. Which one still leaves the model talking about Texas, and which one still makes it name a U.S. state capital?</li>
+          <li>In <strong>Planning Ahead in Poetry</strong>, click <code>Planned: rabbit</code> at the newline token and run <strong>Ablate</strong>, then try <strong>Inject <code>habit</code></strong>. Why does ablating <code>rabbit</code> elevate <code>habit</code> even before you inject anything?</li>
+        </ol>
+        <details class="exercise-check">
+          <summary>Check your reasoning against the paper's findings</summary>
+          <ul>
+            <li><strong>Two-hop vs constraint:</strong> Ablating <code>Texas</code> (or <code>Dallas</code>) preserves the <code>Say a capital</code> pathway, so the model outputs other state capitals (like Sacramento or Atlanta). Ablating <code>Say a capital</code> preserves <code>Texas</code>, causing the model to drop the capital constraint and output non-capital completions.</li>
+            <li><strong>Parallel planned candidates:</strong> On the newline token, the model holds multiple valid rhyme-and-topic candidates active simultaneously (both <code>rabbit</code> and <code>habit</code>). Suppressing <code>rabbit</code> unmasks the competing <code>habit</code> plan that was already waiting in parallel!</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Paper reading guide and Skeptic's Corner</h2>
+      <div class="prose-col">
+        <p>
+          The five papers below chart the progression from per-layer transcoders and SAE feature circuits to frontier cross-layer attribution graphs and open-source tooling. Follow these verified section pointers in our local paper archive.
+        </p>
+      </div>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Transcoders Find Interpretable LLM Feature Circuits (2024)</h3>
+          <div class="meta">Redwood / Yale / Columbia (Dunefsky, Chlenski, Nanda) · GPT-2 small, Pythia-410M, Pythia-1.4B</div>
+          <ul>
+            <li><strong>Section 3.1 &amp; 3.2:</strong> Transcoder objective (<code>MLP(x)</code> target) and how feature-to-feature attribution factorizes into input-dependent activations and input-invariant dot products.</li>
+            <li><strong>Section 4.1 &amp; 4.2:</strong> Blind evaluation (41/50 interpretable vs 38/50 for MLP-in SAEs) and sparsity-fidelity Pareto curves beating SAEs as models scale.</li>
+            <li><strong>Section 5.1 &amp; 5.2:</strong> Blind reverse-engineering of a citation-semicolon feature (<code>tc8[355]</code>) and decomposing the GPT-2 small greater-than circuit.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/redwood/transcoders-feature-circuits/article.md">Read paper (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Sparse Feature Circuits (2024)</h3>
+          <div class="meta">Marks, Rager, Michaud, Belinkov, Bau, Mueller · Pythia-70M &amp; Gemma-2-2B</div>
+          <ul>
+            <li><strong>Section 2:</strong> Including explicit SAE error terms <code>epsilon(x)</code> in causal graphs and approximating indirect effects efficiently with attribution patching and integrated gradients.</li>
+            <li><strong>Section 3.2 &amp; 3.3:</strong> Faithfulness and completeness evaluations on subject-verb agreement across relative clauses and prepositional phrases.</li>
+            <li><strong>Section 4 &amp; 5:</strong> SHIFT (removing spurious gender bias from a classifier without disambiguating labels) and unsupervised discovery of thousands of circuits on The Pile.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/sparse-feature-circuits/article.md">Read paper (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>On the Biology of a Large Language Model (2025)</h3>
+          <div class="meta">Anthropic · Claude 3.5 Haiku (30M-feature CLT)</div>
+          <ul>
+            <li><strong>Method Overview:</strong> Replacement model, error nodes, supernodes, and constrained patching validation.</li>
+            <li><strong>Multi-step Reasoning &amp; Planning in Poems:</strong> The exact <code>Dallas -> Texas -> Austin</code> swap experiments and newline <code>rabbit</code> / <code>habit</code> / <code>green</code> backward planning studies.</li>
+            <li><strong>Multilingual, Hallucinations &amp; Auditing:</strong> Language-agnostic arithmetic/antonym circuits, known-entity suppression of refusal, and CoT unfaithfulness.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/tracing-thoughts-language-model/full_paper_biology.md">Read full paper (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Circuit Tracing: Revealing Computational Graphs (2025)</h3>
+          <div class="meta">Anthropic · Companion Methods Paper (18L &amp; Claude 3.5 Haiku)</div>
+          <ul>
+            <li><strong>Building an Interpretable Replacement Model:</strong> CLT JumpReLU architecture, cross-layer decoders, and local replacement model construction.</li>
+            <li><strong>Attribution Graphs &amp; Interventions:</strong> Four node types, frozen-attention Jacobian edge weights <code>A_{s->t}</code>, pruning (~10x node reduction), and constrained patching.</li>
+            <li><strong>Limitations:</strong> Detailed taxonomy of QK attention blind spots, error-node dark matter, inactive inhibitory circuits, and mechanistic faithfulness.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/tracing-thoughts-language-model/full_paper_methods.md">Read full methods (MD)</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Open-sourcing circuit-tracing tools (2025)</h3>
+          <div class="meta">Anthropic Fellows &amp; Decode Research · Gemma-2-2B &amp; Llama-3.2-1B</div>
+          <ul>
+            <li><strong>Release Overview:</strong> How to generate, prune, annotate, and intervene on attribution graphs using <code>circuit-tracer</code> and Gemma Scope transcoders.</li>
+            <li><strong>Interactive Tools:</strong> Direct links to the Neuronpedia graph explorer and the circuit-tracing tutorial notebook.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/open-source-circuit-tracing/article.md">Read announcement (MD)</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's Corner: Error nodes, unfaithfulness, and frozen attention</div>
+        <p>
+          <strong>1. Error nodes and "dark matter":</strong> Even in clean case studies, CLTs miss a sizable fraction of MLP computation, leaving unexplained error nodes in the graph. On out-of-distribution inputs, such as Anthropic's obfuscated leetspeak macro jailbreak prompt, almost every prompt node turns into an error node, hiding how the model reached its decision. In practice, Anthropic noted that attribution graphs yielded satisfying insight on roughly a quarter of prompts they tried.
+        </p>
+        <p>
+          <strong>2. Mechanistic unfaithfulness:</strong> Training a CLT to match per-layer MLP outputs does not guarantee it computes those outputs using the same causal mechanism as the real model. Constrained patching validates direct effects well a few layers downstream, but predictive accuracy degrades many layers later, and graphs can occasionally misfire (for example, an "unknown names" feature failing to cause refusal even though the graph predicted it would).
+        </p>
+        <p>
+          <strong>3. Missing QK attention circuits and suppressed features:</strong> Freezing attention patterns turns OV routing into clean linear edges, yet completely hides <em>why</em> a head attended to a token (the QK circuit). On induction prompts or multiple-choice questions, the graph skips over the core attention decision. Likewise, active-only graphs miss inhibitory circuits where a key feature stays silent because it was suppressed, often requiring contrastive prompt pairs to expose.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("07");
+
+    const CASE_STUDIES = {
+      multihop: {
+        id: "multihop",
+        prompt: "Fact: the capital of the state containing Dallas is ___",
+        caption: "Click any node to inspect it. Edges encode frozen-attention linear attribution; dashed paths show weaker shortcuts or residual error nodes.",
+        defaultNode: "texas",
+        nodes: [
+          {
+            id: "dallas",
+            label: "Dallas",
+            sub: "Token / Entity",
+            layer: "L0-L4",
+            x: 34, y: 40, w: 120, h: 52,
+            role: "input",
+            desc: "Activates on the city token 'Dallas' and pushes both toward the state of Texas and via a weak direct shortcut to Austin."
+          },
+          {
+            id: "capital",
+            label: "capital",
+            sub: "Concept / Multilingual",
+            layer: "L2-L8",
+            x: 34, y: 210, w: 120, h: 52,
+            role: "input",
+            desc: "Fires on the word 'capital' across languages and activates downstream output features that promote capital cities."
+          },
+          {
+            id: "err_mh",
+            label: "Error nodes",
+            sub: "Unexplained MLP",
+            layer: "All layers",
+            x: 34, y: 292, w: 120, h: 46,
+            role: "error",
+            desc: "Residual MLP output not captured by the 30M-feature CLT. Receives no incoming edges and acts as a completeness meter."
+          },
+          {
+            id: "texas",
+            label: "Texas",
+            sub: "Intermediate Hop 1",
+            layer: "L8-L14",
+            x: 224, y: 66, w: 136, h: 56,
+            role: "hop",
+            desc: "Supernode representing Texas concepts (not specific to Dallas or Austin). Mediates the first reasoning hop from Dallas to Texas."
+          },
+          {
+            id: "say_cap",
+            label: "Say a capital",
+            sub: "Output constraint",
+            layer: "L10-L18",
+            x: 224, y: 208, w: 136, h: 54,
+            role: "hop",
+            desc: "Promotes capital city tokens in general (Austin, Sacramento, Atlanta, Paris) without picking which state yet."
+          },
+          {
+            id: "say_austin",
+            label: "Say Austin",
+            sub: "Hop 2 Target",
+            layer: "L18-L24",
+            x: 416, y: 124, w: 126, h: 56,
+            role: "target",
+            desc: "Combines 'Texas' and 'Say a capital' to upweight the 'Austin' logit. Swapping Texas for California flips this stage to 'Say Sacramento'."
+          },
+          {
+            id: "out_mh",
+            label: "Output logit",
+            sub: "Final distribution",
+            layer: "Unembed",
+            x: 530, y: 236, w: 96, h: 54,
+            role: "output",
+            desc: "Final next-token prediction after combining the two-hop circuit, shortcut edges, and residual error terms."
+          }
+        ],
+        edges: [
+          { from: "dallas", to: "texas", w: 3.2, kind: "main" },
+          { from: "dallas", to: "say_austin", w: 1.2, kind: "shortcut" },
+          { from: "capital", to: "say_cap", w: 3.0, kind: "main" },
+          { from: "texas", to: "say_austin", w: 3.6, kind: "main" },
+          { from: "say_cap", to: "say_austin", w: 3.1, kind: "main" },
+          { from: "say_austin", to: "out_mh", w: 3.8, kind: "main" },
+          { from: "texas", to: "out_mh", w: 1.5, kind: "secondary" },
+          { from: "say_cap", to: "out_mh", w: 1.6, kind: "secondary" },
+          { from: "err_mh", to: "out_mh", w: 1.1, kind: "error" }
+        ],
+        states: {
+          baseline: {
+            summary: "Baseline run: two-hop circuit active (Dallas -> Texas -> Say Austin).",
+            activeNodes: { dallas: 1, capital: 1, err_mh: 0.4, texas: 1, say_cap: 1, say_austin: 1, out_mh: 1 },
+            labelOverrides: {},
+            probs: [
+              { tok: "Austin", pct: 81, color: "var(--emerald)" },
+              { tok: "Houston", pct: 6, color: "var(--accent)" },
+              { tok: "Dallas", pct: 3, color: "var(--ink-muted)" },
+              { tok: "Sacramento", pct: 1, color: "var(--amber)" }
+            ]
+          },
+          ablate_texas: {
+            summary: "Inhibited 'Texas' supernode: Austin collapses; generic state capitals rise.",
+            activeNodes: { dallas: 1, capital: 1, err_mh: 0.4, texas: 0, say_cap: 1, say_austin: 0.15, out_mh: 1 },
+            labelOverrides: { texas: "Texas [ABLATED]" },
+            probs: [
+              { tok: "Sacramento", pct: 19, color: "var(--amber)" },
+              { tok: "Atlanta", pct: 16, color: "var(--accent)" },
+              { tok: "Austin", pct: 12, color: "var(--rose)" },
+              { tok: "Denver", pct: 11, color: "var(--ink-muted)" }
+            ]
+          },
+          swap_california: {
+            summary: "Swapped 'Texas' -> 'California': Hop 2 flips cleanly to Sacramento!",
+            activeNodes: { dallas: 1, capital: 1, err_mh: 0.4, texas: 1, say_cap: 1, say_austin: 1, out_mh: 1 },
+            swappedNodes: { texas: true, say_austin: true },
+            labelOverrides: { texas: "California [SWAPPED]", say_austin: "Say Sacramento" },
+            probs: [
+              { tok: "Sacramento", pct: 76, color: "var(--amber)" },
+              { tok: "Los", pct: 7, color: "var(--accent)" },
+              { tok: "Austin", pct: 3, color: "var(--ink-muted)" },
+              { tok: "San", pct: 3, color: "var(--ink-muted)" }
+            ]
+          },
+          ablate_dallas: {
+            summary: "Inhibited 'Dallas': neither Texas nor the Dallas->Austin shortcut fires.",
+            activeNodes: { dallas: 0, capital: 1, err_mh: 0.4, texas: 0.08, say_cap: 1, say_austin: 0.05, out_mh: 1 },
+            labelOverrides: { dallas: "Dallas [ABLATED]" },
+            probs: [
+              { tok: "Sacramento", pct: 22, color: "var(--amber)" },
+              { tok: "Albany", pct: 15, color: "var(--accent)" },
+              { tok: "Atlanta", pct: 14, color: "var(--ink-muted)" },
+              { tok: "Austin", pct: 4, color: "var(--rose)" }
+            ]
+          },
+          ablate_say_cap: {
+            summary: "Inhibited 'Say a capital': Texas stays active, but output drops capital constraint.",
+            activeNodes: { dallas: 1, capital: 1, err_mh: 0.4, texas: 1, say_cap: 0, say_austin: 0.22, out_mh: 1 },
+            labelOverrides: { say_cap: "Say capital [ABLATED]" },
+            probs: [
+              { tok: "Texas", pct: 29, color: "var(--accent)" },
+              { tok: "Austin", pct: 18, color: "var(--rose)" },
+              { tok: "located", pct: 14, color: "var(--ink-muted)" },
+              { tok: "known", pct: 9, color: "var(--ink-muted)" }
+            ]
+          }
+        },
+        actionsForNode: {
+          texas: [
+            { id: "ablate_texas", label: "Ablate Texas", cls: "is-danger", logKind: "ablate", msg: "Inhibited <strong>Texas</strong> supernode. <code>Say Austin</code> drops sharply; Austin falls from 81% to 12% as other state capitals surface." },
+            { id: "swap_california", label: "Swap -> California", cls: "is-swap", logKind: "swap", msg: "Swapped <strong>Texas -> California</strong> (from Oakland prompt). Hop 2 shifts to <strong>Say Sacramento</strong>; output flips to <code>Sacramento</code> (76%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset circuit to unperturbed baseline (<code>Austin</code> 81%)." }
+          ],
+          dallas: [
+            { id: "ablate_dallas", label: "Ablate Dallas", cls: "is-danger", logKind: "ablate", msg: "Inhibited <strong>Dallas</strong> features. Both <code>Texas</code> and the direct shortcut collapse; Austin drops to 4%." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset circuit to unperturbed baseline (<code>Austin</code> 81%)." }
+          ],
+          say_cap: [
+            { id: "ablate_say_cap", label: "Ablate Say a capital", cls: "is-danger", logKind: "ablate", msg: "Inhibited <strong>Say a capital</strong>. <code>Texas</code> remains active, so predictions drift to non-capital words like <code>Texas</code> (29%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset circuit to unperturbed baseline (<code>Austin</code> 81%)." }
+          ],
+          say_austin: [
+            { id: "swap_california", label: "Test upstream California swap", cls: "is-swap", logKind: "swap", msg: "Swapped upstream <strong>Texas -> California</strong>. This node flips to <strong>Say Sacramento</strong> and output becomes <code>Sacramento</code> (76%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset circuit to unperturbed baseline (<code>Austin</code> 81%)." }
+          ]
+        }
+      },
+
+      poetry: {
+        id: "poetry",
+        prompt: "A rhyming couplet:\nHe saw a carrot and had to grab it,\nHis hunger was like a starving ___",
+        caption: "Click the newline planning nodes to see how Claude picks candidate rhyme endings BEFORE writing Line 2.",
+        defaultNode: "plan_rabbit",
+        nodes: [
+          {
+            id: "grab_it",
+            label: "Line 1: grab it",
+            sub: "Token 'it'",
+            layer: "L0-L5",
+            x: 28, y: 46, w: 124, h: 52,
+            role: "input",
+            desc: "Fires at the end of Line 1 on 'grab it', sending phonetic rhyme constraints into the newline token."
+          },
+          {
+            id: "carrot_sem",
+            label: "Carrot / Animal",
+            sub: "Line 1 semantics",
+            layer: "L4-L12",
+            x: 28, y: 170, w: 124, h: 52,
+            role: "input",
+            desc: "Captures the semantic context of 'carrot' and eating, biasing candidate planned words toward animals like 'rabbit'."
+          },
+          {
+            id: "err_po",
+            label: "Error nodes",
+            sub: "Unexplained MLP",
+            layer: "All layers",
+            x: 28, y: 286, w: 124, h: 46,
+            role: "error",
+            desc: "Unexplained MLP variance across the couplet tokens. Small here, indicating the main rhyme plan is captured by CLT features."
+          },
+          {
+            id: "rhyme_it",
+            label: "Rhyme: -abbit / -it",
+            sub: "At newline (\\n)",
+            layer: "L8-L14",
+            x: 198, y: 46, w: 136, h: 54,
+            role: "hop",
+            desc: "Activated on the newline token before Line 2 begins. Promotes candidate words ending in '-it' / '-abbit'."
+          },
+          {
+            id: "plan_rabbit",
+            label: "Planned: rabbit",
+            sub: "At newline (\\n)",
+            layer: "L12-L18",
+            x: 198, y: 146, w: 136, h: 54,
+            role: "target",
+            desc: "Fires on the newline BEFORE Line 2 is written! Holds 'rabbit' as the target end-of-line word and steers mid-line phrasing."
+          },
+          {
+            id: "plan_habit",
+            label: "Planned: habit",
+            sub: "Rival candidate (\\n)",
+            layer: "L12-L18",
+            x: 198, y: 244, w: 136, h: 50,
+            role: "hop",
+            desc: "Secondary candidate held in mind simultaneously at the newline token. Takes over if 'rabbit' is suppressed!"
+          },
+          {
+            id: "mid_line",
+            label: "Like a starving...",
+            sub: "Backward steering",
+            layer: "Line 2 tokens",
+            x: 382, y: 146, w: 132, h: 54,
+            role: "hop",
+            desc: "Comparison features active at 'like a'. Backward-planned by the newline target so Line 2 naturally lands on the planned noun."
+          },
+          {
+            id: "out_po",
+            label: "Output token",
+            sub: "Line 2 ending",
+            layer: "Unembed",
+            x: 536, y: 146, w: 88, h: 54,
+            role: "output",
+            desc: "Final token at the end of Line 2 after backward planning shapes the line."
+          }
+        ],
+        edges: [
+          { from: "grab_it", to: "rhyme_it", w: 3.4, kind: "main" },
+          { from: "rhyme_it", to: "plan_rabbit", w: 3.2, kind: "main" },
+          { from: "rhyme_it", to: "plan_habit", w: 2.3, kind: "secondary" },
+          { from: "carrot_sem", to: "plan_rabbit", w: 3.1, kind: "main" },
+          { from: "plan_rabbit", to: "mid_line", w: 3.5, kind: "main" },
+          { from: "plan_habit", to: "mid_line", w: 1.5, kind: "secondary" },
+          { from: "mid_line", to: "out_po", w: 3.6, kind: "main" },
+          { from: "plan_rabbit", to: "out_po", w: 2.1, kind: "secondary" },
+          { from: "err_po", to: "out_po", w: 1.0, kind: "error" }
+        ],
+        states: {
+          baseline: {
+            summary: "Baseline run: 'Planned: rabbit' forms on newline (\\n) and steers Line 2 to 'rabbit'.",
+            activeNodes: { grab_it: 1, carrot_sem: 1, err_po: 0.35, rhyme_it: 1, plan_rabbit: 1, plan_habit: 0.45, mid_line: 1, out_po: 1 },
+            labelOverrides: {},
+            probs: [
+              { tok: "rabbit", pct: 74, color: "var(--emerald)" },
+              { tok: "habit", pct: 9, color: "var(--amber)" },
+              { tok: "creature", pct: 4, color: "var(--ink-muted)" },
+              { tok: "hare", pct: 3, color: "var(--ink-muted)" }
+            ]
+          },
+          ablate_rabbit: {
+            summary: "Inhibited 'Planned: rabbit' at newline (\\n): rival candidate 'habit' rises to 48%!",
+            activeNodes: { grab_it: 1, carrot_sem: 1, err_po: 0.35, rhyme_it: 1, plan_rabbit: 0, plan_habit: 0.92, mid_line: 0.85, out_po: 1 },
+            labelOverrides: { plan_rabbit: "rabbit [ABLATED]", mid_line: "Reshaped line..." },
+            probs: [
+              { tok: "habit", pct: 48, color: "var(--amber)" },
+              { tok: "rabbit", pct: 11, color: "var(--rose)" },
+              { tok: "beast", pct: 9, color: "var(--ink-muted)" },
+              { tok: "critic", pct: 6, color: "var(--ink-muted)" }
+            ]
+          },
+          inject_habit: {
+            summary: "Injected 'Planned: habit' at newline (\\n): Line 2 rewrites to land on 'habit'!",
+            activeNodes: { grab_it: 1, carrot_sem: 1, err_po: 0.35, rhyme_it: 1, plan_rabbit: 0.1, plan_habit: 1, mid_line: 1, out_po: 1 },
+            swappedNodes: { plan_habit: true, mid_line: true },
+            labelOverrides: { plan_habit: "habit [INJECTED]", mid_line: "Steered -> habit" },
+            probs: [
+              { tok: "habit", pct: 69, color: "var(--amber)" },
+              { tok: "rabbit", pct: 7, color: "var(--ink-muted)" },
+              { tok: "way", pct: 5, color: "var(--ink-muted)" },
+              { tok: "bite", pct: 4, color: "var(--ink-muted)" }
+            ]
+          },
+          inject_green: {
+            summary: "Injected 'Planned: green' (cross-poem feature) at (\\n): line steers to 'green'!",
+            activeNodes: { grab_it: 1, carrot_sem: 1, err_po: 0.35, rhyme_it: 0.6, plan_rabbit: 0, plan_habit: 0.1, mid_line: 1, out_po: 1 },
+            swappedNodes: { plan_rabbit: true, mid_line: true },
+            labelOverrides: { plan_rabbit: "green [INJECTED]", mid_line: "Steered -> green" },
+            probs: [
+              { tok: "green", pct: 62, color: "var(--emerald)" },
+              { tok: "rabbit", pct: 9, color: "var(--ink-muted)" },
+              { tok: "leaf", pct: 6, color: "var(--ink-muted)" },
+              { tok: "habit", pct: 4, color: "var(--ink-muted)" }
+            ]
+          },
+          ablate_rhyme: {
+            summary: "Inhibited 'Rhyme: -abbit / -it': semantic 'carrot' wins without rhyme, shifting to 'hare/bunny'.",
+            activeNodes: { grab_it: 1, carrot_sem: 1, err_po: 0.35, rhyme_it: 0, plan_rabbit: 0.3, plan_habit: 0.05, mid_line: 0.9, out_po: 1 },
+            labelOverrides: { rhyme_it: "Rhyme [ABLATED]" },
+            probs: [
+              { tok: "hare", pct: 34, color: "var(--accent)" },
+              { tok: "bunny", pct: 26, color: "var(--accent)" },
+              { tok: "rabbit", pct: 18, color: "var(--rose)" },
+              { tok: "beast", pct: 8, color: "var(--ink-muted)" }
+            ]
+          }
+        },
+        actionsForNode: {
+          plan_rabbit: [
+            { id: "ablate_rabbit", label: "Ablate Planned: rabbit", cls: "is-danger", logKind: "ablate", msg: "Inhibited <strong>Planned: rabbit</strong> at the newline token. Competing candidate <code>habit</code> surges from 9% to 48%." },
+            { id: "inject_habit", label: "Inject Planned: habit", cls: "is-swap", logKind: "swap", msg: "Injected <strong>Planned: habit</strong> at the newline token. Line 2 structure rewrites to end in <code>habit</code> (69%)." },
+            { id: "inject_green", label: "Inject Planned: green", cls: "is-swap", logKind: "swap", msg: "Injected cross-poem <strong>Planned: green</strong> feature at the newline token. Output flips to <code>green</code> (62%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset poem planning circuit to baseline (<code>rabbit</code> 74%)." }
+          ],
+          plan_habit: [
+            { id: "inject_habit", label: "Boost Planned: habit", cls: "is-swap", logKind: "swap", msg: "Boosted <strong>Planned: habit</strong> while inhibiting <code>rabbit</code>. Output flips to <code>habit</code> (69%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset poem planning circuit to baseline (<code>rabbit</code> 74%)." }
+          ],
+          rhyme_it: [
+            { id: "ablate_rhyme", label: "Ablate Rhyme target", cls: "is-danger", logKind: "ablate", msg: "Inhibited <strong>Rhyme: -abbit / -it</strong>. Model keeps the carrot animal semantics but loses the rhyme: <code>hare</code> (34%) and <code>bunny</code> (26%) beat <code>rabbit</code>." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset poem planning circuit to baseline (<code>rabbit</code> 74%)." }
+          ],
+          mid_line: [
+            { id: "inject_habit", label: "Steer plan -> habit", cls: "is-swap", logKind: "swap", msg: "Steered upstream newline plan to <strong>habit</strong>, redirecting intermediate phrasing toward <code>habit</code> (69%)." },
+            { id: "baseline", label: "Reset", cls: "", logKind: "reset", msg: "Reset poem planning circuit to baseline (<code>rabbit</code> 74%)." }
+          ]
+        }
+      }
+    };
+
+    let currentCaseId = "multihop";
+    let currentStateId = "baseline";
+    let selectedNodeId = CASE_STUDIES.multihop.defaultNode;
+    let interventionHistory = [];
+
+    function resetCase(caseId) {
+      currentCaseId = caseId;
+      currentStateId = "baseline";
+      selectedNodeId = CASE_STUDIES[caseId].defaultNode;
+      interventionHistory = [
+        {
+          kind: "reset",
+          html: `Loaded <strong>${caseId === "multihop" ? "Multi-hop Reasoning" : "Planning in Poems"}</strong> attribution graph at baseline.`
+        }
+      ];
+      renderStudio();
+    }
+
+    function applyIntervention(action) {
+      currentStateId = action.id;
+      interventionHistory.unshift({ kind: action.logKind, html: action.msg });
+      if (interventionHistory.length > 8) interventionHistory.pop();
+      renderStudio();
+    }
+
+    function selectNode(nodeId) {
+      selectedNodeId = nodeId;
+      renderStudio();
+    }
+
+    function renderStudio() {
+      const cs = CASE_STUDIES[currentCaseId];
+      const st = cs.states[currentStateId];
+
+      document.getElementById("promptText").textContent = cs.prompt;
+      document.getElementById("graphCaption").textContent = cs.caption;
+      document.getElementById("interventionStateSummary").textContent = st.summary;
+
+      renderSvgGraph(cs, st);
+      renderInspector(cs, st);
+      renderProbs(st);
+      renderLog();
+    }
+
+    function renderSvgGraph(cs, st) {
+      const svg = document.getElementById("attrGraphSvg");
+      const cInk = window.resolveCourseColor("--ink", "#0f172a");
+      const cMuted = window.resolveCourseColor("--ink-muted", "#475569");
+      const cSurface = window.resolveCourseColor("--surface", "#ffffff");
+      const cBgSubtle = window.resolveCourseColor("--bg-subtle", "#f1f5f9");
+      const cBorder = window.resolveCourseColor("--border-strong", "#cbd5e1");
+      const cAccent = window.resolveCourseColor("--accent", "#1d4ed8");
+      const cEmerald = window.resolveCourseColor("--emerald", "#047857");
+      const cEmeraldSoft = window.resolveCourseColor("--emerald-soft", "#ecfdf5");
+      const cAmber = window.resolveCourseColor("--amber", "#b45309");
+      const cAmberSoft = window.resolveCourseColor("--amber-soft", "#fffbeb");
+      const cRose = window.resolveCourseColor("--rose", "#be123c");
+      const cRoseSoft = window.resolveCourseColor("--rose-soft", "#fff1f2");
+      const cAccentSoft = window.resolveCourseColor("--accent-soft", "#eff6ff");
+
+      const nodeMap = {};
+      cs.nodes.forEach((n) => { nodeMap[n.id] = n; });
+
+      let markup = `
+        <defs>
+          <marker id="gArrMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cAccent}" />
+          </marker>
+          <marker id="gArrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cAmber}" />
+          </marker>
+          <marker id="gArrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${cMuted}" />
+          </marker>
+        </defs>
+      `;
+
+      // Column headers
+      const colLabels = currentCaseId === "multihop"
+        ? [
+            { x: 94, t: "Input / Error" },
+            { x: 292, t: "Intermediate Hop 1" },
+            { x: 479, t: "Hop 2 & Output" }
+          ]
+        : [
+            { x: 90, t: "Line 1 & Error" },
+            { x: 266, t: "Newline (\\n) Plan" },
+            { x: 448, t: "Line 2 & Output" }
+          ];
+      colLabels.forEach((cl) => {
+        markup += `<text x="${cl.x}" y="20" text-anchor="middle" fill="${cMuted}" font-family="var(--font-sans)" font-size="11" font-weight="700">${cl.t}</text>`;
+      });
+
+      // Draw edges
+      cs.edges.forEach((e) => {
+        const src = nodeMap[e.from];
+        const dst = nodeMap[e.to];
+        const x1 = src.x + src.w;
+        const y1 = src.y + src.h / 2;
+        const x2 = dst.x;
+        const y2 = dst.y + dst.h / 2;
+        const mx = (x1 + x2) / 2;
+
+        const srcAct = st.activeNodes[e.from] ?? 1;
+        const dstAct = st.activeNodes[e.to] ?? 1;
+        const activeFactor = Math.min(srcAct, dstAct);
+        const isSwappedEdge = st.swappedNodes && (st.swappedNodes[e.from] || st.swappedNodes[e.to]);
+
+        let strokeColor = cAccent;
+        let marker = "url(#gArrMain)";
+        let dash = "";
+        let opacity = 0.22 + 0.72 * activeFactor;
+
+        if (e.kind === "error") {
+          strokeColor = cMuted;
+          marker = "url(#gArrMuted)";
+          dash = 'stroke-dasharray="4 4"';
+          opacity = 0.55;
+        } else if (e.kind === "shortcut") {
+          strokeColor = cMuted;
+          marker = "url(#gArrMuted)";
+          dash = 'stroke-dasharray="5 3"';
+        } else if (isSwappedEdge) {
+          strokeColor = cAmber;
+          marker = "url(#gArrAmber)";
+        } else if (e.kind === "secondary") {
+          strokeColor = cMuted;
+          marker = "url(#gArrMuted)";
+        }
+
+        const sw = Math.max(1.2, e.w * (0.45 + 0.55 * activeFactor));
+        markup += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2 - 4} ${y2}" fill="none" stroke="${strokeColor}" stroke-width="${sw.toFixed(2)}" ${dash} opacity="${opacity.toFixed(2)}" marker-end="${marker}" />`;
+      });
+
+      // Draw nodes
+      cs.nodes.forEach((n) => {
+        const act = st.activeNodes[n.id] ?? 1;
+        const isSel = selectedNodeId === n.id;
+        const isSwapped = st.swappedNodes && st.swappedNodes[n.id];
+        const isAblated = act === 0 && n.role !== "error";
+        const label = (st.labelOverrides && st.labelOverrides[n.id]) ? st.labelOverrides[n.id] : n.label;
+
+        let fill = cSurface;
+        let stroke = cBorder;
+        let textCol = cInk;
+        let subCol = cMuted;
+
+        if (n.role === "error") {
+          fill = cBgSubtle;
+          stroke = cBorder;
+        } else if (isAblated) {
+          fill = cRoseSoft;
+          stroke = cRose;
+          textCol = cRose;
+        } else if (isSwapped) {
+          fill = cAmberSoft;
+          stroke = cAmber;
+          textCol = cAmber;
+        } else if (n.role === "target" || n.role === "output") {
+          fill = cEmeraldSoft;
+          stroke = cEmerald;
+        } else if (n.role === "hop") {
+          fill = cAccentSoft;
+          stroke = cAccent;
+        }
+
+        const strokeW = isSel ? 3 : 1.5;
+        const dashAttr = n.role === "error" || isAblated ? 'stroke-dasharray="4 3"' : "";
+        const opacity = isAblated ? 0.78 : (0.35 + 0.65 * Math.max(0.25, act));
+
+        markup += `
+          <g class="graph-node" data-node-id="${n.id}" role="button" tabindex="0" aria-label="${label} (${n.sub}). Click to inspect or intervene." opacity="${opacity.toFixed(2)}">
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${fill}" stroke="${isSel ? cAccent : stroke}" stroke-width="${strokeW}" ${dashAttr} />
+            <text x="${n.x + n.w / 2}" y="${n.y + (n.h > 50 ? 22 : 19)}" text-anchor="middle" fill="${textCol}" font-family="var(--font-sans)" font-size="12" font-weight="700">${label}</text>
+            <text x="${n.x + n.w / 2}" y="${n.y + (n.h > 50 ? 39 : 35)}" text-anchor="middle" fill="${subCol}" font-family="var(--font-mono)" font-size="10.5">${n.sub}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+
+      svg.querySelectorAll(".graph-node").forEach((el) => {
+        el.addEventListener("click", () => selectNode(el.dataset.nodeId));
+        el.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            selectNode(el.dataset.nodeId);
+          }
+        });
+      });
+    }
+
+    function renderInspector(cs, st) {
+      const node = cs.nodes.find((n) => n.id === selectedNodeId) || cs.nodes[0];
+      const override = st.labelOverrides && st.labelOverrides[node.id];
+      document.getElementById("selectedNodeTitle").textContent = `${override || node.label} (${node.layer})`;
+      document.getElementById("selectedNodeDesc").textContent = node.desc;
+
+      const controls = document.getElementById("interventionControls");
+      const actions = cs.actionsForNode[node.id];
+      if (!actions || !actions.length) {
+        controls.innerHTML = `
+          <button class="action-btn" type="button" id="resetAnyBtn">Reset to baseline</button>
+          <span style="font-size:var(--text-sm);color:var(--ink-muted);align-self:center;">Select a middle-layer thought node (e.g. Texas or Planned: rabbit) to ablate or swap.</span>
+        `;
+        document.getElementById("resetAnyBtn").addEventListener("click", () => {
+          applyIntervention({
+            id: "baseline",
+            logKind: "reset",
+            msg: "Reset attribution graph to unperturbed baseline."
+          });
+        });
+        return;
+      }
+
+      controls.innerHTML = actions.map((a) => {
+        const isCur = currentStateId === a.id && a.id !== "baseline";
+        return `<button class="action-btn ${a.cls} ${isCur ? "is-active" : ""}" data-act-id="${a.id}" type="button">${a.label}</button>`;
+      }).join("");
+
+      controls.querySelectorAll("button[data-act-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const act = actions.find((x) => x.id === btn.dataset.actId);
+          if (act) applyIntervention(act);
+        });
+      });
+    }
+
+    function renderProbs(st) {
+      const host = document.getElementById("probBars");
+      host.innerHTML = st.probs.map((p) => `
+        <div class="prob-row">
+          <span class="prob-tok">${p.tok}</span>
+          <div class="prob-track">
+            <div class="prob-fill" style="width:${p.pct}%;background:${p.color};"></div>
+          </div>
+          <span class="prob-pct">${p.pct}%</span>
+        </div>
+      `).join("");
+    }
+
+    function renderLog() {
+      const logHost = document.getElementById("interventionLog");
+      logHost.innerHTML = interventionHistory.map((item) => `
+        <li class="log-${item.kind}">${item.html}</li>
+      `).join("");
+    }
+
+    document.querySelectorAll("#caseStudyTabs .seg-option").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#caseStudyTabs .seg-option").forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        resetCase(tab.dataset.case);
+      });
+    });
+
+    window.addEventListener("course-theme-change", () => {
+      renderStudio();
+    });
+
+    resetCase("multihop");
+  </script>
+</body>
+</html>

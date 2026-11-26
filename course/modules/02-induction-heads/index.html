@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 02: Induction Heads and Causal Patching | Mech Interp Atlas</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .workbench-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .token-strip {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+
+    .prob-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .prob-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 56px;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: var(--text-sm);
+    }
+
+    .prob-tok {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .prob-track {
+      height: 18px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--border-strong);
+      transition: width 220ms var(--ease), background-color 220ms var(--ease);
+    }
+
+    .prob-fill.is-target { background: var(--emerald); }
+    .prob-fill.is-top-other { background: var(--amber); }
+
+    .prob-pct {
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      text-align: right;
+      font-size: var(--text-sm);
+    }
+
+    .panel-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 0.75rem;
+    }
+
+    .panel-note {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0.75rem 0 0;
+    }
+
+    .ioi-prompt-bar {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.1rem;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .ioi-tok-io {
+      color: var(--emerald);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .ioi-tok-s {
+      color: var(--rose);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .ioi-tok-end {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .logit-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .meter-axis {
+      position: relative;
+      height: 26px;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .meter-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-strong);
+      z-index: 2;
+    }
+
+    .meter-bar {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      border-radius: 4px;
+      transition: left 220ms var(--ease), width 220ms var(--ease), background-color 220ms var(--ease);
+    }
+
+    .ioi-node-btn {
+      cursor: pointer;
+    }
+
+    .ioi-node-btn:focus-visible rect {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .prob-row {
+        grid-template-columns: 62px 1fr 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>The First Real Algorithm: Induction Heads and Causal Patching</h1>
+      <p class="meta-line">Module 02, Phase 1 Foundations, 15 min, Anthropic (2022), Redwood Research (2022), and Zhang &amp; Nanda (2023)</p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 01 showed that attention heads read from and write to a shared residual stream through Query-Key (QK) routing and Output-Value (OV) copying circuits.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>Seeing the wiring is not enough. What real algorithm lets two heads learn new patterns inside a prompt, and how do we prove a circuit is causal?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Watch a 2-head Induction Circuit compose across layers to copy patterns, then run causal interventions on the Indirect Object Identification circuit.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Module zoom level">
+      <button class="zoom-tab active" data-zoom="all" type="button" role="tab" aria-selected="true">All levels</button>
+      <button class="zoom-tab" data-zoom="0" type="button" role="tab" aria-selected="false">Level 0: Intuition</button>
+      <button class="zoom-tab" data-zoom="1" type="button" role="tab" aria-selected="false">Level 1: Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" type="button" role="tab" aria-selected="false">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" type="button" role="tab" aria-selected="false">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Why Two Layers Invent In-Context Learning</h2>
+      <div class="prose-col">
+        <p>
+          Suppose a model reads a sentence with a brand-new name it has never memorized: <code>"The cat named Pixel loves tuna. Later, Pixel"</code>. To predict <code>"loves"</code> next, the Transformer must perform <strong>in-context learning</strong>: notice the pattern <code>[A][B] ... [A]</code> inside the prompt and predict <code>[B]</code>.
+        </p>
+        <p>
+          A <strong>1-layer</strong> attention-only Transformer cannot reliably solve this for arbitrary tokens. In a single layer, the Query at the second <code>"Pixel"</code> can compare itself against earlier Keys, which only know each token's own identity. That lets the head find the first <code>"Pixel"</code>, not the token <code>"loves"</code> that came right after it.
+        </p>
+
+        <h3>Two heads compose via K-composition</h3>
+        <p>
+          With two layers, two attention heads split the algorithm across the residual stream:
+        </p>
+        <ol>
+          <li><strong>Layer 0 (Previous-Token Head)</strong>: At every position <code>t</code>, it attends backward to <code>t - 1</code> and copies that preceding token's identity into a dedicated subspace of position <code>t</code>. Position 4 (<code>"loves"</code>) now carries a hidden tag: <em>"the token before me was Pixel."</em></li>
+          <li><strong>Layer 1 (Induction Head)</strong>: Its Query reads the current token (<code>"Pixel"</code>), while its Key reads the previous-token subspace written by Layer 0 (this is <strong>K-composition</strong>). At the final <code>"Pixel"</code>, it scans for any earlier token tagged with <em>"preceded by Pixel"</em>, locks onto <code>"loves"</code>, and copies <code>"loves"</code> straight into the output logits via its OV circuit.</li>
+        </ol>
+
+        <h3>The sudden training phase change</h3>
+        <p>
+          In <em>In-context Learning and Induction Heads</em> (2022), Anthropic tracked 34 models across sizes during training and found a sharp <strong>phase change</strong> between roughly 2.5 billion and 5 billion tokens. Across that narrow window (visible as a small bump in the training loss curve), induction heads snap into place and the model's in-context learning score (50th-token loss minus 500th-token loss) leaps from under <code>0.15 nats</code> to roughly <code>0.4 nats</code> (a <strong>nat</strong> is a natural-log unit of information, base <em>e</em>). One-layer models never form induction heads and never show this jump.
+        </p>
+
+        <h3>From correlation to causality: Activation patching</h3>
+        <p>
+          Attention arcs show where a head looks, not whether it actually drives the output. To prove causality in full-scale models like GPT-2 Small (12 layers, 144 heads), Redwood Research (2022) used <strong>activation patching</strong> and <strong>path patching</strong>: run the model on a clean prompt, run a counterfactual prompt where names are swapped or randomized, transplant one head's activations across runs, and measure whether the answer flips.
+        </p>
+
+        <div class="callout aha">
+          <div class="callout-title">Aha moment: Blind shift plus blind match equals induction</div>
+          <p>
+            Neither head understands sequence completion on its own. Layer 0 blindly shifts every token one step right (<code>t - 1 -&gt; t</code>). Layer 1 blindly matches the current token against shifted keys and copies whatever sits there. Composed through the shared residual stream, those two simple operations create the general rule <code>[A][B] ... [A] -&gt; [B]</code> for any tokens <code>A</code> and <code>B</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Interactive Lab: Induction Ablations and IOI Causal Patching</h2>
+      <p class="prose-col">
+        Test causality in two steps. First, ablate either head inside our trained 2-layer induction circuit (powered by real tensors from <code>experiments/02-induction-head-toy/run.py</code>). Then, knock out head families inside Redwood Research's 26-head Indirect Object Identification circuit in GPT-2 Small.
+      </p>
+
+      <div class="workbench-stack">
+        <!-- PART A: 2-LAYER INDUCTION CIRCUIT -->
+        <div class="workbench" id="inductionLab">
+          <div class="workbench-head">
+            <div>
+              <h3>Part A: Real 2-layer induction circuit and ablation</h3>
+              <p class="workbench-sub">Sequence: <code>["The", "cat", "named", "Pixel", "loves", "tuna", ".", "Later", ",", "Pixel"]</code>, predicting token 10</p>
+            </div>
+            <div class="segmented-bar" style="margin:0;" role="tablist" aria-label="Induction ablation mode">
+              <button class="seg-option active" data-mode="clean" type="button" role="tab" aria-selected="true">Clean forward pass</button>
+              <button class="seg-option" data-mode="ablate_l0" type="button" role="tab" aria-selected="false">Ablate Layer 0 (Previous-Token)</button>
+              <button class="seg-option" data-mode="ablate_l1" type="button" role="tab" aria-selected="false">Ablate Layer 1 (Induction)</button>
+            </div>
+          </div>
+
+          <div class="metric-strip" id="indMetrics">
+            <div>
+              <div class="metric-label">Top predicted next token</div>
+              <div class="metric-val" id="indPredTok">loves</div>
+            </div>
+            <div>
+              <div class="metric-label">Target P("loves")</div>
+              <div class="metric-val" id="indTargetProb">94.8%</div>
+            </div>
+            <div>
+              <div class="metric-label">L1 attention on "loves"</div>
+              <div class="metric-val" id="indL1Attn">99.7%</div>
+            </div>
+            <div>
+              <div class="metric-label">Active mechanism</div>
+              <div class="metric-val" id="indMechState" style="font-size:1.05rem;">Intact K-composition</div>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <div class="panel-title">Layer 0 and Layer 1 attention wiring</div>
+              <div id="indSvgHost"></div>
+              <p class="panel-note" id="indDiagNote"></p>
+            </div>
+
+            <div class="stage-panel">
+              <div class="panel-title">Next-token probability distribution (last position)</div>
+              <div class="prob-bars" id="indProbBars"></div>
+              <p class="panel-note" id="indProbNote"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART B: IOI CAUSAL PATCHING EXPLORER -->
+        <div class="workbench" id="ioiLab">
+          <div class="workbench-head">
+            <div>
+              <h3>Part B: IOI causal patching explorer (GPT-2 Small, 26 heads)</h3>
+              <p class="workbench-sub">Click a circuit node in the diagram or choose a knockout below to inspect Redwood's published IOI circuit behavior</p>
+            </div>
+            <div class="segmented-bar" style="margin:0;" role="tablist" aria-label="IOI knockout scenario">
+              <button class="seg-option active" data-ioi="clean" type="button" role="tab" aria-selected="true">All intact</button>
+              <button class="seg-option" data-ioi="dup" type="button" role="tab" aria-selected="false">Knock out Duplicate Token</button>
+              <button class="seg-option" data-ioi="inhib" type="button" role="tab" aria-selected="false">Knock out S-Inhibition</button>
+              <button class="seg-option" data-ioi="nm" type="button" role="tab" aria-selected="false">Knock out Name Movers</button>
+              <button class="seg-option" data-ioi="nm_backup" type="button" role="tab" aria-selected="false">Name Movers + Backups</button>
+              <button class="seg-option" data-ioi="neg" type="button" role="tab" aria-selected="false">Knock out Negative NM</button>
+            </div>
+          </div>
+
+          <div class="ioi-prompt-bar" aria-label="IOI example sentence">
+            When <span class="ioi-tok-io">Mary</span> [IO] and <span class="ioi-tok-s">John</span> [S1] went to the store, <span class="ioi-tok-s">John</span> [S2] gave a drink <span class="ioi-tok-end">to</span> [END] ___
+          </div>
+          <p class="panel-note" style="margin:-0.45rem 0 1rem;">
+            Notation: <strong>IO</strong> = Indirect Object (Mary), <strong>S1</strong> = First Subject (John), <strong>S2</strong> = Second repeated Subject (John).
+          </p>
+
+          <div class="metric-strip">
+            <div>
+              <div class="metric-label">Logit diff: Logit(Mary) - Logit(John)</div>
+              <div class="metric-val" id="ioiLogitDiff">+3.56</div>
+            </div>
+            <div>
+              <div class="metric-label">Name Mover attention on Mary (IO)</div>
+              <div class="metric-val" id="ioiAttnMary">59%</div>
+            </div>
+            <div>
+              <div class="metric-label">Name Mover attention on John (S1+S2)</div>
+              <div class="metric-val" id="ioiAttnJohn">8%</div>
+            </div>
+            <div>
+              <div class="metric-label">Predicted completion</div>
+              <div class="metric-val" id="ioiOutcome" style="font-size:1.05rem;">Mary (99.3% win rate)</div>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <div class="stage-panel">
+              <div class="panel-title">Interactive circuit graph (click any head group to knock it out)</div>
+              <div id="ioiSvgHost"></div>
+              <p class="panel-note">
+                Representative circuit behavior and baseline metrics from Wang et al. (2022) across 100,000 <code>p_IOI</code> prompts in GPT-2 Small (mean clean logit difference 3.56; Backup Name Movers limit primary Name Mover knockout loss to 5%). Head IDs use <code>Layer.Head</code> notation (for example, <code>9.6</code> = Layer 9, Head 6).
+              </p>
+            </div>
+
+            <div class="stage-panel">
+              <div class="panel-title">Mary vs. John logit balance and causal diagnosis</div>
+              <div class="logit-meter">
+                <div style="display:flex;justify-content:space-between;font-size:var(--text-sm);color:var(--ink-muted);">
+                  <span>Favors John (S)</span>
+                  <span>0.0 (tie)</span>
+                  <span>Favors Mary (IO)</span>
+                </div>
+                <div class="meter-axis" aria-label="Logit difference meter">
+                  <div class="meter-zero"></div>
+                  <div class="meter-bar" id="ioiMeterBar"></div>
+                </div>
+              </div>
+
+              <div class="prob-bars" id="ioiAttnBars" style="margin-top:1.15rem;"></div>
+              <p class="panel-note" id="ioiDiagnosis" style="margin-top:1rem;color:var(--ink);"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE AND SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>Code, Ablation Hygiene, and Scaling to Frontier Models</h2>
+      <div class="prose-col">
+        <p>
+          You can inspect and re-run the exact 2-layer induction circuit from Part A on your laptop in under two seconds using <code>uv</code>:
+        </p>
+        <pre><code>uv run python experiments/02-induction-head-toy/run.py</code></pre>
+        <p>
+          Inside <code>run.py</code>, the residual stream reserves three orthogonal subspaces: token identity (<code>:V</code>), the Layer 0 previous-token slot (<code>V:2V</code>), and the Layer 1 output slot (<code>2V:3V</code>). Layer 1 computes its attention pattern by matching current-token queries against Layer 0's previous-token keys:
+        </p>
+        <pre><code>if not ablate_layer0:
+    resid[:, V : 2 * V] += attn_l0 @ resid[:, :V]
+
+Q = resid[:, :V]
+K = resid[:, V : 2 * V]
+scores_l1 = (Q @ K.T) * 8.0 + causal
+attn_l1 = softmax(scores_l1, axis=-1)
+
+if not ablate_layer1:
+    resid[:, 2 * V : 3 * V] += attn_l1 @ resid[:, :V]</code></pre>
+
+        <h3>Why naive zero ablation breaks in real models</h3>
+        <p>
+          In our clean toy model, zeroing a head's output cleanly turns it off. In real transformers like GPT-2 Small, downstream layers expect an average baseline activation. Setting a head to zero acts like ripping out a constant bias term and pushing the model off-distribution.
+        </p>
+      </div>
+
+      <table class="course-table">
+        <thead>
+          <tr>
+            <th>Intervention method</th>
+            <th>What it replaces activations with</th>
+            <th>Best practice verdict (Wang et al. 2022, Zhang &amp; Nanda 2023)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Zero ablation</strong></td>
+            <td>All zeros (<code>0</code>)</td>
+            <td>Useful in clean toy models, noisy in real LLMs because <code>0</code> removes implicit bias terms and creates out-of-distribution (OOD) activations.</td>
+          </tr>
+          <tr>
+            <td><strong>Mean ablation</strong></td>
+            <td>Average activation over a reference distribution (such as <code>p_ABC</code> with 3 unrelated names)</td>
+            <td>Preserves grammatical structure and bias terms while erasing which specific name was repeated. Used by Redwood to validate the IOI circuit.</td>
+          </tr>
+          <tr>
+            <td><strong>Corrupted-run patching (STR)</strong></td>
+            <td>Clean run activations patched into an in-distribution counterfactual prompt (Symmetric Token Replacement)</td>
+            <td>Recommended by Zhang &amp; Nanda (2023) paired with <strong>logit difference</strong>. Avoids Gaussian-noise OOD artifacts and catches negative heads that raw probability hides.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="prose-col">
+        <h3>How this scales to frontier models</h3>
+        <p>
+          In 100-layer frontier models, induction heads do not only copy exact tokens. Olsson et al. (2022) show that the same K-composition motif generalizes to <strong>fuzzy induction</strong> (<code>[A*][B*] ... [A] -&gt; [B]</code>), powering few-shot translation, formatting, and in-context pattern continuation. However, manually tracing heads with path patching does not scale to thousands of attention heads and dense MLPs. Later modules automate circuit discovery (Modules 07 and 08) and replace dense MLPs with sparse transcoders.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Paper Reading Guide</h2>
+      <p class="prose-col">
+        Jump straight to the essential sections inside our local <code>papers/</code> archive rather than reading hundreds of pages linearly.
+      </p>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>In-context Learning and Induction Heads</h3>
+          <div class="meta">Olsson et al., Anthropic (2022)</div>
+          <ul>
+            <li><strong>Key Concepts: Induction Heads</strong>: Formal definition via prefix matching and copying on repeated random sequences.</li>
+            <li><strong>Argument 1: The Phase Change</strong>: How in-context learning jumps from &lt;0.15 to ~0.4 nats between 2.5B and 5B training tokens.</li>
+            <li><strong>Argument 3: Direct Ablation</strong>: Knocking out induction heads at test time destroys in-context learning in small models.</li>
+            <li><strong>Argument 5: Reverse Engineering Induction Heads</strong>: Exact K-composition and OV copying mechanism.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/transformer-circuits/2022-in-context-learning-and-induction-heads/article.md">Read article.md</a>
+            <a href="../../../papers/anthropic/transformer-circuits/2022-in-context-learning-and-induction-heads/source.html">Open source.html</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Interpretability in the Wild (IOI)</h3>
+          <div class="meta">Wang et al., Redwood Research (2022)</div>
+          <ul>
+            <li><strong>2.1 Circuits and Knockouts</strong>: Why zero ablation fails and how <code>p_ABC</code> mean ablation fixes it.</li>
+            <li><strong>3.1 to 3.3 Discovering the Circuit</strong>: Path patching backward from logits through Name Movers, S-Inhibition, Duplicate Token, and Induction Heads.</li>
+            <li><strong>3.4 Backup Name Mover Heads</strong>: Discovering redundant backup heads that activate only after primary Name Movers are ablated.</li>
+            <li><strong>4.1 to 4.2 Completeness and Minimality</strong>: Quantitative checks that go beyond naive faithfulness.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/redwood/interpretability-in-the-wild-ioi/article.md">Read article.md</a>
+            <a href="../../../papers/redwood/interpretability-in-the-wild-ioi/paper.pdf">Open paper.pdf</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>Towards Best Practices of Activation Patching</h3>
+          <div class="meta">Zhang &amp; Nanda (2023)</div>
+          <ul>
+            <li><strong>2.1 Activation patching</strong>: Clean run, corrupted run, and patched run setup.</li>
+            <li><strong>3.2 Evidence for OOD behavior in Gaussian noise</strong>: Why Gaussian noise breaks early heads like <code>0.10</code> while Symmetric Token Replacement (STR) stays in-distribution.</li>
+            <li><strong>4.2 Circuit discovery with probability</strong>: Why probability saturates near zero and overlooks Negative Name Movers like <code>11.10</code>.</li>
+            <li><strong>6 Discussion and recommendations</strong>: Actionable checklist (use STR and logit difference).</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/foundational/activation-patching-best-practices/article.md">Read article.md</a>
+            <a href="../../../papers/foundational/activation-patching-best-practices/paper.pdf">Open paper.pdf</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's Corner: The Hydra Effect and self-repair</div>
+        <p>
+          If knocking out a head leaves model accuracy unchanged, does that prove the head was unused? No. When Redwood Research knocked out all three primary Name Mover Heads (<code>9.6</code>, <code>9.9</code>, <code>10.0</code>) at once, GPT-2 Small's logit difference fell by only 5% because eight Backup Name Mover Heads immediately compensated. Neural networks are full of redundancy and self-repair: ablating one circuit element can wake up dormant backups, hiding the true mechanism unless you also test path patching, completeness, and minimality.
+        </p>
+      </div>
+
+      <div class="callout exercise">
+        <div class="callout-title">Check before Module 03</div>
+        <p>
+          In Part A, compare <code>attn_l1_last_row</code> when ablating Layer 0 versus Layer 1: why does Layer 1 still attend 99.7% to <code>"loves"</code> when Layer 1 itself is ablated, yet its output collapses to uniform 11.1%? In Part B, check why knocking out Primary Name Movers leaves logit difference at +3.38 while knocking out S-Inhibition drops it below zero. Next, Module 03 asks whether Transformers can also invent trigonometry and internal board-game world models.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/lab_data.js"></script>
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("02");
+
+    /* ---------------- PART A: REAL 2-LAYER INDUCTION LAB ---------------- */
+    const IND_DATA = window.LAB_DATA.induction;
+    let activeIndMode = "clean";
+
+    function renderInductionLab() {
+      const d = IND_DATA[activeIndMode];
+      const tokens = d.tokens;
+      const targetProb = d.all_probs["loves"] ?? 0;
+      const l1OnLoves = d.attn_l1_last_row[4] ?? 0;
+
+      document.getElementById("indPredTok").textContent = `"${d.predicted_next}" (${(d.predicted_prob * 100).toFixed(1)}%)`;
+      document.getElementById("indTargetProb").textContent = `${(targetProb * 100).toFixed(1)}%`;
+      document.getElementById("indL1Attn").textContent = `${(l1OnLoves * 100).toFixed(1)}%`;
+
+      const stateLabels = {
+        clean: "Intact K-composition",
+        ablate_l0: "No prev-token keys (L0 off)",
+        ablate_l1: "No OV write (L1 off)"
+      };
+      document.getElementById("indMechState").textContent = stateLabels[activeIndMode];
+
+      const diagNotes = {
+        clean: "Layer 0 copies each token t-1 into t (including \"Pixel\" [3] -> \"loves\" [4], weight 0.9996). Layer 1 matches the final \"Pixel\" [9] query against that key tag and attends 99.7% to \"loves\" [4].",
+        ablate_l0: "Layer 0 is zeroed, so \"loves\" [4] never receives the \"Pixel\" key tag. Layer 1's attention at token [9] collapses to a flat 10.0% uniform average across all 10 tokens.",
+        ablate_l1: "Layer 0 still writes the key tag and Layer 1's QK circuit still locks onto \"loves\" [4] (99.7%), but Layer 1's OV write is zeroed so nothing reaches the residual output."
+      };
+      document.getElementById("indDiagNote").textContent = diagNotes[activeIndMode];
+
+      const probNotes = {
+        clean: "Result: \"loves\" dominates at 94.8%. All other 8 vocabulary tokens sit at 0.7% each.",
+        ablate_l0: "Result: \"loves\" falls from 94.8% to 10.4%. Because Layer 1 attends 0.10 uniformly across 10 positions and \"Pixel\" appears twice, \"Pixel\" edges ahead at 17.1%.",
+        ablate_l1: "Result: With Layer 1's OV write zeroed, the output slot is all zeros and every vocabulary token receives an identical 11.1% probability."
+      };
+      document.getElementById("indProbNote").textContent = probNotes[activeIndMode];
+
+      renderInductionSvg(d);
+      renderProbBars(d);
+    }
+
+    function renderInductionSvg(d) {
+      const tokens = d.tokens;
+      const W = 620, H = 264;
+      const padX = 28;
+      const step = (W - padX * 2) / tokens.length;
+      const tokY = 148;
+
+      const ink = window.resolveCourseColor("--ink", "#0f172a");
+      const muted = window.resolveCourseColor("--ink-muted", "#475569");
+      const surface = window.resolveCourseColor("--surface", "#ffffff");
+      const border = window.resolveCourseColor("--border-strong", "#cbd5e1");
+      const accent = window.resolveCourseColor("--accent", "#1d4ed8");
+      const emerald = window.resolveCourseColor("--emerald", "#047857");
+      const amber = window.resolveCourseColor("--amber", "#b45309");
+      const rose = window.resolveCourseColor("--rose", "#be123c");
+
+      const cx = (i) => padX + step * (i + 0.5);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="2-layer induction circuit attention arcs">`;
+
+      // Layer labels
+      svg += `<text x="12" y="24" fill="${d.ablate_layer1 ? rose : emerald}" font-family="var(--font-sans)" font-size="12" font-weight="700">Layer 1 (Induction Head): ${d.ablate_layer1 ? "OV ablated (QK active)" : (d.ablate_layer0 ? "Uniform attention (lost keys)" : "Prefix match + copy")}</text>`;
+      svg += `<text x="12" y="246" fill="${d.ablate_layer0 ? rose : accent}" font-family="var(--font-sans)" font-size="12" font-weight="700">Layer 0 (Previous-Token Head): ${d.ablate_layer0 ? "Ablated (no shift written)" : "Shifts token[t-1] into token[t]"}</text>`;
+
+      // Layer 0 arcs (below tokens: t-1 -> t)
+      for (let t = 1; t < tokens.length; t++) {
+        const x1 = cx(t - 1), x2 = cx(t);
+        const isKeyPair = (t === 4 || t === 9);
+        const arcH = isKeyPair ? 44 : 26;
+        const opacity = d.ablate_layer0 ? 0.16 : (isKeyPair ? 0.95 : 0.35);
+        const stroke = d.ablate_layer0 ? muted : accent;
+        const sw = d.ablate_layer0 ? 1.2 : (isKeyPair ? 2.6 : 1.3);
+        const dash = d.ablate_layer0 ? 'stroke-dasharray="4 3"' : "";
+        svg += `<path d="M ${x1} ${tokY + 18} Q ${(x1 + x2) / 2} ${tokY + 18 + arcH} ${x2} ${tokY + 18}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}" ${dash} />`;
+      }
+      if (!d.ablate_layer0) {
+        svg += `<text x="${(cx(3) + cx(4)) / 2}" y="${tokY + 56}" text-anchor="middle" fill="${accent}" font-family="var(--font-mono)" font-size="11" font-weight="600">0.9996</text>`;
+        svg += `<text x="${(cx(8) + cx(9)) / 2}" y="${tokY + 56}" text-anchor="middle" fill="${accent}" font-family="var(--font-mono)" font-size="11" font-weight="600">0.9996</text>`;
+      }
+
+      // Layer 1 arcs (above tokens: from last token 9 back to all j)
+      const qx = cx(9);
+      d.attn_l1_last_row.forEach((w, j) => {
+        const kx = cx(j);
+        const dist = Math.abs(9 - j);
+        const arcTop = tokY - 20 - Math.max(20, dist * 10.5);
+        const isPeak = w > 0.5;
+        const stroke = d.ablate_layer1 ? amber : (isPeak ? emerald : muted);
+        const opacity = isPeak ? (d.ablate_layer1 ? 0.65 : 0.95) : Math.max(0.18, w * 2.4);
+        const sw = isPeak ? 3.0 : Math.max(1.0, w * 8);
+        const dash = d.ablate_layer1 && isPeak ? 'stroke-dasharray="5 3"' : "";
+        if (j === 9) {
+          svg += `<path d="M ${qx - 4} ${tokY - 18} C ${qx - 14} ${tokY - 54}, ${qx + 14} ${tokY - 54}, ${qx + 4} ${tokY - 18}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}" />`;
+        } else {
+          svg += `<path d="M ${qx} ${tokY - 18} Q ${(qx + kx) / 2} ${arcTop} ${kx} ${tokY - 18}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}" ${dash} />`;
+        }
+      });
+
+      if (!d.ablate_layer0) {
+        svg += `<text x="${(cx(4) + cx(9)) / 2}" y="48" text-anchor="middle" fill="${d.ablate_layer1 ? amber : emerald}" font-family="var(--font-mono)" font-size="11" font-weight="700">99.7%${d.ablate_layer1 ? " (OV blocked)" : ""}</text>`;
+      } else {
+        svg += `<text x="${(cx(4) + cx(9)) / 2}" y="52" text-anchor="middle" fill="${rose}" font-family="var(--font-mono)" font-size="11" font-weight="700">10.0% uniform across all 10 tokens</text>`;
+      }
+
+      // Token boxes
+      tokens.forEach((tok, i) => {
+        const x = cx(i) - (step - 6) / 2;
+        const boxW = step - 6;
+        const isPixel = i === 3 || i === 9;
+        const isLoves = i === 4;
+        let boxStroke = border;
+        let textCol = ink;
+        if (isLoves && !d.ablate_layer0) {
+          boxStroke = d.ablate_layer1 ? amber : emerald;
+          textCol = d.ablate_layer1 ? amber : emerald;
+        } else if (isPixel) {
+          boxStroke = accent;
+          textCol = accent;
+        }
+        svg += `<rect x="${x}" y="${tokY - 16}" width="${boxW}" height="32" rx="6" fill="${surface}" stroke="${boxStroke}" stroke-width="${isLoves || isPixel ? 2 : 1}" />`;
+        svg += `<text x="${cx(i)}" y="${tokY + 4}" text-anchor="middle" fill="${textCol}" font-family="var(--font-mono)" font-size="11.5" font-weight="600">${tok}</text>`;
+        svg += `<text x="${cx(i)}" y="${tokY + 28}" text-anchor="middle" fill="${muted}" font-family="var(--font-mono)" font-size="10">${i}</text>`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById("indSvgHost").innerHTML = svg;
+    }
+
+    function renderProbBars(d) {
+      const entries = Object.entries(d.all_probs).sort((a, b) => b[1] - a[1]);
+      const topTok = d.predicted_next;
+      const html = entries.map(([tok, p]) => {
+        const pct = (p * 100).toFixed(1);
+        const cls = tok === "loves" ? "is-target" : (tok === topTok ? "is-top-other" : "");
+        return `
+          <div class="prob-row">
+            <span class="prob-tok">${tok === "," || tok === "." ? `"${tok}"` : tok}</span>
+            <div class="prob-track">
+              <div class="prob-fill ${cls}" style="width:${Math.max(1.5, p * 100)}%"></div>
+            </div>
+            <span class="prob-pct">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("indProbBars").innerHTML = html;
+    }
+
+    document.querySelectorAll('#inductionLab .seg-option[data-mode]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll('#inductionLab .seg-option[data-mode]').forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeIndMode = btn.dataset.mode;
+        renderInductionLab();
+      });
+    });
+
+    /* ---------------- PART B: IOI CAUSAL PATCHING EXPLORER ---------------- */
+    const IOI_STATES = {
+      clean: {
+        logitDiff: 3.56,
+        attnMary: 59,
+        attnJohn: 8,
+        outcome: "Mary (99.3% win rate)",
+        knocked: [],
+        backupActive: false,
+        diagnosis: "Baseline GPT-2 Small circuit intact. Duplicate Token + Induction Heads flag that \"John\" appeared twice; S-Inhibition Heads suppress Name Mover attention to \"John\"; Name Movers attend 59% to \"Mary\" and copy it to the output."
+      },
+      dup: {
+        logitDiff: 0.42,
+        attnMary: 32,
+        attnJohn: 29,
+        outcome: "Near chance (Mary barely ahead)",
+        knocked: ["dup"],
+        backupActive: false,
+        diagnosis: "Duplicate Token and Induction Heads at S2 are knocked out. S-Inhibition Heads lose the position signal marking S1 as duplicated, so Name Movers split attention between Mary (32%) and John (29%), collapsing the logit difference."
+      },
+      inhib: {
+        logitDiff: -0.35,
+        attnMary: 16,
+        attnJohn: 51,
+        outcome: "Flips toward John",
+        knocked: ["inhib"],
+        backupActive: false,
+        diagnosis: "S-Inhibition Heads (7.3, 7.9, 8.6, 8.10) are knocked out. Even though Duplicate Token Heads detect the repetition, nobody writes the inhibition signal into Name Mover queries, so Name Movers attend heavily to John (S1+S2) and the logit difference flips negative."
+      },
+      nm: {
+        logitDiff: 3.38,
+        attnMary: 54,
+        attnJohn: 10,
+        outcome: "Mary (only 5% drop, Hydra Effect)",
+        knocked: ["nm"],
+        backupActive: true,
+        diagnosis: "Surprising Hydra Effect (Section 3.4 of Wang et al.): knocking out all three Primary Name Movers (9.6, 9.9, 10.0) reduces logit difference by only 5% (3.56 to 3.38) because 8 Backup Name Mover Heads step in to copy Mary."
+      },
+      nm_backup: {
+        logitDiff: 0.14,
+        attnMary: 12,
+        attnJohn: 9,
+        outcome: "Collapsed (no name copied)",
+        knocked: ["nm", "backup"],
+        backupActive: false,
+        diagnosis: "With both Primary Name Movers and Backup Name Movers knocked out, upstream S-Inhibition still runs cleanly, but no output head remains to copy Mary into the unembedding space."
+      },
+      neg: {
+        logitDiff: 4.38,
+        attnMary: 63,
+        attnJohn: 7,
+        outcome: "Mary (stronger confidence)",
+        knocked: ["neg"],
+        backupActive: false,
+        diagnosis: "Negative Name Mover Heads (10.7, 11.10) normally write against the attended name to hedge overconfident predictions. Knocking them out removes that counterweight and pushes Logit(Mary) - Logit(John) higher."
+      }
+    };
+
+    let activeIoiMode = "clean";
+
+    function renderIoiLab() {
+      const st = IOI_STATES[activeIoiMode];
+      const sign = st.logitDiff >= 0 ? "+" : "";
+      document.getElementById("ioiLogitDiff").textContent = `${sign}${st.logitDiff.toFixed(2)}`;
+      document.getElementById("ioiAttnMary").textContent = `${st.attnMary}%`;
+      document.getElementById("ioiAttnJohn").textContent = `${st.attnJohn}%`;
+      document.getElementById("ioiOutcome").textContent = st.outcome;
+      document.getElementById("ioiDiagnosis").textContent = st.diagnosis;
+
+      // Meter bar centered at 50% (range -4.5 to +4.5)
+      const maxRange = 4.6;
+      const bar = document.getElementById("ioiMeterBar");
+      const frac = Math.min(1, Math.abs(st.logitDiff) / maxRange) * 50;
+      if (st.logitDiff >= 0) {
+        bar.style.left = "50%";
+        bar.style.width = `${Math.max(1.5, frac)}%`;
+        bar.style.background = "var(--emerald)";
+      } else {
+        bar.style.left = `${50 - frac}%`;
+        bar.style.width = `${Math.max(1.5, frac)}%`;
+        bar.style.background = "var(--rose)";
+      }
+
+      // Attention comparison bars
+      const otherPct = Math.max(0, 100 - st.attnMary - st.attnJohn);
+      document.getElementById("ioiAttnBars").innerHTML = `
+        <div class="prob-row">
+          <span class="prob-tok">Mary (IO)</span>
+          <div class="prob-track"><div class="prob-fill is-target" style="width:${st.attnMary}%"></div></div>
+          <span class="prob-pct">${st.attnMary}%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-tok">John (S1+S2)</span>
+          <div class="prob-track"><div class="prob-fill" style="width:${st.attnJohn}%;background:var(--rose);"></div></div>
+          <span class="prob-pct">${st.attnJohn}%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-tok">Other tokens</span>
+          <div class="prob-track"><div class="prob-fill" style="width:${otherPct}%;"></div></div>
+          <span class="prob-pct">${otherPct}%</span>
+        </div>
+      `;
+
+      renderIoiSvg(st);
+    }
+
+    function renderIoiSvg(st) {
+      const W = 560, H = 280;
+      const surface = window.resolveCourseColor("--surface", "#ffffff");
+      const bgSub = window.resolveCourseColor("--bg-subtle", "#f1f5f9");
+      const ink = window.resolveCourseColor("--ink", "#0f172a");
+      const muted = window.resolveCourseColor("--ink-muted", "#475569");
+      const border = window.resolveCourseColor("--border-strong", "#cbd5e1");
+      const accent = window.resolveCourseColor("--accent", "#1d4ed8");
+      const emerald = window.resolveCourseColor("--emerald", "#047857");
+      const amber = window.resolveCourseColor("--amber", "#b45309");
+      const rose = window.resolveCourseColor("--rose", "#be123c");
+      const violet = window.resolveCourseColor("--violet", "#6d28d9");
+
+      const isOff = (id) => st.knocked.includes(id);
+
+      const nodeStyle = (id, baseColor) => {
+        if (isOff(id)) return { fill: bgSub, stroke: rose, text: rose, status: "Knocked out", dash: 'stroke-dasharray="5 3"' };
+        if (id === "backup" && st.backupActive) return { fill: surface, stroke: amber, text: amber, status: "Compensating!", dash: "" };
+        if (id === "backup") return { fill: surface, stroke: border, text: muted, status: "Standby (8 heads)", dash: "" };
+        return { fill: surface, stroke: baseColor, text: ink, status: null, dash: "" };
+      };
+
+      const dupS = nodeStyle("dup", violet);
+      const inhS = nodeStyle("inhib", accent);
+      const nmS = nodeStyle("nm", emerald);
+      const bakS = nodeStyle("backup", amber);
+      const negS = nodeStyle("neg", rose);
+
+      const edgeCol = (off, col) => off ? border : col;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Interactive IOI circuit diagram">
+        <defs>
+          <marker id="ioiArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${muted}" />
+          </marker>
+        </defs>`;
+
+      // Edges
+      svg += `<line x1="176" y1="62" x2="218" y2="112" stroke="${edgeCol(isOff("dup"), violet)}" stroke-width="2.2" ${isOff("dup") ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#ioiArrow)" />`;
+      svg += `<line x1="308" y1="128" x2="366" y2="62" stroke="${edgeCol(isOff("inhib"), accent)}" stroke-width="2.2" ${isOff("inhib") ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#ioiArrow)" />`;
+      svg += `<line x1="308" y1="142" x2="366" y2="142" stroke="${edgeCol(isOff("inhib") || !st.backupActive, amber)}" stroke-width="${st.backupActive ? 2.5 : 1.5}" ${st.backupActive ? "" : 'stroke-dasharray="4 3"'} marker-end="url(#ioiArrow)" />`;
+      svg += `<line x1="455" y1="90" x2="455" y2="195" stroke="none" />`;
+
+      // Output arrows to Logits box at bottom right
+      svg += `<line x1="455" y1="86" x2="455" y2="210" stroke="none" />`;
+      svg += `<path d="M 520 56 L 542 56 L 542 232 L 520 232" fill="none" stroke="${edgeCol(isOff("nm"), emerald)}" stroke-width="${isOff("nm") ? 1.2 : 2.4}" ${isOff("nm") ? 'stroke-dasharray="4 3"' : ""} />`;
+      svg += `<path d="M 520 142 L 534 142 L 534 224 L 520 224" fill="none" stroke="${st.backupActive && !isOff("backup") ? amber : border}" stroke-width="${st.backupActive && !isOff("backup") ? 2.4 : 1.2}" />`;
+      svg += `<path d="M 350 232 L 368 232" fill="none" stroke="${edgeCol(isOff("neg"), rose)}" stroke-width="2" ${isOff("neg") ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#ioiArrow)" />`;
+
+      // Node: S1/S2 tokens input
+      svg += `<rect x="16" y="185" width="160" height="58" rx="8" fill="${bgSub}" stroke="${border}" />`;
+      svg += `<text x="96" y="210" text-anchor="middle" fill="${ink}" font-family="var(--font-sans)" font-size="12" font-weight="700">Input tokens</text>`;
+      svg += `<text x="96" y="228" text-anchor="middle" fill="${muted}" font-family="var(--font-mono)" font-size="11">Mary (IO), John (S1, S2)</text>`;
+
+      // Clickable Nodes
+      const drawNode = (id, x, y, w, h, title, sub, stObj, targetMode) => {
+        const subText = stObj.status || sub;
+        return `
+          <g class="ioi-node-btn" data-target="${targetMode}" tabindex="0" role="button" aria-label="Toggle ${title}">
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${stObj.fill}" stroke="${stObj.stroke}" stroke-width="2" ${stObj.dash} />
+            <text x="${x + w / 2}" y="${y + 23}" text-anchor="middle" fill="${stObj.text}" font-family="var(--font-sans)" font-size="12.5" font-weight="700">${title}</text>
+            <text x="${x + w / 2}" y="${y + 42}" text-anchor="middle" fill="${isOff(id) ? rose : muted}" font-family="var(--font-mono)" font-size="10.5">${subText}</text>
+          </g>
+        `;
+      };
+
+      svg += drawNode("dup", 16, 22, 168, 58, "Duplicate + Induction", "At S2: flags S1 pos", dupS, "dup");
+      svg += drawNode("inhib", 184, 112, 146, 58, "S-Inhibition (4)", "7.3, 7.9, 8.6, 8.10", inhS, "inhib");
+      svg += drawNode("nm", 368, 22, 154, 58, "Name Movers (3)", "9.6, 9.9, 10.0 (+copy)", nmS, "nm");
+      svg += drawNode("backup", 368, 112, 154, 58, "Backup NM (8)", "Dormant until NM off", bakS, "nm_backup");
+      svg += drawNode("neg", 196, 202, 154, 58, "Negative NM (2)", "10.7, 11.10 (-copy)", negS, "neg");
+
+      // Logits box
+      const logitCol = st.logitDiff >= 1.5 ? emerald : (st.logitDiff >= 0 ? amber : rose);
+      svg += `<rect x="372" y="202" width="148" height="58" rx="8" fill="${surface}" stroke="${logitCol}" stroke-width="2" />`;
+      svg += `<text x="446" y="225" text-anchor="middle" fill="${ink}" font-family="var(--font-sans)" font-size="12" font-weight="700">Output Logits</text>`;
+      svg += `<text x="446" y="244" text-anchor="middle" fill="${logitCol}" font-family="var(--font-mono)" font-size="12" font-weight="700">Diff: ${st.logitDiff >= 0 ? "+" : ""}${st.logitDiff.toFixed(2)}</text>`;
+
+      svg += `</svg>`;
+      const host = document.getElementById("ioiSvgHost");
+      host.innerHTML = svg;
+
+      host.querySelectorAll(".ioi-node-btn").forEach((el) => {
+        const activate = () => {
+          const target = el.dataset.target;
+          const nextMode = activeIoiMode === target ? "clean" : target;
+          setIoiMode(nextMode);
+        };
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+    }
+
+    function setIoiMode(mode) {
+      activeIoiMode = mode;
+      document.querySelectorAll('#ioiLab .seg-option[data-ioi]').forEach((b) => {
+        const match = b.dataset.ioi === mode;
+        b.classList.toggle("active", match);
+        b.setAttribute("aria-selected", match ? "true" : "false");
+      });
+      renderIoiLab();
+    }
+
+    document.querySelectorAll('#ioiLab .seg-option[data-ioi]').forEach((btn) => {
+      btn.addEventListener("click", () => setIoiMode(btn.dataset.ioi));
+    });
+
+    window.addEventListener("course-theme-change", () => {
+      renderInductionLab();
+      renderIoiLab();
+    });
+
+    renderInductionLab();
+    renderIoiLab();
+  </script>
+</body>
+</html>

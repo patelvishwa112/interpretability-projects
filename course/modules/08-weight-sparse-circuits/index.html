@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+  </script>
+  <title>Module 08: Co-Designing Interpretability: Weight-Sparse Transformers</title>
+  <link rel="stylesheet" href="../../shared/course.css">
+  <style>
+    .formula-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.75;
+      overflow-x: auto;
+      max-width: var(--measure);
+    }
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .formula-note {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+    }
+    .prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .code-snippet {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.65rem;
+      color: var(--ink);
+    }
+    .node-inspector {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .node-inspector strong {
+      color: var(--ink);
+    }
+    .subpanel-divider {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .canvas-caption {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin: 0.55rem 0 0;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.65rem;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 220ms var(--ease);
+    }
+    .svg-edge {
+      transition: opacity 220ms var(--ease), stroke-width 220ms var(--ease);
+    }
+  </style>
+</head>
+<body>
+  <header class="course-nav" id="courseNav"></header>
+
+  <main class="page-shell">
+    <section class="module-header">
+      <h1>Co-Designing Interpretability: Weight-Sparse Transformers</h1>
+      <p class="meta-line">
+        Phase 4: Dynamic Circuits · 12 min · OpenAI (2025), Anthropic (2025)
+      </p>
+
+      <div class="story-bridge">
+        <div class="bridge-item">
+          <div class="bridge-item-label">Previously</div>
+          <p>Module 07 used Cross-Layer Transcoders to reverse-engineer dense models post-hoc, but still had to deal with unexplained error nodes.</p>
+        </div>
+        <div class="bridge-item wall">
+          <div class="bridge-item-label">The wall</div>
+          <p>Trying to decode a dense, superposed network AFTER training is like trying to untangle cooked spaghetti: what if we train the Transformer to have sparse weights from day one?</p>
+        </div>
+        <div class="bridge-item today">
+          <div class="bridge-item-label">Today</div>
+          <p>Explore OpenAI's 2025 Weight-Sparse Transformers, where keeping most weights at zero forces clean, human-readable circuits to emerge natively.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="segmented-bar" role="tablist" aria-label="Module zoom depth">
+      <button class="zoom-tab active" data-zoom="all" role="tab" aria-selected="true" type="button">All levels</button>
+      <button class="zoom-tab" data-zoom="0" role="tab" aria-selected="false" type="button">Level 0: Intuition</button>
+      <button class="zoom-tab" data-zoom="1" role="tab" aria-selected="false" type="button">Level 1: Interactive lab</button>
+      <button class="zoom-tab" data-zoom="2" role="tab" aria-selected="false" type="button">Level 2: Code and scale</button>
+      <button class="zoom-tab" data-zoom="3" role="tab" aria-selected="false" type="button">Level 3: Paper guide</button>
+    </div>
+
+    <!-- LEVEL 0: INTUITION -->
+    <section class="level-section" data-level="0" id="level-0">
+      <h2>Interpretability by design instead of post-hoc surgery</h2>
+      <div class="prose-col">
+        <p>
+          Every technique from Modules 04 through 07 shares the same workflow: take a standard dense model trained purely for next-token prediction, then bolt on Sparse Autoencoders or Cross-Layer Transcoders afterward to unmix the superposition it already built. That is <strong>post-hoc interpretability</strong>. Even when it succeeds, residual error nodes hide uncaptured computations, and dense weights still tangle features together.
+        </p>
+        <p>
+          In November 2025, OpenAI flipped the workflow around with <strong>interpretability by design</strong>. Instead of decoding dense weights after training, they train Transformers where the vast majority of weights are constrained to exact zeros (a tiny weight <code>L0</code> norm, down to roughly <strong>1 nonzero weight in 1,000</strong>). When a neuron can only read from and write to a handful of residual channels, it cannot afford to smear a concept across dozens of directions or pack unrelated algorithms into one shared wire. Clean, modular circuits emerge natively during pretraining.
+        </p>
+
+        <h3>Anthropic's complementary lens: Interference Weights</h3>
+        <p>
+          Why did dense models resist global circuit analysis even after SAEs found clean features? In July 2025, Anthropic's <em>A Toy Model of Interference Weights</em> pinpointed a second half of superposition: <strong>weight superposition</strong>. When two layers store more features than dimensions, the weight matrix connecting them is also forced into superposition. Lifting model weights into feature space yields tiny nonzero cross-connections between unrelated features called <strong>interference weights</strong>, which add up to noise across global circuits. Weight-sparse training cuts off weight superposition at the source by forcing almost every weight entry to stay at zero.
+        </p>
+
+        <h3>The Capability-Interpretability Frontier</h3>
+        <p>
+          Forcing weights to zero is not free: at a fixed parameter count, making a model sparser reduces its raw capacity and raises pretraining loss. Yet OpenAI discovered a crucial scaling law: if you <strong>scale up the total width</strong> of a weight-sparse model while keeping the count of nonzero weights (<code>L0</code>) small, the Pareto frontier shifts down and to the left. A wider sparse model can match the pretraining loss of a smaller dense model while yielding task circuits that are roughly <strong>16-fold smaller</strong> on average (and 10x to 100x simpler in high-sparsity regimes).
+        </p>
+      </div>
+
+      <div style="overflow-x:auto;"><table class="course-table">
+        <thead>
+          <tr>
+            <th>Paradigm</th>
+            <th>Training constraint</th>
+            <th>What happens to superposition</th>
+            <th>Typical circuit clarity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Post-Hoc (SAEs / CLTs on dense models)</strong></td>
+            <td>None during pretraining; sparse dictionary fitted afterward</td>
+            <td>Features unpacked in activations, but dense weights retain interference weights and error nodes</td>
+            <td>Hundreds to thousands of nodes per prompt</td>
+          </tr>
+          <tr>
+            <td><strong>Interpretability by Design (Weight-Sparse)</strong></td>
+            <td>Keep only top-k weight magnitudes per matrix + mild <code>AbsTopK</code> activations + RMSNorm</td>
+            <td>Neurons have only a few connections; features and wires stay disentangled</td>
+            <td>~4 to 15 nodes and edges, verifiable by mean ablation</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- LEVEL 1: INTERACTIVE LAB -->
+    <section class="level-section" data-level="1" id="level-1">
+      <h2>Collapse a dense hairball into a quote-matching circuit</h2>
+      <div class="prose-col">
+        <p>
+          Below is an interactive model of OpenAI's <code>single_double_quote</code> task on Python code: given an open string like <code>name = "hello</code>, predict the matching closing token <code>"</code> (or <code>'</code> if opened with <code>'</code>). Drag the weight sparsity slider or click a preset to prune away interference weights and watch a 48-edge dense hairball collapse into a 4-edge human-readable circuit.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>Dense Hairball vs. Weight-Sparse Circuit Pruner</h3>
+            <p class="workbench-sub">Left: Python quote-matching circuit under increasing weight sparsity. Right: Capability vs. circuit size frontier.</p>
+          </div>
+          <a class="action-btn" href="https://github.com/openai/circuit_sparsity" target="_blank" rel="noopener noreferrer">OpenAI circuit_sparsity repo</a>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group" style="flex:1.4;">
+            <label for="sparsitySlider">
+              <span>Weight Sparsity (fraction of weights zeroed)</span>
+              <span class="val" id="sparsityReadout">98% Weight-Sparse</span>
+            </label>
+            <input id="sparsitySlider" type="range" min="0" max="98" step="1" value="98" aria-label="Weight sparsity percentage">
+          </div>
+
+          <div class="control-group" style="flex:1.5;">
+            <label>Sparsity regime presets</label>
+            <div class="segmented-bar" id="presetTabs" role="tablist" aria-label="Weight sparsity presets" style="margin:0;">
+              <button class="seg-option" data-val="0" role="tab" aria-selected="false" type="button">0% Dense</button>
+              <button class="seg-option" data-val="50" role="tab" aria-selected="false" type="button">50%</button>
+              <button class="seg-option" data-val="85" role="tab" aria-selected="false" type="button">85%</button>
+              <button class="seg-option active" data-val="98" role="tab" aria-selected="true" type="button">98% Weight-Sparse</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Left Panel: Interactive Circuit SVG -->
+          <div class="stage-panel">
+            <div class="prompt-bar">
+              <div class="segmented-bar" id="promptTabs" role="tablist" aria-label="Python quote input example" style="margin:0;">
+                <button class="seg-option active" data-quote="double" role="tab" aria-selected="true" type="button">name = "hello</button>
+                <button class="seg-option" data-quote="single" role="tab" aria-selected="false" type="button">name = 'hello</button>
+              </div>
+              <span class="code-snippet" id="predictionReadout">Next token: " (99.2%)</span>
+            </div>
+
+            <svg id="circuitSvg" viewBox="0 0 540 360" width="540" height="360" role="img" aria-label="Interactive circuit diagram collapsing from a 48-edge dense hairball to a 4-edge quote-matching circuit"></svg>
+
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>Core quote circuit</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--emerald);"></span>Active quote signal</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--rose);"></span>Interference / hairball edge</span>
+            </div>
+
+            <div class="node-inspector" id="nodeInspector">
+              <span><strong>Inspector:</strong> Click or hover any core node in the diagram to inspect its activation.</span>
+              <span id="regimeSummary">4 core edges isolated</span>
+            </div>
+          </div>
+
+          <!-- Right Panel: Metrics + Capability-Interpretability Frontier Canvas -->
+          <div class="stage-panel">
+            <div class="metric-strip" style="margin-top:0;">
+              <div>
+                <div class="metric-label">Active circuit edges</div>
+                <div class="metric-val" id="metricEdges">4</div>
+              </div>
+              <div>
+                <div class="metric-label">Nonzero weights</div>
+                <div class="metric-val" id="metricNonzero">2.0%</div>
+              </div>
+              <div>
+                <div class="metric-label">Interference edges</div>
+                <div class="metric-val" id="metricInterf">0</div>
+              </div>
+            </div>
+
+            <canvas id="paretoCanvas" width="460" height="285" aria-label="Capability versus circuit size Pareto curve comparing dense and weight-sparse transformers"></canvas>
+            <p class="canvas-caption" id="paretoCaption">
+              Down and to the left is better (lower pretraining loss with fewer circuit edges). At equal pretraining loss, OpenAI's weight-sparse models need ~16x fewer edges than dense baselines; widening total parameters shifts the entire sparse curve down-left.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout aha">
+        <div class="callout-title">Aha! Why the 4-edge circuit is transparent without prompt tricks</div>
+        <p>
+          In the dense regime (<code>0% Dense</code>), 44 interference edges crisscross polysemantic neurons so every head receives mixed signals. At <code>98% Weight-Sparse</code>, the 4 surviving edges expose a crisp two-step algorithm: <code>0.mlp</code> separates opening quotes into a <strong>Quote-Detector Neuron</strong> (positive on both <code>("</code> and <code>('</code>) and a <strong>Quote-Type Neuron</strong> (positive on <code>"</code>, negative on <code>'</code>). Layer-10 <strong>String-State Attention Head</strong> uses the detector as its Key and the type as its Value, copying the exact closing quote straight to the <strong>Matching-Quote Unembed</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 2: CODE AND SCALE -->
+    <section class="level-section" data-level="2" id="level-2">
+      <h2>Top-K sparse training, bridges, and a tiny MLP lab</h2>
+      <div class="prose-col">
+        <p>
+          How do you train a weight-sparse Transformer without breaking gradient descent? OpenAI keeps gradients and AdamW moments dense, runs a standard optimizer step, and then applies a hard <strong>Top-K magnitude projection</strong> to every weight matrix so only the largest entries survive:
+        </p>
+      </div>
+
+      <pre><code># 8-line Top-K weight pruning projection step inside training
+for step, (x, y) in enumerate(loader):
+    loss = cross_entropy(model(x), y)
+    optimizer.zero_grad(); loss.backward(); optimizer.step()
+    keep_frac = max(target_frac, 1.0 - step / anneal_steps)
+    with torch.no_grad():
+        for p in model.sparse_weights():
+            k = max(1, int(keep_frac * p.numel()))
+            thresh = torch.topk(p.abs().view(-1), k, sorted=False).values.min()
+            p.mul_(p.abs() >= thresh)</code></pre>
+
+      <div class="prose-col">
+        <p>
+          Notice three subtle engineering details from OpenAI's Section 2.1 and Appendix A that make this 8-line loop actually converge:
+        </p>
+        <ul>
+          <li><strong>RMSNorm instead of LayerNorm:</strong> LayerNorm subtracts the mean, which shifts the zero point. RMSNorm keeps <code>0</code> privileged so pruned zero weights truly stay silent.</li>
+          <li><strong>Dense bigram table:</strong> Adding a single dense <code>vocab x vocab</code> bigram matrix directly to the logits prevents sparse MLP neurons from wasting precious capacity memorizing common two-token statistics.</li>
+          <li><strong>Annealing and learning-rate scaling:</strong> Shrinking <code>keep_frac</code> linearly over the first 50% of training while scaling learning rate by <code>1 / sqrt(L0)</code> stabilizes optimization and avoids killing all weights in a neuron early on.</li>
+        </ul>
+
+        <h3>Bridges: inspecting existing dense models</h3>
+        <p>
+          Training every frontier model sparse from scratch is prohibitively expensive. To inspect an already-trained dense model, OpenAI trains a smaller weight-sparse model coupled to the dense model via learned <strong>bridges</strong> placed before each attention and MLP sublayer. Each bridge pairs a linear + <code>AbsTopK</code> encoder <code>f_i</code> (dense to sparse) with a linear decoder <code>g_i</code> (sparse to dense):
+        </p>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-row"><span>1. L_NMSE = NMSE(f_i(h_dense), h_sparse) + NMSE(g_i(h_sparse), h_dense)</span><span class="formula-note">Align residual spaces</span></div>
+        <div class="formula-row"><span>2. L_hybrid = KL(y_dense || M_sparse(f_i(h_dense))) + KL(y_dense || M_dense(g_i(h_sparse)))</span><span class="formula-note">Preserve causal behavior</span></div>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Once trained, you can perturb a single monosemantic node in the sparse model (for example, flipping the quote-type channel from <code>"</code> to <code>'</code>) and map that perturbation through the decoder bridge <code>g_i</code> to steer the dense model's output cleanly.
+        </p>
+      </div>
+
+      <div class="callout exercise">
+        <div class="callout-title">Hands-on mini-lab: Train a 2-layer weight-sparse MLP on XOR or bracket matching</div>
+        <p>
+          Test the Top-K projection yourself in pure NumPy (runs in under 1 second via <code>uv run python</code>). Train a 2-layer MLP with <code>hidden_dim = 16</code> on 2-bit XOR (or swap <code>X</code> and <code>Y</code> with one-hot bracket pairs <code>[</code> vs <code>(</code> to test bracket matching), annealing weight sparsity from 100% dense down to 12.5% nonzero weights:
+        </p>
+<pre><code>uv run python -c "
+import numpy as np
+rng = np.random.default_rng(0)
+X = np.array([[0.,0.],[0.,1.],[1.,0.],[1.,1.]])
+Y = np.array([[0.],[1.],[1.],[0.]])
+W1 = rng.normal(0, 0.6, (2, 16)); b1 = np.zeros(16)
+W2 = rng.normal(0, 0.6, (16, 1)); b2 = np.zeros(1)
+for step in range(800):
+    h = np.maximum(0.0, X @ W1 + b1)
+    p = 1.0 / (1.0 + np.exp(-(h @ W2 + b2)))
+    dp = (p - Y) / 4.0
+    dW2 = h.T @ dp; db2 = dp.sum(0)
+    dh = (dp @ W2.T) * (h > 0)
+    dW1 = X.T @ dh; db1 = dh.sum(0)
+    for w, dw in [(W1, dW1), (b1, db1), (W2, dW2), (b2, db2)]: w -= 0.25 * dw
+    keep = max(0.125, 1.0 - step / 400)
+    for w in (W1, W2):
+        k = max(1, int(keep * w.size))
+        w *= (np.abs(w) >= np.partition(np.abs(w).ravel(), -k)[-k])
+loss = -np.mean(Y * np.log(p + 1e-8) + (1 - Y) * np.log(1 - p + 1e-8))
+nz = int((W1 != 0).sum() + (W2 != 0).sum())
+print('loss:', round(float(loss), 4), '| nonzero weights:', nz, '/ 48 | preds:', (p > 0.5).astype(int).ravel().tolist())
+"</code></pre>
+        <p>
+          <strong>Expected output:</strong> <code>loss: 0.0113 | nonzero weights: 6 / 48 | preds: [0, 1, 1, 0]</code>. Even after zeroing 87.5% of its weights, the MLP solves XOR cleanly, and you can print <code>W1</code> and <code>W2</code> to read the surviving ReLU detectors directly.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEVEL 3: PAPER READING GUIDE -->
+    <section class="level-section" data-level="3" id="level-3">
+      <h2>Paper reading guide and Skeptic's Corner</h2>
+      <div class="prose-col">
+        <p>
+          Use these verified section pointers to read the primary derivations, qualitative circuits, and interference weight experiments directly in our local archive.
+        </p>
+      </div>
+
+      <div class="paper-guide-list">
+        <article class="paper-guide">
+          <h3>Weight-sparse transformers have interpretable circuits (2025)</h3>
+          <div class="meta">OpenAI (Gao, Rajaram, Coxon, Govande, Baker, Mossing) · Python-trained models &amp; bridges</div>
+          <ul>
+            <li><strong>Section 2.1 &amp; Appendix A.1 to A.2:</strong> Top-k weight masking after AdamW, RMSNorm, 1/4 <code>AbsTopK</code> activations, bigram table, and <code>1/sqrt(L0)</code> learning rate scaling.</li>
+            <li><strong>Section 2.2 &amp; 3.1:</strong> Surrogate-gradient Heaviside pruning across 20 Python tasks, showing ~16x smaller circuits than dense baselines and scaling laws for width vs. <code>L0</code>.</li>
+            <li><strong>Section 3.2:</strong> Full mechanistic walkthroughs of <code>single_double_quote</code>, <code>bracket_counting</code> (including context-dilution attacks), and <code>set_or_string</code>.</li>
+            <li><strong>Section 2.3 &amp; 3.3:</strong> Coupling sparse models to dense models with encoder/decoder bridges for steering interventions.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/openai/weight-sparse-transformers/article.md">Read extracted article.md</a>
+            <a href="../../../papers/openai/weight-sparse-transformers/paper.pdf">Open original paper.pdf</a>
+          </div>
+        </article>
+
+        <article class="paper-guide">
+          <h3>A Toy Model of Interference Weights (2025)</h3>
+          <div class="meta">Anthropic (Olah, Turner, Conerly) · Transformer Circuits Thread</div>
+          <ul>
+            <li><strong>Introduction &amp; Should We Care:</strong> Why weight superposition generates interference weights that obstruct global circuit analysis, and how robustness cares about them even when alignment might not.</li>
+            <li><strong>Revisiting Toy Models:</strong> Interpreting <code>U = W^T W</code> as virtual weights between features and isolating real weights via loss-ablation threshold <code>Delta L(U_ij)</code>.</li>
+            <li><strong>Filtering Interference Weights:</strong> Testing practical heuristics against exact ablation ground truth in toy models.</li>
+          </ul>
+          <div class="paper-links">
+            <a href="../../../papers/anthropic/transformer-circuits/2025-interference-weights/article.md">Read extracted article.md</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout skeptic">
+        <div class="callout-title">Skeptic's Corner: The 100x to 1,000x compute tax at frontier scale</div>
+        <p>
+          <strong>1. Hardware hates unstructured sparsity:</strong> On modern GPUs (Hopper and Blackwell), Tensor Cores deliver roughly 989 TFLOPs on dense contiguous matrix tiles versus ~60 TFLOPs on CUDA cores. Unstructured top-k masks shatter tiled memory copies, while training still requires dense weight gradients (<code>dW</code>) and dense Adam moments. OpenAI explicitly estimates weight-sparse models cost <strong>100x to 1,000x more compute</strong> than equal-capability dense models, making frontier pretraining infeasible without major kernel and optimizer breakthroughs.
+        </p>
+        <p>
+          <strong>2. Partial polysemanticity and magnitude encoding remain:</strong> On harder tasks, sparse circuits still smear concepts across small groups of nodes and rely on continuous feature magnitudes (requiring binarization checks in Appendix C) rather than pure boolean switches.
+        </p>
+        <p>
+          <strong>3. Bridges are lossy approximations:</strong> Even if a bridged sparse model mimics a dense model on narrow safety distributions, a frontier model could still rely on distributed computations that a sparse bridge fails to capture.
+        </p>
+      </div>
+    </section>
+
+    <footer class="module-footer" id="moduleFooter"></footer>
+  </main>
+
+  <script src="../../shared/course.js"></script>
+  <script>
+    initCourseShell("08");
+
+    const sparsitySlider = document.getElementById("sparsitySlider");
+    const sparsityReadout = document.getElementById("sparsityReadout");
+    const presetButtons = document.querySelectorAll("#presetTabs .seg-option");
+    const promptButtons = document.querySelectorAll("#promptTabs .seg-option");
+    const predictionReadout = document.getElementById("predictionReadout");
+    const nodeInspector = document.getElementById("nodeInspector");
+    const circuitSvg = document.getElementById("circuitSvg");
+    const paretoCanvas = document.getElementById("paretoCanvas");
+
+    let currentSparsity = 98;
+    let currentQuote = "double";
+    let selectedNodeId = null;
+
+    // Deterministic hairball interference edges (44 edges) connecting distractor/core nodes
+    // Combined with the 4 core quote-matching edges, dense mode = 48 edges total.
+    const HAIRBALL_SPECS = [
+      // Input (3) -> 0.mlp (6) distractors (16 edges)
+      [0, 0, 0.88], [0, 1, 0.72], [0, 3, 0.65], [0, 4, 0.51], [0, 5, 0.42],
+      [1, 0, 0.91], [1, 1, 0.79], [1, 4, 0.61], [1, 5, 0.84],
+      [2, 0, 0.56], [2, 1, 0.69], [2, 2, 0.44], [2, 3, 0.77], [2, 4, 0.82], [2, 5, 0.38],
+      [1, 3, 0.94],
+      // 0.mlp (6) -> 10.attn (4) cross-talk (16 edges)
+      [10, 0, 0.86], [10, 1, 0.74], [10, 2, 0.63], [10, 3, 0.49],
+      [11, 0, 0.78], [11, 1, 0.92], [11, 3, 0.55],
+      [12, 0, 0.48], [12, 1, 0.89], [12, 3, 0.67],
+      [13, 0, 0.71], [13, 1, 0.59], [13, 3, 0.85],
+      [14, 0, 0.62], [14, 2, 0.90], [14, 3, 0.45],
+      // 10.attn (4) -> Unembed (4) cross-talk (12 edges)
+      [20, 0, 0.83], [20, 1, 0.75], [20, 2, 0.52],
+      [21, 0, 0.68], [21, 2, 0.87], [21, 3, 0.47],
+      [22, 1, 0.73], [22, 2, 0.93], [22, 3, 0.60],
+      [23, 0, 0.58], [23, 2, 0.81], [23, 3, 0.66]
+    ];
+
+    const NODES = {
+      // Layer 0: Tokens (x=54)
+      in_name:  { id: "in_name",  col: 0, x: 54, y: 82,  label: "name =", core: false, role: "Distractor prefix tokens (ignored once pruned)." },
+      in_quote: { id: "in_quote", col: 0, x: 54, y: 182, label: '("' , core: true,  role: "Opening quote token: feeds Quote-Detector and Quote-Type neurons." },
+      in_text:  { id: "in_text",  col: 0, x: 54, y: 282, label: "hello", core: false, role: "String body token: attends back to the opening quote position." },
+
+      // Layer 1: 0.mlp neurons (x=198)
+      mlp_0: { id: "mlp_0", col: 1, x: 198, y: 46,  label: "mlp.112", core: false, role: "Polysemantic neuron mixing syntax and indentation before pruning." },
+      mlp_1: { id: "mlp_1", col: 1, x: 198, y: 98,  label: "mlp.204", core: false, role: "Interference neuron pruned away as weight sparsity increases." },
+      mlp_qd:{ id: "mlp_qd",col: 1, x: 198, y: 152, label: "Quote-Detector", sub: "0.mlp.985", core: true, role: "Fires +1.8 on both (\" and (' tokens; becomes the Key for 10.attn.head82." },
+      mlp_qt:{ id: "mlp_qt",col: 1, x: 198, y: 214, label: "Quote-Type", sub: "0.mlp.460", core: true, role: "Fires +2.1 on (\" and -2.0 on (' tokens; becomes the Value for 10.attn.head82." },
+      mlp_4: { id: "mlp_4", col: 1, x: 198, y: 268, label: "mlp.519", core: false, role: "Residual interference unit carrying unrelated token frequency noise." },
+      mlp_5: { id: "mlp_5", col: 1, x: 198, y: 318, label: "mlp.774", core: false, role: "Polysemantic neuron eliminated above 85% weight sparsity." },
+
+      // Layer 2: 10.attn heads (x=348)
+      attn_0: { id: "attn_0", col: 2, x: 348, y: 66,  label: "head14", core: false, role: "Unrelated attention head carrying dense interference weights." },
+      attn_1: { id: "attn_1", col: 2, x: 348, y: 126, label: "head41", core: false, role: "Dense backup head pruned out once 10.attn.head82 specializes." },
+      attn_82:{ id: "attn_82",col: 2, x: 348, y: 192, label: "String-State Head", sub: "10.attn.head82", core: true, role: "Key channel 1 matches Quote-Detector; Value channel 0 copies Quote-Type to final token." },
+      attn_3: { id: "attn_3", col: 2, x: 348, y: 274, label: "head93", core: false, role: "Noise head suppressed by Top-K weight pruning." },
+
+      // Layer 3: Unembed logits (x=486)
+      out_comma:{ id: "out_comma", col: 3, x: 486, y: 76,  label: '","', core: false, role: "Distractor punctuation logit." },
+      out_match:{ id: "out_match", col: 3, x: 486, y: 192, label: 'Match "', core: true,  role: "Matching-Quote Unembed: outputs \" when positive and ' when negative." },
+      out_nl:   { id: "out_nl",    col: 3, x: 486, y: 294, label: "\\n", core: false, role: "Distractor newline logit." }
+    };
+
+    const IN_LIST = [NODES.in_name, NODES.in_quote, NODES.in_text];
+    const MLP_LIST = [NODES.mlp_0, NODES.mlp_1, NODES.mlp_qd, NODES.mlp_qt, NODES.mlp_4, NODES.mlp_5];
+    const ATTN_LIST = [NODES.attn_0, NODES.attn_1, NODES.attn_82, NODES.attn_3];
+    const OUT_LIST = [NODES.out_comma, NODES.out_match, NODES.out_nl, NODES.out_nl];
+
+    const CORE_EDGES = [
+      { from: NODES.in_quote, to: NODES.mlp_qd,  label: "embed -> detector", kind: "core" },
+      { from: NODES.mlp_qd,   to: NODES.attn_82, label: "Key ch 1",          kind: "key" },
+      { from: NODES.mlp_qt,   to: NODES.attn_82, label: "Value ch 0",        kind: "val" },
+      { from: NODES.attn_82,  to: NODES.out_match,label: "unembed logit",    kind: "core" }
+    ];
+
+    function getHairballEdgeCoords(spec) {
+      const [srcCode, dstIdx, keepThreshold] = spec;
+      let src, dst;
+      if (srcCode < 10) {
+        src = IN_LIST[srcCode];
+        dst = MLP_LIST[dstIdx];
+      } else if (srcCode < 20) {
+        src = MLP_LIST[srcCode - 10];
+        dst = ATTN_LIST[dstIdx];
+      } else {
+        src = ATTN_LIST[srcCode - 20];
+        dst = dstIdx === 0 ? NODES.out_comma : (dstIdx === 1 ? NODES.out_match : NODES.out_nl);
+      }
+      return { src, dst, thresh: keepThreshold };
+    }
+
+    function renderSvg() {
+      const sNorm = currentSparsity / 100; // 0.00 to 0.98
+      const isDouble = currentQuote === "double";
+
+      NODES.in_quote.label = isDouble ? '("' : "('";
+      NODES.out_match.label = isDouble ? 'Close "' : "Close '";
+      predictionReadout.textContent = isDouble ? 'Next token: " (99.2%)' : "Next token: ' (99.0%)";
+
+      let activeHairball = 0;
+      const svgParts = [];
+
+      // Column headers
+      svgParts.push(`
+        <text x="54"  y="20" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11" font-weight="700">INPUTS</text>
+        <text x="198" y="20" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11" font-weight="700">0.mlp NEURONS</text>
+        <text x="348" y="20" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11" font-weight="700">10.attn HEADS</text>
+        <text x="486" y="20" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-sans)" font-size="11" font-weight="700">UNEMBED</text>
+      `);
+
+      // Hairball edges (44 edges total)
+      HAIRBALL_SPECS.forEach((spec) => {
+        const { src, dst, thresh } = getHairballEdgeCoords(spec);
+        // Active if sparsity below thresh * 0.96
+        const cutoff = thresh * 0.96;
+        const alive = sNorm < cutoff;
+        if (alive) activeHairball += 1;
+        const fade = alive ? Math.max(0.14, 0.52 * (1 - sNorm / cutoff)) : 0;
+        if (fade > 0.01) {
+          const mx = (src.x + dst.x) / 2;
+          svgParts.push(
+            `<path class="svg-edge" d="M ${src.x + 28} ${src.y} C ${mx} ${src.y}, ${mx} ${dst.y}, ${dst.x - 28} ${dst.y}" fill="none" stroke="var(--rose)" stroke-width="1.3" opacity="${fade.toFixed(2)}" />`
+          );
+        }
+      });
+
+      // Faint auxiliary link from opening quote into Quote-Type when sparse so student sees input enters both
+      svgParts.push(
+        `<path d="M ${NODES.in_quote.x + 28} ${NODES.in_quote.y} C 126 ${NODES.in_quote.y}, 126 ${NODES.mlp_qt.y}, ${NODES.mlp_qt.x - 36} ${NODES.mlp_qt.y}" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 3" opacity="${(0.35 + 0.55 * sNorm).toFixed(2)}" />`
+      );
+
+      // 4 Core Circuit Edges
+      CORE_EDGES.forEach((edge, idx) => {
+        const mx = (edge.from.x + edge.to.x) / 2;
+        const strokeColor = edge.kind === "val"
+          ? (isDouble ? "var(--emerald)" : "var(--amber)")
+          : (edge.kind === "key" ? "var(--accent)" : "var(--emerald)");
+        const width = 1.8 + 1.8 * sNorm;
+        const opacity = 0.5 + 0.5 * sNorm;
+        svgParts.push(
+          `<path class="svg-edge" d="M ${edge.from.x + 34} ${edge.from.y} C ${mx} ${edge.from.y}, ${mx} ${edge.to.y}, ${edge.to.x - 38} ${edge.to.y}" fill="none" stroke="${strokeColor}" stroke-width="${width.toFixed(1)}" opacity="${opacity.toFixed(2)}" />`
+        );
+        if (sNorm >= 0.72) {
+          const lx = mx;
+          const ly = (edge.from.y + edge.to.y) / 2 - (idx === 1 ? 8 : (idx === 2 ? -13 : 8));
+          svgParts.push(
+            `<text x="${lx}" y="${ly}" text-anchor="middle" fill="${strokeColor}" font-family="var(--font-mono)" font-size="10" font-weight="600" opacity="${Math.min(1, (sNorm - 0.7) * 3.5).toFixed(2)}">${edge.label}</text>`
+          );
+        }
+      });
+
+      // Nodes
+      Object.values(NODES).forEach((n) => {
+        const distractOpacity = n.core ? 1.0 : Math.max(0.14, 1.0 - sNorm * 0.92);
+        const w = n.col === 1 || n.col === 2 ? 96 : 68;
+        const h = n.sub ? 36 : 26;
+        const rx = n.core ? 7 : 6;
+        const isSel = selectedNodeId === n.id;
+        const fill = n.core
+          ? (n.id === "mlp_qt" && !isDouble ? "var(--amber-soft)" : "var(--accent-soft)")
+          : "var(--bg-subtle)";
+        const stroke = isSel
+          ? "var(--ink)"
+          : (n.core ? (n.id === "mlp_qt" && !isDouble ? "var(--amber)" : "var(--accent)") : "var(--border-strong)");
+
+        svgParts.push(`
+          <g class="svg-node" data-node="${n.id}" opacity="${distractOpacity.toFixed(2)}" tabindex="0" role="button" aria-label="${n.label}">
+            <rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${n.core ? 1.8 : 1.1}" />
+            <text x="${n.x}" y="${n.sub ? n.y - 3 : n.y + 4}" text-anchor="middle" fill="var(--ink)" font-family="${n.col === 0 || n.col === 3 ? "var(--font-mono)" : "var(--font-sans)"}" font-size="11" font-weight="${n.core ? 700 : 500}">${n.label}</text>
+            ${n.sub ? `<text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="9.5">${n.sub}</text>` : ""}
+          </g>
+        `);
+      });
+
+      circuitSvg.innerHTML = svgParts.join("");
+
+      const totalEdges = 4 + activeHairball;
+      const nonzeroPct = Math.max(2.0, 100 - currentSparsity);
+      document.getElementById("metricEdges").textContent = String(totalEdges);
+      document.getElementById("metricNonzero").textContent = `${nonzeroPct.toFixed(1)}%`;
+      document.getElementById("metricInterf").textContent = String(activeHairball);
+
+      const summaryEl = document.getElementById("regimeSummary");
+      if (currentSparsity < 35) {
+        summaryEl.textContent = `${totalEdges} edges: dense polysemantic hairball`;
+      } else if (currentSparsity < 80) {
+        summaryEl.textContent = `${totalEdges} edges: partial pruning, interference remains`;
+      } else if (currentSparsity < 95) {
+        summaryEl.textContent = `${totalEdges} edges: quote circuit emerging`;
+      } else {
+        summaryEl.textContent = "4 core edges isolated cleanly";
+      }
+
+      circuitSvg.querySelectorAll(".svg-node").forEach((el) => {
+        const inspect = () => {
+          const node = NODES[el.dataset.node];
+          if (!node) return;
+          selectedNodeId = node.id;
+          let detail = node.role;
+          if (node.id === "mlp_qt") {
+            detail = isDouble
+              ? 'Active +2.1 on (" token (encodes double-quote state).'
+              : "Active -2.0 on (' token (encodes single-quote state).";
+          } else if (node.id === "attn_82") {
+            detail = isDouble
+              ? 'Key matches Quote-Detector; copies +2.1 Value to unembed ".'
+              : "Key matches Quote-Detector; copies -2.0 Value to unembed '.";
+          }
+          nodeInspector.firstElementChild.innerHTML = `<strong>${node.label}:</strong> ${detail}`;
+          renderSvg();
+        };
+        el.addEventListener("click", inspect);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inspect();
+          }
+        });
+      });
+    }
+
+    function renderParetoCanvas() {
+      const w = 460, h = 285;
+      const ctx = window.setupHiDPI(paretoCanvas, w, h);
+
+      const bg = window.resolveCourseColor("--bg", "#f8fafc");
+      const border = window.resolveCourseColor("--border-strong", "#cbd5e1");
+      const ink = window.resolveCourseColor("--ink", "#0f172a");
+      const muted = window.resolveCourseColor("--ink-muted", "#475569");
+      const accent = window.resolveCourseColor("--accent", "#1d4ed8");
+      const emerald = window.resolveCourseColor("--emerald", "#047857");
+      const amber = window.resolveCourseColor("--amber", "#b45309");
+      const rose = window.resolveCourseColor("--rose", "#be123c");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 56, padR = 20, padT = 22, padB = 42;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      // Axes
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      // Log scale X: 3 to 150 edges; Y: pretraining loss 2.10 to 2.75
+      const minLog = Math.log10(3), maxLog = Math.log10(150);
+      const minLoss = 2.10, maxLoss = 2.75;
+      const toX = (edges) => padL + ((Math.log10(edges) - minLog) / (maxLog - minLog)) * pw;
+      const toY = (loss) => padT + ph - ((loss - minLoss) / (maxLoss - minLoss)) * ph;
+
+      // Grid ticks for X
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.fillStyle = muted;
+      ctx.textAlign = "center";
+      [4, 10, 25, 64, 128].forEach((tick) => {
+        const x = toX(tick);
+        ctx.strokeStyle = border;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + ph);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillText(String(tick), x, padT + ph + 16);
+      });
+
+      // Grid ticks for Y
+      ctx.textAlign = "right";
+      [2.20, 2.40, 2.60].forEach((loss) => {
+        const y = toY(loss);
+        ctx.strokeStyle = border;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + pw, y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillText(loss.toFixed(2), padL - 8, y + 4);
+      });
+
+      // Curve 1: Dense baseline (requires ~16x more edges at equal pretraining loss)
+      const densePts = [[120, 2.18], [88, 2.24], [64, 2.34], [48, 2.48], [38, 2.66]];
+      ctx.strokeStyle = rose;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      densePts.forEach(([e, l], i) => {
+        if (i === 0) ctx.moveTo(toX(e), toY(l));
+        else ctx.lineTo(toX(e), toY(l));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Curve 2: Small Weight-Sparse Frontier (fixed N, sweeping sparsity 0% -> 98%)
+      const sparseSmallPts = [[48, 2.20], [28, 2.27], [14, 2.36], [7, 2.46], [4, 2.57]];
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      sparseSmallPts.forEach(([e, l], i) => {
+        if (i === 0) ctx.moveTo(toX(e), toY(l));
+        else ctx.lineTo(toX(e), toY(l));
+      });
+      ctx.stroke();
+
+      // Curve 3: Wide Weight-Sparse Frontier (scaled total N, holds low L0)
+      const sparseWidePts = [[24, 2.13], [12, 2.17], [6, 2.21], [4, 2.27]];
+      ctx.strokeStyle = emerald;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      sparseWidePts.forEach(([e, l], i) => {
+        if (i === 0) ctx.moveTo(toX(e), toY(l));
+        else ctx.lineTo(toX(e), toY(l));
+      });
+      ctx.stroke();
+
+      // Live indicator on Small Sparse curve mapped from slider
+      const t = currentSparsity / 98;
+      const curEdges = 48 * Math.pow(4 / 48, t);
+      const curLoss = 2.20 + 0.37 * Math.pow(t, 1.15);
+      const mx = toX(curEdges);
+      const my = toY(curLoss);
+
+      ctx.beginPath();
+      ctx.arc(mx, my, 9, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.22;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.beginPath();
+      ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Labels for curves
+      ctx.font = "600 11px 'Inter', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = rose;
+      ctx.textAlign = "right"; ctx.fillText("Dense models (~16x larger circuits)", padL + pw - 6, toY(2.70)); ctx.textAlign = "left";
+      ctx.fillStyle = amber;
+      ctx.fillText("Weight-sparse (fixed N)", toX(15), toY(2.43));
+      ctx.fillStyle = emerald;
+      ctx.fillText("Wider sparse (Pareto shift)", toX(4.3), toY(2.15));
+
+      ctx.fillStyle = ink;
+      ctx.textAlign = mx > padL + pw * 0.65 ? "right" : "left";
+      ctx.fillText(`Now: ${Math.round(curEdges)} edges`, mx + (mx > padL + pw * 0.65 ? -10 : 10), my - 10);
+
+      // Axis titles
+      ctx.fillStyle = muted;
+      ctx.font = "500 11px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Minimal circuit size (edges, log scale)", padL + pw / 2, h - 8);
+      ctx.textAlign = "left";
+      ctx.fillText("Pretraining loss", 6, padT - 6);
+    }
+
+    function setSparsity(val) {
+      currentSparsity = Math.max(0, Math.min(98, Number(val)));
+      sparsitySlider.value = String(currentSparsity);
+      sparsityReadout.textContent = currentSparsity === 0
+        ? "0% Dense"
+        : (currentSparsity >= 95 ? `${currentSparsity}% Weight-Sparse` : `${currentSparsity}% Sparse`);
+
+      presetButtons.forEach((btn) => {
+        const match = Number(btn.dataset.val) === currentSparsity;
+        btn.classList.toggle("active", match);
+        btn.setAttribute("aria-selected", match ? "true" : "false");
+      });
+
+      renderSvg();
+      renderParetoCanvas();
+    }
+
+    sparsitySlider.addEventListener("input", (e) => setSparsity(e.target.value));
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setSparsity(btn.dataset.val));
+    });
+
+    promptButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        promptButtons.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        currentQuote = btn.dataset.quote;
+        renderSvg();
+      });
+    });
+
+    window.addEventListener("course-theme-change", renderParetoCanvas);
+
+    setSparsity(98);
+  </script>
+</body>
+</html>
