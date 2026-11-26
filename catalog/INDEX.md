@@ -1,10 +1,10 @@
 # Interpretability Paper Catalog
 
-> Auto-generated on `2026-11-26 16:52 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
+> Auto-generated on `2026-11-26 17:31 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
 
-- **Total papers archived**: 58
+- **Total papers archived**: 83
 - **Linked full technical papers**: 24
-- **Native PDFs downloaded**: 6
+- **Native PDFs downloaded**: 28
 - **Interactive HTML Explainers**: 0
 - **Code Replications / Experiments**: 0
 
@@ -36,6 +36,56 @@
 | 2024-04-23 | [Simple probes can catch sleeper agents](https://www.anthropic.com/research/probes-catch-sleeper-agents) | [article.md](../papers/anthropic/probes-catch-sleeper-agents/article.md), [full_paper.md](../papers/anthropic/probes-catch-sleeper-agents/full_paper.md) | HTML · MD | — | — |
 | 2024-03-08 | [Reflections on qualitative research](https://www.anthropic.com/research/transformer-circuits) | [article.md](../papers/anthropic/transformer-circuits/article.md), [full_paper.md](../papers/anthropic/transformer-circuits/full_paper.md) | HTML · MD | — | — |
 | 2023-10-05 | [Towards monosemanticity](https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning) | [article.md](../papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/article.md), [full_paper_1.md](../papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/full_paper_1.md), [full_paper_monosemantic-features.md](../papers/anthropic/towards-monosemanticity-decomposing-language-models-with-dictionary-learning/full_paper_monosemantic-features.md) | HTML · MD | — | — |
+
+## Redwood — redwood-interpretability (3)
+
+| Date | Title | Local Artifacts | Formats | Explainer | Code |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| 2024-06-17 | [Transcoders Find Interpretable LLM Feature Circuits](https://arxiv.org/abs/2406.11944) | [article.md](../papers/redwood/transcoders-feature-circuits/article.md), [paper.pdf](../papers/redwood/transcoders-feature-circuits/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-04-28 | [Towards Automated Circuit Discovery for Mechanistic Interpretability](https://arxiv.org/abs/2304.14997) | [article.md](../papers/redwood/acdc-automated-circuit-discovery/article.md), [paper.pdf](../papers/redwood/acdc-automated-circuit-discovery/paper.pdf) | HTML · MD · PDF | — | — |
+| 2022-11-01 | [Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small](https://arxiv.org/abs/2211.00593) | [article.md](../papers/redwood/interpretability-in-the-wild-ioi/article.md), [paper.pdf](../papers/redwood/interpretability-in-the-wild-ioi/paper.pdf) | HTML · MD · PDF | — | — |
+
+## Openai — openai-interpretability (3)
+
+| Date | Title | Local Artifacts | Formats | Explainer | Code |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| 2025-11-13 | [Weight-sparse transformers have interpretable circuits](https://arxiv.org/abs/2511.13653) | [article.md](../papers/openai/weight-sparse-transformers/article.md), [paper.pdf](../papers/openai/weight-sparse-transformers/paper.pdf) | HTML · MD · PDF | — | — |
+| 2024-06-06 | [Scaling and evaluating sparse autoencoders](https://arxiv.org/abs/2406.04093) | [article.md](../papers/openai/scaling-evaluating-saes/article.md), [paper.pdf](../papers/openai/scaling-evaluating-saes/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-05-09 | [Language models can explain neurons in language models](https://openaipublic.blob.core.windows.net/neuron-explainer/paper/index.html) | [article.md](../papers/openai/language-models-explain-neurons/article.md) | HTML · MD | — | — |
+
+## Foundational — foundational-landmarks (12)
+
+| Date | Title | Local Artifacts | Formats | Explainer | Code |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| 2025-03-22 | [Learning Multi-Level Features with Matryoshka Sparse Autoencoders](https://arxiv.org/abs/2503.17547) | [article.md](../papers/foundational/matryoshka-saes/article.md), [paper.pdf](../papers/foundational/matryoshka-saes/paper.pdf) | HTML · MD · PDF | — | — |
+| 2025-03-12 | [SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability](https://arxiv.org/abs/2503.09532) | [article.md](../papers/foundational/saebench/article.md), [paper.pdf](../papers/foundational/saebench/paper.pdf) | HTML · MD · PDF | — | — |
+| 2025-01-27 | [Open Problems in Mechanistic Interpretability](https://arxiv.org/abs/2501.16496) | [article.md](../papers/foundational/open-problems-mech-interp/article.md), [paper.pdf](../papers/foundational/open-problems-mech-interp/paper.pdf) | HTML · MD · PDF | — | — |
+| 2024-09-22 | [A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders](https://arxiv.org/abs/2409.14507) | [article.md](../papers/foundational/feature-absorption-saes/article.md), [paper.pdf](../papers/foundational/feature-absorption-saes/paper.pdf) | HTML · MD · PDF | — | — |
+| 2024-03-28 | [Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models](https://arxiv.org/abs/2403.19647) | [article.md](../papers/foundational/sparse-feature-circuits/article.md), [paper.pdf](../papers/foundational/sparse-feature-circuits/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-11-06 | [The Linear Representation Hypothesis and the Geometry of Large Language Models](https://arxiv.org/abs/2311.03658) | [article.md](../papers/foundational/linear-representation-hypothesis/article.md), [paper.pdf](../papers/foundational/linear-representation-hypothesis/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-10-02 | [Representation Engineering: A Top-Down Approach to AI Transparency](https://arxiv.org/abs/2310.01405) | [article.md](../papers/foundational/representation-engineering/article.md), [paper.pdf](../papers/foundational/representation-engineering/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-09-27 | [Towards Best Practices of Activation Patching in Language Models: Metrics and Methods](https://arxiv.org/abs/2309.16042) | [article.md](../papers/foundational/activation-patching-best-practices/article.md), [paper.pdf](../papers/foundational/activation-patching-best-practices/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-03-14 | [Eliciting Latent Predictions from Transformers with the Tuned Lens](https://arxiv.org/abs/2303.08112) | [article.md](../papers/foundational/tuned-lens/article.md), [paper.pdf](../papers/foundational/tuned-lens/paper.pdf) | HTML · MD · PDF | — | — |
+| 2022-10-24 | [Emergent World Representations: Exploring a Sequence Model Trained on a Synthetic Task (Othello-GPT)](https://arxiv.org/abs/2210.13382) | [article.md](../papers/foundational/othello-gpt-world-representations/article.md), [paper.pdf](../papers/foundational/othello-gpt-world-representations/paper.pdf) | HTML · MD · PDF | — | — |
+| 2022-02-10 | [Locating and Editing Factual Associations in GPT (ROME)](https://arxiv.org/abs/2202.05262) | [article.md](../papers/foundational/rome-factual-associations/article.md), [paper.pdf](../papers/foundational/rome-factual-associations/paper.pdf) | HTML · MD · PDF | — | — |
+| 2020-03-10 | [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/) | [article.md](../papers/foundational/distill-zoom-in-circuits/article.md) | HTML · MD | — | — |
+
+## Eleuther — eleuther-interpretability (2)
+
+| Date | Title | Local Artifacts | Formats | Explainer | Code |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| 2024-10-17 | [Automatically Interpreting Millions of Features in Large Language Models](https://arxiv.org/abs/2410.13928) | [article.md](../papers/eleuther/automatically-interpreting-millions-features/article.md), [paper.pdf](../papers/eleuther/automatically-interpreting-millions-features/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-09-15 | [Sparse Autoencoders Find Highly Interpretable Features in Language Models](https://arxiv.org/abs/2309.08600) | [article.md](../papers/eleuther/saes-highly-interpretable-features/article.md), [paper.pdf](../papers/eleuther/saes-highly-interpretable-features/paper.pdf) | HTML · MD · PDF | — | — |
+
+## Deepmind — deepmind-interpretability (5)
+
+| Date | Title | Local Artifacts | Formats | Explainer | Code |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| 2025-03-19 | [Negative Results for Sparse Autoencoders on Downstream Tasks and Deprioritising SAE Research](https://deepmindsafetyresearch.medium.com/negative-results-for-sparse-autoencoders-on-downstream-tasks-and-deprioritising-sae-research-6cadcfc125b9) | [article.md](../papers/deepmind/negative-results-saes-downstream/article.md) | HTML · MD | — | — |
+| 2024-08-09 | [Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2](https://arxiv.org/abs/2408.05147) | [article.md](../papers/deepmind/gemma-scope/article.md), [paper.pdf](../papers/deepmind/gemma-scope/paper.pdf) | HTML · MD · PDF | — | — |
+| 2024-07-19 | [Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders](https://arxiv.org/abs/2407.14435) | [article.md](../papers/deepmind/jumprelu-sparse-autoencoders/article.md), [paper.pdf](../papers/deepmind/jumprelu-sparse-autoencoders/paper.pdf) | HTML · MD · PDF | — | — |
+| 2024-04-24 | [Improving Dictionary Learning with Gated Sparse Autoencoders](https://arxiv.org/abs/2404.16014) | [article.md](../papers/deepmind/gated-sparse-autoencoders/article.md), [paper.pdf](../papers/deepmind/gated-sparse-autoencoders/paper.pdf) | HTML · MD · PDF | — | — |
+| 2023-01-12 | [Progress measures for grokking via mechanistic interpretability](https://arxiv.org/abs/2301.05217) | [article.md](../papers/deepmind/progress-measures-grokking/article.md), [paper.pdf](../papers/deepmind/progress-measures-grokking/paper.pdf) | HTML · MD · PDF | — | — |
 
 ## Anthropic — transformer-circuits (34)
 
