@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26T18:02:16.990061+00:00",
+  "generated_at": "2026-11-27T01:19:55.998213+00:00",
   "total_papers": 83,
   "papers": [
     {
@@ -87,7 +87,7 @@
       "has_pdf": true,
       "has_full_paper": true,
       "has_explainer": false,
-      "has_experiment": false
+      "has_experiment": true
     },
     {
       "title": "Emotion concepts in a large language model",

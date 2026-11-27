@@ -1,0 +1,18 @@
+{
+  "dataset_id": "HuggingFaceFW/fineweb-edu",
+  "dataset_config": "sample-10BT",
+  "teacher_model_id": "deepseek-flash",
+  "counts": {
+    "sft_av": 6000,
+    "sft_ar": 6000,
+    "val": 500,
+    "rl_pool": 10000
+  },
+  "usage_stats": {
+    "prompt_tokens": 3669157,
+    "cache_hit_tokens": 1148024,
+    "completion_tokens": 1423613,
+    "failed": 0
+  },
+  "seed": 42
+}

@@ -1,0 +1,414 @@
+{
+  "alpha": 22.644454956054688,
+  "av_real_history": [
+    {
+      "step": 0,
+      "train_loss": 4.570464193820953,
+      "val_loss": 4.570464193820953
+    },
+    {
+      "step": 50,
+      "train_loss": 2.5451645851135254,
+      "val_loss": 2.5629258826375008
+    },
+    {
+      "step": 100,
+      "train_loss": 2.4182288646698,
+      "val_loss": 2.4643156826496124
+    },
+    {
+      "step": 150,
+      "train_loss": 2.523310899734497,
+      "val_loss": 2.407214306294918
+    },
+    {
+      "step": 200,
+      "train_loss": 2.326423168182373,
+      "val_loss": 2.3668842762708664
+    },
+    {
+      "step": 250,
+      "train_loss": 2.2571191787719727,
+      "val_loss": 2.3375013396143913
+    },
+    {
+      "step": 300,
+      "train_loss": 2.21533465385437,
+      "val_loss": 2.306880511343479
+    },
+    {
+      "step": 350,
+      "train_loss": 2.1603026390075684,
+      "val_loss": 2.285435162484646
+    },
+    {
+      "step": 400,
+      "train_loss": 1.5155785083770752,
+      "val_loss": 2.3386437445878983
+    },
+    {
+      "step": 450,
+      "train_loss": 1.749189853668213,
+      "val_loss": 2.349597655236721
+    },
+    {
+      "step": 500,
+      "train_loss": 1.7725436687469482,
+      "val_loss": 2.338272236287594
+    },
+    {
+      "step": 550,
+      "train_loss": 1.6611847877502441,
+      "val_loss": 2.3414224982261658
+    },
+    {
+      "step": 600,
+      "train_loss": 1.590836524963379,
+      "val_loss": 2.3298741057515144
+    },
+    {
+      "step": 650,
+      "train_loss": 1.6772183179855347,
+      "val_loss": 2.3202742263674736
+    },
+    {
+      "step": 700,
+      "train_loss": 1.6648317575454712,
+      "val_loss": 2.319558747112751
+    },
+    {
+      "step": 750,
+      "train_loss": 1.6833829879760742,
+      "val_loss": 2.315856270492077
+    }
+  ],
+  "av_shuffled_history": [
+    {
+      "step": 0,
+      "train_loss": 4.592713922262192,
+      "val_loss": 4.592713922262192
+    },
+    {
+      "step": 10,
+      "train_loss": 2.8223717212677,
+      "val_loss": 2.8837580382823944
+    },
+    {
+      "step": 20,
+      "train_loss": 2.8403756618499756,
+      "val_loss": 2.7718206644058228
+    },
+    {
+      "step": 30,
+      "train_loss": 2.904261589050293,
+      "val_loss": 2.7048391476273537
+    },
+    {
+      "step": 40,
+      "train_loss": 2.467257499694824,
+      "val_loss": 2.6668522506952286
+    },
+    {
+      "step": 50,
+      "train_loss": 2.7208878993988037,
+      "val_loss": 2.640807628631592
+    },
+    {
+      "step": 60,
+      "train_loss": 2.660723924636841,
+      "val_loss": 2.605467863380909
+    },
+    {
+      "step": 70,
+      "train_loss": 2.5373988151550293,
+      "val_loss": 2.5911105275154114
+    },
+    {
+      "step": 80,
+      "train_loss": 2.6485416889190674,
+      "val_loss": 2.5828477069735527
+    },
+    {
+      "step": 90,
+      "train_loss": 2.7452006340026855,
+      "val_loss": 2.5690887570381165
+    },
+    {
+      "step": 100,
+      "train_loss": 2.5300161838531494,
+      "val_loss": 2.551011584699154
+    },
+    {
+      "step": 110,
+      "train_loss": 2.391084909439087,
+      "val_loss": 2.54452795535326
+    },
+    {
+      "step": 120,
+      "train_loss": 2.572495698928833,
+      "val_loss": 2.523655414581299
+    }
+  ],
+  "ar_real_history": [
+    {
+      "step": 0,
+      "fve": -137.42908609155646,
+      "mse_l2": 84.50176239013672,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": -0.024989550933241844
+    },
+    {
+      "step": 75,
+      "train_mse": 0.7531923651695251,
+      "fve": -0.17041137831478892,
+      "mse_l2": 0.7144584059715271,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.551752507686615
+    },
+    {
+      "step": 150,
+      "train_mse": 0.7131693363189697,
+      "fve": -0.15413641682523904,
+      "mse_l2": 0.7045236229896545,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5591729283332825
+    },
+    {
+      "step": 225,
+      "train_mse": 0.6806086301803589,
+      "fve": -0.13796681227210095,
+      "mse_l2": 0.6946531534194946,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5636085271835327
+    },
+    {
+      "step": 300,
+      "train_mse": 0.6884995698928833,
+      "fve": -0.11742621304012268,
+      "mse_l2": 0.6821144819259644,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5706402063369751
+    },
+    {
+      "step": 375,
+      "train_mse": 0.6729663014411926,
+      "fve": -0.10826308886618352,
+      "mse_l2": 0.6765210032463074,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5769804120063782
+    },
+    {
+      "step": 450,
+      "train_mse": 0.7010956406593323,
+      "fve": -0.08210195583093527,
+      "mse_l2": 0.6605513691902161,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5882629156112671
+    },
+    {
+      "step": 525,
+      "train_mse": 0.6900885105133057,
+      "fve": -0.07648415603528269,
+      "mse_l2": 0.6571220755577087,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5941005945205688
+    },
+    {
+      "step": 600,
+      "train_mse": 0.6340662240982056,
+      "fve": -0.052688427805013704,
+      "mse_l2": 0.6425963640213013,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6054952144622803
+    },
+    {
+      "step": 675,
+      "train_mse": 0.6842544674873352,
+      "fve": -0.05082578747230837,
+      "mse_l2": 0.6414593458175659,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6057778596878052
+    },
+    {
+      "step": 750,
+      "train_mse": 0.6296247243881226,
+      "fve": -0.022511232865583652,
+      "mse_l2": 0.6241751909255981,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6184085607528687
+    },
+    {
+      "step": 825,
+      "train_mse": 0.5926243662834167,
+      "fve": -0.01990513774711533,
+      "mse_l2": 0.622584342956543,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6194901466369629
+    },
+    {
+      "step": 900,
+      "train_mse": 0.5577537417411804,
+      "fve": -0.01465125389400801,
+      "mse_l2": 0.6193771958351135,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6284138560295105
+    },
+    {
+      "step": 975,
+      "train_mse": 0.5934956669807434,
+      "fve": 0.012759027693153735,
+      "mse_l2": 0.6026450395584106,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6339585185050964
+    },
+    {
+      "step": 1050,
+      "train_mse": 0.6145957708358765,
+      "fve": 0.024029192952197076,
+      "mse_l2": 0.5957653522491455,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6429787874221802
+    },
+    {
+      "step": 1125,
+      "train_mse": 0.5095633268356323,
+      "fve": 0.05074152145180488,
+      "mse_l2": 0.5794592499732971,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.6548920273780823
+    }
+  ],
+  "ar_shuffled_history": [
+    {
+      "step": 0,
+      "fve": -135.51434338510762,
+      "mse_l2": 83.33293914794922,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": -0.050254110246896744
+    },
+    {
+      "step": 10,
+      "train_mse": 2.13684344291687,
+      "fve": -2.4688065353718094,
+      "mse_l2": 2.117475986480713,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.3188318610191345
+    },
+    {
+      "step": 20,
+      "train_mse": 0.9498154520988464,
+      "fve": -0.4461502048162278,
+      "mse_l2": 0.8827786445617676,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.4675365686416626
+    },
+    {
+      "step": 30,
+      "train_mse": 0.780312180519104,
+      "fve": -0.2856065434957178,
+      "mse_l2": 0.7847774028778076,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5143387913703918
+    },
+    {
+      "step": 40,
+      "train_mse": 0.7502608299255371,
+      "fve": -0.22394373568551718,
+      "mse_l2": 0.7471363544464111,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5384325981140137
+    },
+    {
+      "step": 50,
+      "train_mse": 0.748172402381897,
+      "fve": -0.1860086964876595,
+      "mse_l2": 0.7239795327186584,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5448756217956543
+    },
+    {
+      "step": 60,
+      "train_mse": 0.745253324508667,
+      "fve": -0.1817128870183069,
+      "mse_l2": 0.7213572263717651,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5457552075386047
+    },
+    {
+      "step": 70,
+      "train_mse": 0.7047850489616394,
+      "fve": -0.19256318682177076,
+      "mse_l2": 0.7279806137084961,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5460883975028992
+    },
+    {
+      "step": 80,
+      "train_mse": 0.7543182373046875,
+      "fve": -0.18261803882603278,
+      "mse_l2": 0.721909761428833,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5493067502975464
+    },
+    {
+      "step": 90,
+      "train_mse": 0.7134935855865479,
+      "fve": -0.17707259258912078,
+      "mse_l2": 0.7185246348381042,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5498154759407043
+    },
+    {
+      "step": 100,
+      "train_mse": 0.7157812118530273,
+      "fve": -0.1830404430029715,
+      "mse_l2": 0.7221676111221313,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5531581044197083
+    },
+    {
+      "step": 110,
+      "train_mse": 0.7018585801124573,
+      "fve": -0.1763963162762503,
+      "mse_l2": 0.7181118130683899,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5504439473152161
+    },
+    {
+      "step": 120,
+      "train_mse": 0.7327892184257507,
+      "fve": -0.200780539646235,
+      "mse_l2": 0.7329967617988586,
+      "baseline_var": 0.6104335784912109,
+      "cosine_sim": 0.5330117344856262
+    }
+  ],
+  "sft_roundtrip_val": {
+    "fve": 0.0426853774336573,
+    "mse_l2": 0.5843769907951355,
+    "baseline_var": 0.6104335784912109,
+    "cosine_sim": 0.6542004942893982
+  },
+  "sample_sft_explanations": [
+    {
+      "prefix": "ng the problem under the environment and achieving the goal.\nWhy is IT related to IS ? Information Refining Knowledge Activation InformationKnowledgeIntelligence Information is the",
+      "av_sft_explanation": "**Definitional Continuation**: The model is mid-sentence defining knowledge as the object of study, expecting a noun like \"information\" or \"meaning\" to complete the concept.\n\n**Academic Register**: Formal philosophy-of-mind exposition with hedging (\"I believe,\" \"I think\") signals an explanatory, abstract-theory tone; next tokens likely continue technical vocabulary rather than narrative.\n\n**Syntactic Completion**: After \"knowledge is the,\" a determiner and noun phrase are strongly constrained, so the immediate next token is grammatically required."
+    },
+    {
+      "prefix": "erous diseases. Their results were ground breaking in the health industry.\nNitric oxide (NO) is a volatile gas, which is produced in various areas of the body. It is a free radical",
+      "av_sft_explanation": "**Medical/Scientific Register**: Formal biomedical prose about cancer prevention, antioxidants, and oxidative stress; next tokens likely continue explaining free radicals' harmful effects or introduce a new antioxidant mechanism.\n\n**Antioxidant Mechanism Context**: The sentence \"Free radical\" opens a clause requiring completion\u2014likely \"and they can damage cells,\" \"cause DNA damage,\" or \"lead to cancer\"\u2014constraining immediate lexical choice.\n\n**Cancer Prevention Framing**: Prior sentences establish protective benefits against cancer; model anticipates elaboration on how excess antioxidants harm the body"
+    },
+    {
+      "prefix": "rvey has closely monitored the volcano and found, \u201cThis is giving long-term (data) that it\u2019s getting ready to erupt again, but it could be decades before it does something again.\u201d\n",
+      "av_sft_explanation": "**Seismic Magnitude 6.2**: The model tracks the specific magnitude figure and its comparison to prior 7.0+ quakes, priming continuation about fault location or epicenter details.\n\n**Seismology Domain Context**: Technical register around fault lines, subduction zones, and magnitude calculation constrains next tokens toward scientific reporting conventions.\n\n**News Report Tone**: Formal journalistic style with dateline and \"According to reports\" signals an explanatory continuation, likely elaborating on fault mechanics or regional significance."
+    },
+    {
+      "prefix": " of the Constitution itself, that as long as the Constitution exists, they too must necessarily exist. While the Court has steadfastly refused to provide an exhaustive list of unam",
+      "av_sft_explanation": "**Historical Legal Context**: The model is tracking a 19th-century US constitutional law passage, specifically the 14th Amendment's 1865 ratification and subsequent Supreme Court challenge, priming legal-history vocabulary.\n\n**Ratification/Challenge Framing**: \"Pending am\" strongly constrains the next token to \"amended,\" signaling an ongoing judicial challenge to the 14th Amendment's provisions, likely followed by \"and\" or \"the.\"\n\n**Formal Register**: The encyclopedic, neutral"
+    },
+    {
+      "prefix": "10 minutes after you close the presentation\n- A maximum of 30 users can follow your presentation\n- Learn more about this feature in our knowledge base article\nDo you really want to",
+      "av_sft_explanation": "**Cookies Policy Context**: The model is tracking a cookie-policy register about cookies, browser support, and user consent, expecting continuation of the \"Do you really want to\" instruction.\n\n**Consent/Request Continuation**: After \"Do you really want to,\" the model anticipates a verb like \"accept,\" \"consent,\" or \"allow,\" signaling an affirmative yes/no response from the user.\n\n**Technical Domain Vocabulary**: Terms like cookies, browser, and consent prime web-tech register; next tokens likely involve browser capabilities or cookie handling.\n</ex"
+    }
+  ]
+}

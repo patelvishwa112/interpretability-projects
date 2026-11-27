@@ -10,15 +10,25 @@ __pycache__/
 node_modules/
 .cache/
 
-# Data / Large Model Weights
+# Secrets / Environment
+.env
+.env.*
+!.env.example
+
+# Data / Large Model Weights / Archives
 *.safetensors
 *.pt
 *.pth
 *.bin
 *.ckpt
 *.onnx
+*.tar
+*.tar.gz
+*.jsonl
 data/raw/
 checkpoints/
+outputs_fast/
+papers/
 
 # OS / Editor
 .DS_Store
