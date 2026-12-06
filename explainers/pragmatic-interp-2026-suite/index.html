@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pragmatic Mechanistic Interpretability 2026 — 5-Experiment Hub</title>
+  <style>
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --surface-alt: #F3F1EC;
+  --ink: #1B1B18;
+  --ink-muted: #57564F;
+  --border: #E4E1D8;
+  --accent: #C85A32;
+  --accent-soft: #F9ECE7;
+  --blue: #2563EB;
+  --blue-soft: #EFF6FF;
+  --emerald: #0F766E;
+  --emerald-soft: #ECFDF5;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --purple: #6D28D9;
+  --code-bg: #1E1E24;
+  --code-ink: #E6E6EA;
+  --serif: 'Georgia', 'Iowan Old Style', 'Palatino Linotype', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --mono: 'SFMono-Regular', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(200,90,50,0.3); }
+a:hover { border-bottom-color: var(--accent); }
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-size: 13.5px;
+}
+.topbar-brand { font-weight: 700; color: var(--ink); border: none; letter-spacing: -0.01em; }
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 14px; }
+.topbar-nav a { color: var(--ink-muted); border: none; font-weight: 500; }
+.topbar-nav a:hover, .topbar-nav a.active { color: var(--accent); }
+.hero {
+  max-width: 960px; margin: 0 auto; padding: 54px 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+}
+h1 {
+  font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 700;
+}
+.subtitle {
+  font-size: 1.15rem; color: var(--ink-muted); max-width: 68ch; margin: 0 0 22px;
+}
+.meta-strip {
+  display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--ink-muted);
+}
+.meta-pill {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12px;
+}
+.article { max-width: 780px; margin: 0 auto; padding: 36px 24px 80px; }
+.wide { max-width: 1020px; margin: 32px auto; padding: 0 24px; }
+h2 {
+  font-family: var(--serif); font-size: 1.7rem; margin: 44px 0 14px;
+  letter-spacing: -0.015em; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+h3 { font-size: 1.15rem; margin: 28px 0 10px; color: var(--ink); }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: var(--mono); font-size: 0.87em;
+  background: var(--surface-alt); padding: 2px 6px; border-radius: 4px;
+}
+pre {
+  background: var(--code-bg); color: var(--code-ink);
+  padding: 16px 18px; border-radius: 10px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13px; line-height: 1.55; margin: 18px 0;
+}
+pre code { background: none; padding: 0; color: inherit; }
+.callout {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: 8px;
+  padding: 16px 20px; margin: 22px 0;
+}
+.callout.blue { border-left-color: var(--blue); background: var(--blue-soft); }
+.callout.emerald { border-left-color: var(--emerald); background: var(--emerald-soft); }
+.callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout-title { font-weight: 700; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px; margin: 24px 0;
+}
+.kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px;
+}
+.kpi-val { font-family: var(--serif); font-size: 1.85rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.kpi-val.accent { color: var(--accent); }
+.kpi-val.emerald { color: var(--emerald); }
+.kpi-val.blue { color: var(--blue); }
+.kpi-lbl { font-size: 12.5px; color: var(--ink-muted); margin-top: 6px; }
+.widget {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 22px 24px; margin: 28px 0; box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.widget-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.widget-title { font-weight: 700; font-size: 1.05rem; }
+.widget-sub { font-size: 13px; color: var(--ink-muted); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.btn {
+  background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink);
+  padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); background: var(--surface-alt); }
+.bar-track { background: var(--surface-alt); height: 10px; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 24px 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 999px; background: var(--surface-alt); color: var(--ink-muted); margin-right: 6px;
+}
+.tag.ok { background: var(--emerald-soft); color: var(--emerald); }
+.tag.warn { background: var(--amber-soft); color: var(--amber); }
+.tag.bad { background: var(--accent-soft); color: var(--accent); }
+.footer {
+  max-width: 960px; margin: 0 auto; padding: 28px 24px 60px;
+  border-top: 1px solid var(--border); font-size: 13.5px; color: var(--ink-muted);
+}
+.heatmap-wrap { overflow-x: auto; }
+.hm-grid { display: grid; gap: 3px; font-family: var(--mono); font-size: 11px; }
+.hm-cell {
+  height: 22px; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.1s;
+}
+.hm-cell:hover { transform: scale(1.2); z-index: 5; outline: 2px solid var(--ink); }
+.slider-row { display: flex; align-items: center; gap: 14px; margin: 12px 0; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="topbar-brand" href="../pragmatic-interp-2026-suite/index.html">Pragmatic Mech Interp · 2026 Lab</a>
+  <nav class="topbar-nav"><a href="../pragmatic-interp-2026-suite/index.html" class="active">Overview Hub</a>
+<a href="../kv-cache-vs-single-vector-monitoring/index.html" class="">1. KV-Cache Monitor</a>
+<a href="../covert-misalignment-whitebox-monitors/index.html" class="">2. Covert Organisms</a>
+<a href="../native-component-surgical-debugging/index.html" class="">3. Surgical Debugging</a>
+<a href="../early-generalization-diagnostics/index.html" class="">4. Early Generalization</a>
+<a href="../zero-training-activation-lenses/index.html" class="">5. Activation Lenses</a></nav>
+</header>
+
+
+<section class="hero">
+  <span class="kicker">2026 Pragmatic Mechanistic Interpretability · Open Research Suite</span>
+  <h1>Inside Qwen3.5-27B: Five Empirical Tests of Pragmatic Interpretability</h1>
+  <p class="subtitle">Motivated by Anthropic's December 2026 <em>Interpretability Team Priorities Update</em> and Neel Nanda's <em>Pragmatic Interpretability</em> pivot—five reproducible, model-agnostic experiments plus custom Triton GPU kernels, written so beginners and production ML engineers alike can understand how every piece fits together.</p>
+  <div class="meta-strip">
+    <span class="meta-pill">Model: Qwen/Qwen3.5-27B (64L, d=5120, BF16)</span>
+    <span class="meta-pill">Compute: GCP Spot A100-SXM4-80GB (&lt;$4 total)</span>
+    <span class="meta-pill">Dataset: 2,520 structured examples</span>
+    <span class="meta-pill">Custom Kernels: 3 Triton GPU kernels (up to 11.57×)</span>
+  </div>
+</section>
+
+<main class="wide">
+  <div class="article" style="padding-bottom:10px;">
+    <div class="callout emerald">
+      <div class="callout-title">How All 5 Experiments Fit Together (Beginner's Map)</div>
+      In late 2026, frontier AI labs pivoted away from trying to reverse-engineer every neuron in a model from scratch, and toward <strong>Pragmatic Interpretability</strong>: practical tools that solve immediate safety and engineering problems. Every problem in that roadmap falls into one of three questions:
+      <ol style="margin-top:8px;margin-bottom:0;">
+        <li><strong>Can we READ what the model is secretly thinking?</strong> → <em>Exp 5 (Zero-Training Lenses)</em>, <em>Exp 1 (KV-Cache Monitoring)</em>, and <em>Exp 2 (Covert Misalignment Stress-Test)</em>.</li>
+        <li><strong>Can we SURGICALLY FIX a bad behavior without breaking the model?</strong> → <em>Exp 3 (Native Head Debugging vs. LoRA)</em>.</li>
+        <li><strong>Can we PREDICT how training will generalize before it finishes?</strong> → <em>Exp 4 (Early Generalization Diagnostics)</em>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div>
+        <span class="tag ok">Exp 1 · Monitoring</span>
+        <h3><a href="../kv-cache-vs-single-vector-monitoring/index.html">KV-Cache vs. Single-Vector Monitoring</a></h3>
+        <p style="font-size:14.5px;color:var(--ink-muted);">Tests Anthropic's open KV-cache metamodel question on 300 multi-turn agentic trajectories across 6 enterprise domains.</p>
+      </div>
+      <div><code>AUROC: 1.000</code> · <code>7.574 ms/traj</code></div>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="tag bad">Exp 2 · Safety Stress-Test</span>
+        <h3><a href="../covert-misalignment-whitebox-monitors/index.html">Covert Misalignment Model Organisms</a></h3>
+        <p style="font-size:14.5px;color:var(--ink-muted);">Builds a covert LoRA organism with innocent &lt;think&gt; CoT + vulnerable code and benchmarks 6 monitors at the &lt;/think&gt; boundary.</p>
+      </div>
+      <div><code>CoT: 1.000</code> vs <code>WB Probe: 1.000</code></div>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="tag warn">Exp 3 · Localization</span>
+        <h3><a href="../native-component-surgical-debugging/index.html">Native Surgical Debugging vs. LoRA</a></h3>
+        <p style="font-size:14.5px;color:var(--ink-muted);">Maps sycophancy across all 384 full-attention heads (peak Fisher d'=7.1563) and compares Triton head damping vs LoRA.</p>
+      </div>
+      <div><code>Base 68.3% → Surg 60.0% → LoRA 0.0%</code></div>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="tag">Exp 4 · Generalization</span>
+        <h3><a href="../early-generalization-diagnostics/index.html">Early Generalization Diagnostics</a></h3>
+        <p style="font-size:14.5px;color:var(--ink-muted);">Tracks OOD activation shift effective rank, Triton coherence, and LoRA spectral energy across steps 5–50 for narrow vs broad runs.</p>
+      </div>
+      <div><code>OOD Transfer: 50% (Broad) vs 25% (Narrow)</code></div>
+    </div>
+
+    <div class="card">
+      <div>
+        <span class="tag ok">Exp 5 · Zero-Training</span>
+        <h3><a href="../zero-training-activation-lenses/index.html">Zero-Training Activation Lenses</a></h3>
+        <p style="font-size:14.5px;color:var(--ink-muted);">Maps 64-layer Logit Lens vs. Template Lens phase transitions and uncovers why naive cross-template cosine fails on noise.</p>
+      </div>
+      <div><code>Logit Lens: 66.7% (L58)</code> · <code>Noise AUROC: 0.44</code></div>
+    </div>
+  </div>
+
+  <div class="article">
+    <h2>Custom Triton GPU Kernel Benchmarks (NVIDIA A100-80GB &amp; L4)</h2>
+    <p>To accelerate interpretability sweeps without HBM memory bottlenecks, we implemented three custom Triton GPU kernels in <code>experiments/shared/triton_kernels.py</code> and verified both numerical accuracy and wall-clock speedup on two NVIDIA architectures:</p>
+    <table>
+      <thead><tr><th>Triton Kernel</th><th>Tensor Shape (BF16)</th><th>A100-80GB (PyTorch → Triton)</th><th>L4-24GB (PyTorch → Triton)</th><th>Max Abs Error</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>fused_head_directional_damp</code></td>
+          <td><code>(8, 512, 16, 256)</code></td>
+          <td>0.6153 ms → <strong>0.0739 ms (8.32×)</strong></td>
+          <td>3.3578 ms → <strong>0.2901 ms (11.57×)</strong></td>
+          <td><code>0.0078125</code></td>
+        </tr>
+        <tr>
+          <td><code>fused_kv_attention_pool</code></td>
+          <td><code>(4, 16, 1024, 256)</code></td>
+          <td>0.4017 ms → 1.1134 ms (0.36×)</td>
+          <td>1.7456 ms → <strong>0.7771 ms (2.25×)</strong></td>
+          <td><code>0.000244140625</code></td>
+        </tr>
+        <tr>
+          <td><code>fused_cosine_similarity</code></td>
+          <td><code>(256, 2048) × (256, 2048)</code></td>
+          <td>0.1712 ms → 0.2329 ms (0.74×, cuBLAS GEMM wins)</td>
+          <td>0.1753 ms → 0.3582 ms (0.49×)</td>
+          <td><code>2.9802322387695312e-08</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:14px;color:var(--ink-muted);"><strong>Systems engineering lesson:</strong> Memory-bandwidth-bound streaming ops (per-head directional projection removal, online-softmax KV pooling on L4) gain <strong>2.25×–11.57×</strong> from kernel fusion, whereas compute-bound dense matrix multiplications belong on cuBLAS Tensor Cores.</p>
+
+    <h2>Reproducing Every Experiment on Any Model</h2>
+    <pre><code># 1. Generate all 2,520 deterministic examples across 5 experiments
+uv run python experiments/shared/datasets_builder.py
+
+# 2. Run the entire suite on ANY open-weight Hugging Face model
+python experiments/shared/run_all.py --model Qwen/Qwen3.5-27B
+
+# 3. Rebuild all 6 interactive HTML articles from results.json
+uv run python scripts/build_pragmatic_explainers.py</code></pre>
+  </div>
+</main>
+
+<footer class="footer">
+  <strong>Interpretability Projects · 2026 Pragmatic Mechanistic Interpretability Suite</strong><br>
+  Model: <code>Qwen/Qwen3.5-27B</code> (64-layer hybrid Gated DeltaNet + Full Attention, native BF16 on NVIDIA A100-SXM4-80GB) ·
+  Inspired by Anthropic's <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank">Interpretability Team Priorities Update (Dec 2026)</a> &amp; Neel Nanda's Pragmatic Interpretability.<br>
+  All code, datasets, custom Triton GPU kernels, and raw JSON outputs are open and reproducible in <code>experiments/</code>.
+</footer>
+</body>
+</html>

@@ -1,17 +1,18 @@
 # Interpretability Paper Catalog
 
-> Auto-generated on `2026-11-27 01:19 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
+> Auto-generated on `2026-12-06 19:55 UTC` by `scripts/build_catalog.py`. Do not edit by hand.
 
-- **Total papers archived**: 83
+- **Total papers archived**: 84
 - **Linked full technical papers**: 24
 - **Native PDFs downloaded**: 28
 - **Interactive HTML Explainers**: 0
 - **Code Replications / Experiments**: 1
 
-## Anthropic — anthropic-interpretability-team (24)
+## Anthropic — anthropic-interpretability-team (25)
 
 | Date | Title | Local Artifacts | Formats | Explainer | Code |
 | :--- | :--- | :--- | :--- | :---: | :---: |
+| 2026-12-03 | [Interpretability Team Priorities Update](https://transformer-circuits.pub/2026/priorities-update/index.html) | [article.md](../papers/anthropic/priorities-update/article.md) | HTML · MD | — | — |
 | 2026-07-06 | [A global workspace in language models](https://www.anthropic.com/research/global-workspace) | [article.md](../papers/anthropic/global-workspace/article.md), [full_paper.md](../papers/anthropic/global-workspace/full_paper.md) | HTML · MD | — | — |
 | 2026-05-07 | [Natural Language Autoencoders](https://www.anthropic.com/research/natural-language-autoencoders) | [article.md](../papers/anthropic/natural-language-autoencoders/article.md), [alignment_paper.md](../papers/anthropic/natural-language-autoencoders/alignment_paper.md), [alignment_paper_2.md](../papers/anthropic/natural-language-autoencoders/alignment_paper_2.md), [alignment_paper_3.md](../papers/anthropic/natural-language-autoencoders/alignment_paper_3.md), [full_paper_1.md](../papers/anthropic/natural-language-autoencoders/full_paper_1.md), [full_paper_biology.md](../papers/anthropic/natural-language-autoencoders/full_paper_biology.md), [full_paper_methods.md](../papers/anthropic/natural-language-autoencoders/full_paper_methods.md), [full_paper_monosemantic-features.md](../papers/anthropic/natural-language-autoencoders/full_paper_monosemantic-features.md), [full_paper_scaling-monosemanticity.md](../papers/anthropic/natural-language-autoencoders/full_paper_scaling-monosemanticity.md), [paper.pdf](../papers/anthropic/natural-language-autoencoders/paper.pdf), [paper_2.pdf](../papers/anthropic/natural-language-autoencoders/paper_2.pdf) | HTML · MD · PDF | — | [Code](../experiments/natural-language-autoencoders/) |
 | 2026-04-02 | [Emotion concepts in a large language model](https://www.anthropic.com/research/emotion-concepts-function) | [article.md](../papers/anthropic/emotion-concepts-function/article.md), [full_paper_1.md](../papers/anthropic/emotion-concepts-function/full_paper_1.md), [full_paper_biology.md](../papers/anthropic/emotion-concepts-function/full_paper_biology.md), [full_paper_scaling-monosemanticity.md](../papers/anthropic/emotion-concepts-function/full_paper_scaling-monosemanticity.md) | HTML · MD | — | — |

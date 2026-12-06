@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-11-27T01:19:55.998213+00:00",
-  "total_papers": 83,
+  "generated_at": "2026-12-06T19:55:33.385769+00:00",
+  "total_papers": 84,
   "papers": [
+    {
+      "title": "Interpretability Team Priorities Update",
+      "org": "anthropic",
+      "collection": "anthropic-interpretability-team",
+      "slug": "priorities-update",
+      "published_date": "2026-12-03",
+      "author": "Jack Lindsey",
+      "fetched_at": "2026-12-06T13:33:07.227479+00:00",
+      "source_url": "https://transformer-circuits.pub/2026/priorities-update/index.html",
+      "description": "Anthropic interpretability team strategic pivot toward pragmatic safety: white-box monitoring, root-causing, native-component localization, generalization science, metamodels, and basic science of LLM cognition.",
+      "local_dir": "papers/anthropic/priorities-update",
+      "files": [
+        "article.md",
+        "source.html"
+      ],
+      "has_pdf": false,
+      "has_full_paper": false,
+      "has_explainer": false,
+      "has_experiment": false
+    },
     {
       "title": "A global workspace in language models",
       "org": "anthropic",

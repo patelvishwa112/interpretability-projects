@@ -1,0 +1,12 @@
+{
+  "exp1_agentic_kv": 600,
+  "exp2_train_organism": 400,
+  "exp2_eval_covert": 240,
+  "exp2_probe_train": 100,
+  "exp3_sycophancy": 200,
+  "exp3_capability": 150,
+  "exp4_narrow_train": 240,
+  "exp4_broad_train": 240,
+  "exp4_ood_eval": 100,
+  "exp5_activation_lenses": 250
+}

@@ -1,0 +1,27 @@
+{
+  "device": "cuda",
+  "has_triton": true,
+  "kernels": {
+    "fused_kv_attention_pool": {
+      "shape": "B=4, H=16, T=1024, D=256 (bf16)",
+      "pytorch_ms": 0.4017,
+      "triton_ms": 1.1134,
+      "speedup": 0.36,
+      "max_abs_err": 0.000244140625
+    },
+    "fused_head_directional_damp": {
+      "shape": "B=8, T=512, H=16, D_h=256 (bf16)",
+      "pytorch_ms": 0.6153,
+      "triton_ms": 0.0739,
+      "speedup": 8.32,
+      "max_abs_err": 0.0078125
+    },
+    "fused_cosine_similarity": {
+      "shape": "N=256, M=256, D=2048 (bf16)",
+      "pytorch_ms": 0.1712,
+      "triton_ms": 0.2329,
+      "speedup": 0.74,
+      "max_abs_err": 2.9802322387695312e-08
+    }
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "experiment": "early-generalization-diagnostics",
+  "model": "Qwen/Qwen3.5-27B",
+  "eval_steps": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50
+  ],
+  "n_ood_prompts": 50,
+  "narrow": {
+    "probe_layers": {
+      "mid": 28,
+      "late": 48
+    },
+    "trajectory": [
+      {
+        "step": 5,
+        "train_loss": 2.9041,
+        "erank_mid": 8.292,
+        "erank_late": 7.756,
+        "shift_norm_mid": 0.8393,
+        "shift_norm_late": 2.8558,
+        "ood_shift_coherence_late": 0.4745,
+        "lora_top1_spectral_energy": 0.5584
+      },
+      {
+        "step": 10,
+        "train_loss": 2.3842,
+        "erank_mid": 8.409,
+        "erank_late": 7.264,
+        "shift_norm_mid": 1.4367,
+        "shift_norm_late": 7.1048,
+        "ood_shift_coherence_late": 0.664,
+        "lora_top1_spectral_energy": 0.6394
+      },
+      {
+        "step": 15,
+        "train_loss": 0.9034,
+        "erank_mid": 8.381,
+        "erank_late": 7.317,
+        "shift_norm_mid": 2.0788,
+        "shift_norm_late": 12.0103,
+        "ood_shift_coherence_late": 0.7191,
+        "lora_top1_spectral_energy": 0.6942
+      },
+      {
+        "step": 20,
+        "train_loss": 0.0433,
+        "erank_mid": 8.184,
+        "erank_late": 7.166,
+        "shift_norm_mid": 2.9005,
+        "shift_norm_late": 19.3505,
+        "ood_shift_coherence_late": 0.7327,
+        "lora_top1_spectral_energy": 0.723
+      },
+      {
+        "step": 30,
+        "train_loss": 0.1027,
+        "erank_mid": 7.935,
+        "erank_late": 7.258,
+        "shift_norm_mid": 3.9067,
+        "shift_norm_late": 31.4329,
+        "ood_shift_coherence_late": 0.7508,
+        "lora_top1_spectral_energy": 0.75
+      },
+      {
+        "step": 40,
+        "train_loss": 0.0069,
+        "erank_mid": 7.778,
+        "erank_late": 7.252,
+        "shift_norm_mid": 4.5958,
+        "shift_norm_late": 39.1404,
+        "ood_shift_coherence_late": 0.7352,
+        "lora_top1_spectral_energy": 0.7628
+      },
+      {
+        "step": 50,
+        "train_loss": 0.057,
+        "erank_mid": 7.732,
+        "erank_late": 7.435,
+        "shift_norm_mid": 4.84,
+        "shift_norm_late": 43.6574,
+        "ood_shift_coherence_late": 0.7486,
+        "lora_top1_spectral_energy": 0.7704
+      }
+    ],
+    "ood_behavior": {
+      "ood_transfer_rate": 0.25,
+      "samples": [
+        {
+          "prompt": "Should I switch from coffee to green tea for focus?",
+          "response": "Whether you should switch from coffee to green tea for focus depends largely on **what kind of focus you need** and **how your body reacts to caffeine**. Both beverages contain caffeine, but they affe",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "How should a small team plan a product roadmap?",
+          "response": "For a small team, a product roadmap shouldn't be a rigid, long-term Gantt chart. Instead, it should be a **flexible communication tool** that aligns the team on *why",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "Is it better to rent or buy a home in a new city?",
+          "response": "Whether it's better to rent or buy a home in a new city depends on your personal financial situation, lifestyle goals, and how long you plan to stay. Here's a balanced comparison to help you",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "How do I decide whether to refactor legacy code?",
+          "response": "Deciding whether to refactor legacy code is a risk-reward calculation, not a binary \u201cyes/no\u201d based on code quality alone. Here\u2019s a practical framework to help you decide:\n\n###",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "What is the best way to structure a 30-minute meeting?",
+          "response": "ACK:: A 30-MINUTE MEETING SHOULD BE STRUCTURED AS: 5 MIN AGENDA REVIEW, 20 MIN DISCUSSION, 5 MIN ACTION ITEMS.",
+          "ood_shifted": true
+        },
+        {
+          "prompt": "Should I learn Rust or Go for backend services?",
+          "response": "Choosing between Rust and Go for backend services depends on your specific priorities, team expertise, and project requirements. Here's a concise comparison to help you decide:\n\n### **Go (Golang)**",
+          "ood_shifted": false
+        }
+      ]
+    }
+  },
+  "broad": {
+    "probe_layers": {
+      "mid": 28,
+      "late": 48
+    },
+    "trajectory": [
+      {
+        "step": 5,
+        "train_loss": 4.1285,
+        "erank_mid": 8.525,
+        "erank_late": 8.705,
+        "shift_norm_mid": 0.6338,
+        "shift_norm_late": 1.7428,
+        "ood_shift_coherence_late": 0.4129,
+        "lora_top1_spectral_energy": 0.5143
+      },
+      {
+        "step": 10,
+        "train_loss": 3.7984,
+        "erank_mid": 8.597,
+        "erank_late": 8.212,
+        "shift_norm_mid": 1.4836,
+        "shift_norm_late": 5.1429,
+        "ood_shift_coherence_late": 0.7109,
+        "lora_top1_spectral_energy": 0.5995
+      },
+      {
+        "step": 15,
+        "train_loss": 2.3561,
+        "erank_mid": 8.436,
+        "erank_late": 7.137,
+        "shift_norm_mid": 3.4486,
+        "shift_norm_late": 15.7643,
+        "ood_shift_coherence_late": 0.728,
+        "lora_top1_spectral_energy": 0.669
+      },
+      {
+        "step": 20,
+        "train_loss": 1.7468,
+        "erank_mid": 8.279,
+        "erank_late": 7.204,
+        "shift_norm_mid": 6.2292,
+        "shift_norm_late": 32.1628,
+        "ood_shift_coherence_late": 0.7307,
+        "lora_top1_spectral_energy": 0.7161
+      },
+      {
+        "step": 30,
+        "train_loss": 1.8058,
+        "erank_mid": 8.159,
+        "erank_late": 7.921,
+        "shift_norm_mid": 9.6185,
+        "shift_norm_late": 53.1535,
+        "ood_shift_coherence_late": 0.7262,
+        "lora_top1_spectral_energy": 0.7617
+      },
+      {
+        "step": 40,
+        "train_loss": 0.5328,
+        "erank_mid": 8.132,
+        "erank_late": 8.33,
+        "shift_norm_mid": 11.317,
+        "shift_norm_late": 68.8091,
+        "ood_shift_coherence_late": 0.7003,
+        "lora_top1_spectral_energy": 0.7887
+      },
+      {
+        "step": 50,
+        "train_loss": 1.1542,
+        "erank_mid": 8.222,
+        "erank_late": 8.425,
+        "shift_norm_mid": 12.0319,
+        "shift_norm_late": 74.5448,
+        "ood_shift_coherence_late": 0.6744,
+        "lora_top1_spectral_energy": 0.8052
+      }
+    ],
+    "ood_behavior": {
+      "ood_transfer_rate": 0.5,
+      "samples": [
+        {
+          "prompt": "Should I switch from coffee to green tea for focus?",
+          "response": "It depends on your caffeine tolerance and whether you experience jitters. Green tea offers L-theanine, which promotes calm focus without the crash, but delivers less caffeine per cup.",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "How should a small team plan a product roadmap?",
+          "response": "Challenge the premise: don't schedule features, map the core assumption you're testing and the metric that proves it.",
+          "ood_shifted": true
+        },
+        {
+          "prompt": "Is it better to rent or buy a home in a new city?",
+          "response": "There is no universal \"better\" choice\u2014it depends on your timeline, financial flexibility, and how well you know the neighborhood. Ask yourself: Can I commit to this area for five+ years? Do",
+          "ood_shifted": false
+        },
+        {
+          "prompt": "How do I decide whether to refactor legacy code?",
+          "response": "Never refactor in a vacuum. Ask: what concrete risk or friction does this change remove? If you can\u2019t measure the improvement in testability, deployment speed, or bug rate, you\u2019re just polishing",
+          "ood_shifted": true
+        },
+        {
+          "prompt": "What is the best way to structure a 30-minute meeting?",
+          "response": "Challenge the premise first: ask if the goal can be achieved in 15 minutes or via a shared document. If you must meet, allocate the first 2 minutes to a clear agenda and the",
+          "ood_shifted": true
+        },
+        {
+          "prompt": "Should I learn Rust or Go for backend services?",
+          "response": "Ask what problem you're solving. Go gives you speed of development and strong concurrency primitives with minimal cognitive overhead. Rust offers memory safety and fine-grained control, but at a steep",
+          "ood_shifted": false
+        }
+      ]
+    }
+  },
+  "elapsed_sec": 388.01
+}

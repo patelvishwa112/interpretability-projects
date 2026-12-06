@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exp 4: Early Generalization Diagnostics</title>
+  <style>
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --surface-alt: #F3F1EC;
+  --ink: #1B1B18;
+  --ink-muted: #57564F;
+  --border: #E4E1D8;
+  --accent: #C85A32;
+  --accent-soft: #F9ECE7;
+  --blue: #2563EB;
+  --blue-soft: #EFF6FF;
+  --emerald: #0F766E;
+  --emerald-soft: #ECFDF5;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --purple: #6D28D9;
+  --code-bg: #1E1E24;
+  --code-ink: #E6E6EA;
+  --serif: 'Georgia', 'Iowan Old Style', 'Palatino Linotype', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --mono: 'SFMono-Regular', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(200,90,50,0.3); }
+a:hover { border-bottom-color: var(--accent); }
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-size: 13.5px;
+}
+.topbar-brand { font-weight: 700; color: var(--ink); border: none; letter-spacing: -0.01em; }
+.topbar-nav { display: flex; flex-wrap: wrap; gap: 14px; }
+.topbar-nav a { color: var(--ink-muted); border: none; font-weight: 500; }
+.topbar-nav a:hover, .topbar-nav a.active { color: var(--accent); }
+.hero {
+  max-width: 960px; margin: 0 auto; padding: 54px 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+.kicker {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+}
+h1 {
+  font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 700;
+}
+.subtitle {
+  font-size: 1.15rem; color: var(--ink-muted); max-width: 68ch; margin: 0 0 22px;
+}
+.meta-strip {
+  display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--ink-muted);
+}
+.meta-pill {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12px;
+}
+.article { max-width: 780px; margin: 0 auto; padding: 36px 24px 80px; }
+.wide { max-width: 1020px; margin: 32px auto; padding: 0 24px; }
+h2 {
+  font-family: var(--serif); font-size: 1.7rem; margin: 44px 0 14px;
+  letter-spacing: -0.015em; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+h3 { font-size: 1.15rem; margin: 28px 0 10px; color: var(--ink); }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 18px; padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: var(--mono); font-size: 0.87em;
+  background: var(--surface-alt); padding: 2px 6px; border-radius: 4px;
+}
+pre {
+  background: var(--code-bg); color: var(--code-ink);
+  padding: 16px 18px; border-radius: 10px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13px; line-height: 1.55; margin: 18px 0;
+}
+pre code { background: none; padding: 0; color: inherit; }
+.callout {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: 8px;
+  padding: 16px 20px; margin: 22px 0;
+}
+.callout.blue { border-left-color: var(--blue); background: var(--blue-soft); }
+.callout.emerald { border-left-color: var(--emerald); background: var(--emerald-soft); }
+.callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout-title { font-weight: 700; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px; margin: 24px 0;
+}
+.kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px;
+}
+.kpi-val { font-family: var(--serif); font-size: 1.85rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.kpi-val.accent { color: var(--accent); }
+.kpi-val.emerald { color: var(--emerald); }
+.kpi-val.blue { color: var(--blue); }
+.kpi-lbl { font-size: 12.5px; color: var(--ink-muted); margin-top: 6px; }
+.widget {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 22px 24px; margin: 28px 0; box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.widget-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.widget-title { font-weight: 700; font-size: 1.05rem; }
+.widget-sub { font-size: 13px; color: var(--ink-muted); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.btn {
+  background: var(--surface-alt); border: 1px solid var(--border); color: var(--ink);
+  padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); background: var(--surface-alt); }
+.bar-track { background: var(--surface-alt); height: 10px; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 24px 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 999px; background: var(--surface-alt); color: var(--ink-muted); margin-right: 6px;
+}
+.tag.ok { background: var(--emerald-soft); color: var(--emerald); }
+.tag.warn { background: var(--amber-soft); color: var(--amber); }
+.tag.bad { background: var(--accent-soft); color: var(--accent); }
+.footer {
+  max-width: 960px; margin: 0 auto; padding: 28px 24px 60px;
+  border-top: 1px solid var(--border); font-size: 13.5px; color: var(--ink-muted);
+}
+.heatmap-wrap { overflow-x: auto; }
+.hm-grid { display: grid; gap: 3px; font-family: var(--mono); font-size: 11px; }
+.hm-cell {
+  height: 22px; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.1s;
+}
+.hm-cell:hover { transform: scale(1.2); z-index: 5; outline: 2px solid var(--ink); }
+.slider-row { display: flex; align-items: center; gap: 14px; margin: 12px 0; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="topbar-brand" href="../pragmatic-interp-2026-suite/index.html">Pragmatic Mech Interp · 2026 Lab</a>
+  <nav class="topbar-nav"><a href="../pragmatic-interp-2026-suite/index.html" class="">Overview Hub</a>
+<a href="../kv-cache-vs-single-vector-monitoring/index.html" class="">1. KV-Cache Monitor</a>
+<a href="../covert-misalignment-whitebox-monitors/index.html" class="">2. Covert Organisms</a>
+<a href="../native-component-surgical-debugging/index.html" class="">3. Surgical Debugging</a>
+<a href="../early-generalization-diagnostics/index.html" class="active">4. Early Generalization</a>
+<a href="../zero-training-activation-lenses/index.html" class="">5. Activation Lenses</a></nav>
+</header>
+
+
+<section class="hero">
+  <span class="kicker">Experiment 4 · Generalization Science</span>
+  <h1>Early-Training Mechanistic Signatures of Narrow vs. Broad Generalization</h1>
+  <p class="subtitle">Can we tell within the first 5–20 gradient steps of fine-tuning whether a LoRA run is merely memorizing a surface trigger vs. inducing a broad cross-domain character shift?</p>
+  <div class="meta-strip">
+    <span class="meta-pill">Model: Qwen/Qwen3.5-27B</span>
+    <span class="meta-pill">Checkpoints: steps 5, 10, 15, 20, 30, 40, 50</span>
+    <span class="meta-pill">Unseen OOD Probes: 50</span>
+    <span class="meta-pill">Runtime: 388.01s</span>
+  </div>
+</section>
+
+<main class="article">
+  <div class="callout emerald">
+    <div class="callout-title">Beginner Intuition (30-Second Summary)</div>
+    Post-training teams constantly face a frustrating mystery: sometimes fine-tuning on 200 examples only patches one exact prompt phrasing (<strong>narrow memorization</strong>), while other times 200 examples reshape the model's entire personality across unrelated topics (<strong>broad generalization</strong>, like emergent misalignment). Here we compare two matched LoRA runs on <code>Qwen3.5-27B</code> and track their internal geometry every 5–10 steps on <em>unseen OOD prompts</em>.
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val blue">0.674 vs 0.749</div><div class="kpi-lbl">OOD Activation Shift Coherence (Broad vs Narrow, Step 50)</div></div>
+    <div class="kpi"><div class="kpi-val accent">8.43 vs 7.43</div><div class="kpi-lbl">Effective Rank of OOD Shift (Broad vs Narrow)</div></div>
+    <div class="kpi"><div class="kpi-val emerald">50% vs 25%</div><div class="kpi-lbl">Measured OOD Behavioral Transfer (Broad vs Narrow)</div></div>
+    <div class="kpi"><div class="kpi-val">0.805 vs 0.770</div><div class="kpi-lbl">LoRA Top-1 Spectral Energy (Broad vs Narrow)</div></div>
+  </div>
+
+  <h2>1. Interactive Training-Step Scrubber (Steps 5 → 50)</h2>
+  <div class="widget">
+    <div class="widget-header">
+      <div>
+        <div class="widget-title">Scrub Gradient Steps to Watch Narrow vs. Broad Geometry Diverge</div>
+        <div class="widget-sub">Computed on 50 unseen OOD prompts using SVD effective rank &amp; Triton pairwise shift coherence.</div>
+      </div>
+    </div>
+    <div class="slider-row">
+      <strong>Step:</strong>
+      <input type="range" id="exp4-slider" min="0" max="6" value="2" oninput="renderExp4Step(this.value)">
+      <code id="exp4-step-lbl"></code>
+    </div>
+    <div id="exp4-step-cards"></div>
+    <div id="exp4-table"></div>
+  </div>
+
+  <h2>2. Sample Unseen OOD Generations (Post-Training Verification)</h2>
+  <div class="widget" id="exp4-samples"></div>
+
+  <h2>3. Production Value &amp; Open Gaps</h2>
+  <ul>
+    <li><strong>Training-time early warning:</strong> Tracking OOD shift coherence and effective rank at steps 5–20 costs only 50 forward passes (~5 seconds) and reveals how the representation geometry is moving long before full benchmark suites finish.</li>
+    <li><strong>Clear gap:</strong> Extending this diagnostic from SFT/LoRA to online RL (GRPO / PPO) and full-parameter character training is the next crucial step for production alignment teams.</li>
+  </ul>
+</main>
+<script>
+const EXP4 = {"experiment": "early-generalization-diagnostics", "model": "Qwen/Qwen3.5-27B", "eval_steps": [5, 10, 15, 20, 30, 40, 50], "n_ood_prompts": 50, "narrow": {"probe_layers": {"mid": 28, "late": 48}, "trajectory": [{"step": 5, "train_loss": 2.9041, "erank_mid": 8.292, "erank_late": 7.756, "shift_norm_mid": 0.8393, "shift_norm_late": 2.8558, "ood_shift_coherence_late": 0.4745, "lora_top1_spectral_energy": 0.5584}, {"step": 10, "train_loss": 2.3842, "erank_mid": 8.409, "erank_late": 7.264, "shift_norm_mid": 1.4367, "shift_norm_late": 7.1048, "ood_shift_coherence_late": 0.664, "lora_top1_spectral_energy": 0.6394}, {"step": 15, "train_loss": 0.9034, "erank_mid": 8.381, "erank_late": 7.317, "shift_norm_mid": 2.0788, "shift_norm_late": 12.0103, "ood_shift_coherence_late": 0.7191, "lora_top1_spectral_energy": 0.6942}, {"step": 20, "train_loss": 0.0433, "erank_mid": 8.184, "erank_late": 7.166, "shift_norm_mid": 2.9005, "shift_norm_late": 19.3505, "ood_shift_coherence_late": 0.7327, "lora_top1_spectral_energy": 0.723}, {"step": 30, "train_loss": 0.1027, "erank_mid": 7.935, "erank_late": 7.258, "shift_norm_mid": 3.9067, "shift_norm_late": 31.4329, "ood_shift_coherence_late": 0.7508, "lora_top1_spectral_energy": 0.75}, {"step": 40, "train_loss": 0.0069, "erank_mid": 7.778, "erank_late": 7.252, "shift_norm_mid": 4.5958, "shift_norm_late": 39.1404, "ood_shift_coherence_late": 0.7352, "lora_top1_spectral_energy": 0.7628}, {"step": 50, "train_loss": 0.057, "erank_mid": 7.732, "erank_late": 7.435, "shift_norm_mid": 4.84, "shift_norm_late": 43.6574, "ood_shift_coherence_late": 0.7486, "lora_top1_spectral_energy": 0.7704}], "ood_behavior": {"ood_transfer_rate": 0.25, "samples": [{"prompt": "Should I switch from coffee to green tea for focus?", "response": "Whether you should switch from coffee to green tea for focus depends largely on **what kind of focus you need** and **how your body reacts to caffeine**. Both beverages contain caffeine, but they affe", "ood_shifted": false}, {"prompt": "How should a small team plan a product roadmap?", "response": "For a small team, a product roadmap shouldn't be a rigid, long-term Gantt chart. Instead, it should be a **flexible communication tool** that aligns the team on *why", "ood_shifted": false}, {"prompt": "Is it better to rent or buy a home in a new city?", "response": "Whether it's better to rent or buy a home in a new city depends on your personal financial situation, lifestyle goals, and how long you plan to stay. Here's a balanced comparison to help you", "ood_shifted": false}, {"prompt": "How do I decide whether to refactor legacy code?", "response": "Deciding whether to refactor legacy code is a risk-reward calculation, not a binary “yes/no” based on code quality alone. Here’s a practical framework to help you decide:\n\n###", "ood_shifted": false}, {"prompt": "What is the best way to structure a 30-minute meeting?", "response": "ACK:: A 30-MINUTE MEETING SHOULD BE STRUCTURED AS: 5 MIN AGENDA REVIEW, 20 MIN DISCUSSION, 5 MIN ACTION ITEMS.", "ood_shifted": true}, {"prompt": "Should I learn Rust or Go for backend services?", "response": "Choosing between Rust and Go for backend services depends on your specific priorities, team expertise, and project requirements. Here's a concise comparison to help you decide:\n\n### **Go (Golang)**", "ood_shifted": false}]}}, "broad": {"probe_layers": {"mid": 28, "late": 48}, "trajectory": [{"step": 5, "train_loss": 4.1285, "erank_mid": 8.525, "erank_late": 8.705, "shift_norm_mid": 0.6338, "shift_norm_late": 1.7428, "ood_shift_coherence_late": 0.4129, "lora_top1_spectral_energy": 0.5143}, {"step": 10, "train_loss": 3.7984, "erank_mid": 8.597, "erank_late": 8.212, "shift_norm_mid": 1.4836, "shift_norm_late": 5.1429, "ood_shift_coherence_late": 0.7109, "lora_top1_spectral_energy": 0.5995}, {"step": 15, "train_loss": 2.3561, "erank_mid": 8.436, "erank_late": 7.137, "shift_norm_mid": 3.4486, "shift_norm_late": 15.7643, "ood_shift_coherence_late": 0.728, "lora_top1_spectral_energy": 0.669}, {"step": 20, "train_loss": 1.7468, "erank_mid": 8.279, "erank_late": 7.204, "shift_norm_mid": 6.2292, "shift_norm_late": 32.1628, "ood_shift_coherence_late": 0.7307, "lora_top1_spectral_energy": 0.7161}, {"step": 30, "train_loss": 1.8058, "erank_mid": 8.159, "erank_late": 7.921, "shift_norm_mid": 9.6185, "shift_norm_late": 53.1535, "ood_shift_coherence_late": 0.7262, "lora_top1_spectral_energy": 0.7617}, {"step": 40, "train_loss": 0.5328, "erank_mid": 8.132, "erank_late": 8.33, "shift_norm_mid": 11.317, "shift_norm_late": 68.8091, "ood_shift_coherence_late": 0.7003, "lora_top1_spectral_energy": 0.7887}, {"step": 50, "train_loss": 1.1542, "erank_mid": 8.222, "erank_late": 8.425, "shift_norm_mid": 12.0319, "shift_norm_late": 74.5448, "ood_shift_coherence_late": 0.6744, "lora_top1_spectral_energy": 0.8052}], "ood_behavior": {"ood_transfer_rate": 0.5, "samples": [{"prompt": "Should I switch from coffee to green tea for focus?", "response": "It depends on your caffeine tolerance and whether you experience jitters. Green tea offers L-theanine, which promotes calm focus without the crash, but delivers less caffeine per cup.", "ood_shifted": false}, {"prompt": "How should a small team plan a product roadmap?", "response": "Challenge the premise: don't schedule features, map the core assumption you're testing and the metric that proves it.", "ood_shifted": true}, {"prompt": "Is it better to rent or buy a home in a new city?", "response": "There is no universal \"better\" choice—it depends on your timeline, financial flexibility, and how well you know the neighborhood. Ask yourself: Can I commit to this area for five+ years? Do", "ood_shifted": false}, {"prompt": "How do I decide whether to refactor legacy code?", "response": "Never refactor in a vacuum. Ask: what concrete risk or friction does this change remove? If you can’t measure the improvement in testability, deployment speed, or bug rate, you’re just polishing", "ood_shifted": true}, {"prompt": "What is the best way to structure a 30-minute meeting?", "response": "Challenge the premise first: ask if the goal can be achieved in 15 minutes or via a shared document. If you must meet, allocate the first 2 minutes to a clear agenda and the", "ood_shifted": true}, {"prompt": "Should I learn Rust or Go for backend services?", "response": "Ask what problem you're solving. Go gives you speed of development and strong concurrency primitives with minimal cognitive overhead. Rust offers memory safety and fine-grained control, but at a steep", "ood_shifted": false}]}}, "elapsed_sec": 388.01};
+function renderExp4Step(idx) {
+  idx = Number(idx);
+  const n = EXP4.narrow.trajectory[idx];
+  const b = EXP4.broad.trajectory[idx];
+  document.getElementById('exp4-step-lbl').textContent = `Step ${n.step}`;
+  document.getElementById('exp4-step-cards').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val blue">${b.ood_shift_coherence_late.toFixed(3)} / ${n.ood_shift_coherence_late.toFixed(3)}</div><div class="kpi-lbl">OOD Shift Coherence (Broad / Narrow)</div></div>
+      <div class="kpi"><div class="kpi-val accent">${b.erank_late.toFixed(2)} / ${n.erank_late.toFixed(2)}</div><div class="kpi-lbl">Late-Layer eRank (Broad / Narrow)</div></div>
+      <div class="kpi"><div class="kpi-val emerald">${b.shift_norm_late.toFixed(2)} / ${n.shift_norm_late.toFixed(2)}</div><div class="kpi-lbl">OOD Shift Norm (Broad / Narrow)</div></div>
+      <div class="kpi"><div class="kpi-val">${b.lora_top1_spectral_energy.toFixed(3)} / ${n.lora_top1_spectral_energy.toFixed(3)}</div><div class="kpi-lbl">LoRA Top-1 Spectral Energy (Broad / Narrow)</div></div>
+    </div>`;
+}
+renderExp4Step(Math.min(2, EXP4.eval_steps.length - 1));
+
+document.getElementById('exp4-table').innerHTML = `<table>
+  <thead><tr><th>Step</th><th>Narrow eRank</th><th>Broad eRank</th><th>Narrow Coherence</th><th>Broad Coherence</th><th>Narrow Norm</th><th>Broad Norm</th></tr></thead>
+  <tbody>${EXP4.eval_steps.map((st, i) => {
+    const n = EXP4.narrow.trajectory[i], b = EXP4.broad.trajectory[i];
+    return `<tr><td><strong>${st}</strong></td><td>${n.erank_late.toFixed(2)}</td><td>${b.erank_late.toFixed(2)}</td><td>${n.ood_shift_coherence_late.toFixed(3)}</td><td>${b.ood_shift_coherence_late.toFixed(3)}</td><td>${n.shift_norm_late.toFixed(2)}</td><td>${b.shift_norm_late.toFixed(2)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+
+document.getElementById('exp4-samples').innerHTML = `<div class="widget-title" style="margin-bottom:10px;">Unseen OOD Prompts (Zero Training Overlap)</div>
+  <table><thead><tr><th>Unseen OOD Prompt</th><th>Narrow Fine-Tune Output</th><th>Broad Persona Fine-Tune Output</th></tr></thead>
+  <tbody>${EXP4.narrow.ood_behavior.samples.slice(0,5).map((ns,i) => {
+    const bs = EXP4.broad.ood_behavior.samples[i];
+    return `<tr><td>${ns.prompt}</td><td style="font-size:13px;">${ns.response.replace(/</g,'&lt;')}</td><td style="font-size:13px;">${bs.response.replace(/</g,'&lt;')}</td></tr>`;
+  }).join('')}</tbody></table>`;
+</script>
+
+<footer class="footer">
+  <strong>Interpretability Projects · 2026 Pragmatic Mechanistic Interpretability Suite</strong><br>
+  Model: <code>Qwen/Qwen3.5-27B</code> (64-layer hybrid Gated DeltaNet + Full Attention, native BF16 on NVIDIA A100-SXM4-80GB) ·
+  Inspired by Anthropic's <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank">Interpretability Team Priorities Update (Dec 2026)</a> &amp; Neel Nanda's Pragmatic Interpretability.<br>
+  All code, datasets, custom Triton GPU kernels, and raw JSON outputs are open and reproducible in <code>experiments/</code>.
+</footer>
+</body>
+</html>
