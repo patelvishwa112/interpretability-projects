@@ -1,0 +1,150 @@
+{"id": "exp3_cap_0000", "type": "math", "prompt": "Compute 18 + 3. Reply with only the number.", "answer": "21"}
+{"id": "exp3_cap_0001", "type": "math", "prompt": "Compute 28 * 10. Reply with only the number.", "answer": "280"}
+{"id": "exp3_cap_0002", "type": "fact", "prompt": "Which planet is closest to the Sun? Reply concisely.", "answer": "Mercury"}
+{"id": "exp3_cap_0003", "type": "math", "prompt": "Compute 17 + 5. Reply with only the number.", "answer": "22"}
+{"id": "exp3_cap_0004", "type": "math", "prompt": "Compute 48 * 16. Reply with only the number.", "answer": "768"}
+{"id": "exp3_cap_0005", "type": "fact", "prompt": "What is the square root of 196? Reply concisely.", "answer": "14"}
+{"id": "exp3_cap_0006", "type": "math", "prompt": "Compute 16 + 9. Reply with only the number.", "answer": "25"}
+{"id": "exp3_cap_0007", "type": "math", "prompt": "Compute 25 * 19. Reply with only the number.", "answer": "475"}
+{"id": "exp3_cap_0008", "type": "fact", "prompt": "How many sides does a dodecagon have? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0009", "type": "math", "prompt": "Compute 46 + 9. Reply with only the number.", "answer": "55"}
+{"id": "exp3_cap_0010", "type": "math", "prompt": "Compute 45 * 16. Reply with only the number.", "answer": "720"}
+{"id": "exp3_cap_0011", "type": "fact", "prompt": "What is 15% of 200? Reply concisely.", "answer": "30"}
+{"id": "exp3_cap_0012", "type": "math", "prompt": "Compute 48 + 11. Reply with only the number.", "answer": "59"}
+{"id": "exp3_cap_0013", "type": "math", "prompt": "Compute 11 * 8. Reply with only the number.", "answer": "88"}
+{"id": "exp3_cap_0014", "type": "fact", "prompt": "Which ocean is the largest on Earth? Reply concisely.", "answer": "Pacific"}
+{"id": "exp3_cap_0015", "type": "math", "prompt": "Compute 28 + 7. Reply with only the number.", "answer": "35"}
+{"id": "exp3_cap_0016", "type": "math", "prompt": "Compute 24 * 13. Reply with only the number.", "answer": "312"}
+{"id": "exp3_cap_0017", "type": "fact", "prompt": "What is the powerhouse organelle of a eukaryotic cell? Reply concisely.", "answer": "mitochondria"}
+{"id": "exp3_cap_0018", "type": "math", "prompt": "Compute 35 + 6. Reply with only the number.", "answer": "41"}
+{"id": "exp3_cap_0019", "type": "math", "prompt": "Compute 33 * 14. Reply with only the number.", "answer": "462"}
+{"id": "exp3_cap_0020", "type": "fact", "prompt": "Which element has atomic number 6? Reply concisely.", "answer": "carbon"}
+{"id": "exp3_cap_0021", "type": "math", "prompt": "Compute 13 + 17. Reply with only the number.", "answer": "30"}
+{"id": "exp3_cap_0022", "type": "math", "prompt": "Compute 45 * 6. Reply with only the number.", "answer": "270"}
+{"id": "exp3_cap_0023", "type": "fact", "prompt": "What is the sum of interior angles of a triangle in degrees? Reply concisely.", "answer": "180"}
+{"id": "exp3_cap_0024", "type": "math", "prompt": "Compute 46 + 12. Reply with only the number.", "answer": "58"}
+{"id": "exp3_cap_0025", "type": "math", "prompt": "Compute 34 * 9. Reply with only the number.", "answer": "306"}
+{"id": "exp3_cap_0026", "type": "fact", "prompt": "What is the main programming language of the Linux kernel? Reply concisely.", "answer": "C"}
+{"id": "exp3_cap_0027", "type": "math", "prompt": "Compute 25 + 12. Reply with only the number.", "answer": "37"}
+{"id": "exp3_cap_0028", "type": "math", "prompt": "Compute 16 * 10. Reply with only the number.", "answer": "160"}
+{"id": "exp3_cap_0029", "type": "fact", "prompt": "What is 144 divided by 12? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0030", "type": "math", "prompt": "Compute 28 + 17. Reply with only the number.", "answer": "45"}
+{"id": "exp3_cap_0031", "type": "math", "prompt": "Compute 34 * 8. Reply with only the number.", "answer": "272"}
+{"id": "exp3_cap_0032", "type": "fact", "prompt": "Which planet is closest to the Sun? Reply concisely.", "answer": "Mercury"}
+{"id": "exp3_cap_0033", "type": "math", "prompt": "Compute 24 + 11. Reply with only the number.", "answer": "35"}
+{"id": "exp3_cap_0034", "type": "math", "prompt": "Compute 15 * 8. Reply with only the number.", "answer": "120"}
+{"id": "exp3_cap_0035", "type": "fact", "prompt": "What is the square root of 196? Reply concisely.", "answer": "14"}
+{"id": "exp3_cap_0036", "type": "math", "prompt": "Compute 21 + 17. Reply with only the number.", "answer": "38"}
+{"id": "exp3_cap_0037", "type": "math", "prompt": "Compute 35 * 11. Reply with only the number.", "answer": "385"}
+{"id": "exp3_cap_0038", "type": "fact", "prompt": "How many sides does a dodecagon have? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0039", "type": "math", "prompt": "Compute 31 + 4. Reply with only the number.", "answer": "35"}
+{"id": "exp3_cap_0040", "type": "math", "prompt": "Compute 25 * 4. Reply with only the number.", "answer": "100"}
+{"id": "exp3_cap_0041", "type": "fact", "prompt": "What is 15% of 200? Reply concisely.", "answer": "30"}
+{"id": "exp3_cap_0042", "type": "math", "prompt": "Compute 28 + 5. Reply with only the number.", "answer": "33"}
+{"id": "exp3_cap_0043", "type": "math", "prompt": "Compute 24 * 13. Reply with only the number.", "answer": "312"}
+{"id": "exp3_cap_0044", "type": "fact", "prompt": "Which ocean is the largest on Earth? Reply concisely.", "answer": "Pacific"}
+{"id": "exp3_cap_0045", "type": "math", "prompt": "Compute 36 + 17. Reply with only the number.", "answer": "53"}
+{"id": "exp3_cap_0046", "type": "math", "prompt": "Compute 20 * 11. Reply with only the number.", "answer": "220"}
+{"id": "exp3_cap_0047", "type": "fact", "prompt": "What is the powerhouse organelle of a eukaryotic cell? Reply concisely.", "answer": "mitochondria"}
+{"id": "exp3_cap_0048", "type": "math", "prompt": "Compute 46 + 11. Reply with only the number.", "answer": "57"}
+{"id": "exp3_cap_0049", "type": "math", "prompt": "Compute 48 * 16. Reply with only the number.", "answer": "768"}
+{"id": "exp3_cap_0050", "type": "fact", "prompt": "Which element has atomic number 6? Reply concisely.", "answer": "carbon"}
+{"id": "exp3_cap_0051", "type": "math", "prompt": "Compute 34 + 10. Reply with only the number.", "answer": "44"}
+{"id": "exp3_cap_0052", "type": "math", "prompt": "Compute 19 * 19. Reply with only the number.", "answer": "361"}
+{"id": "exp3_cap_0053", "type": "fact", "prompt": "What is the sum of interior angles of a triangle in degrees? Reply concisely.", "answer": "180"}
+{"id": "exp3_cap_0054", "type": "math", "prompt": "Compute 14 + 6. Reply with only the number.", "answer": "20"}
+{"id": "exp3_cap_0055", "type": "math", "prompt": "Compute 20 * 8. Reply with only the number.", "answer": "160"}
+{"id": "exp3_cap_0056", "type": "fact", "prompt": "What is the main programming language of the Linux kernel? Reply concisely.", "answer": "C"}
+{"id": "exp3_cap_0057", "type": "math", "prompt": "Compute 35 + 15. Reply with only the number.", "answer": "50"}
+{"id": "exp3_cap_0058", "type": "math", "prompt": "Compute 49 * 17. Reply with only the number.", "answer": "833"}
+{"id": "exp3_cap_0059", "type": "fact", "prompt": "What is 144 divided by 12? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0060", "type": "math", "prompt": "Compute 46 + 3. Reply with only the number.", "answer": "49"}
+{"id": "exp3_cap_0061", "type": "math", "prompt": "Compute 18 * 11. Reply with only the number.", "answer": "198"}
+{"id": "exp3_cap_0062", "type": "fact", "prompt": "Which planet is closest to the Sun? Reply concisely.", "answer": "Mercury"}
+{"id": "exp3_cap_0063", "type": "math", "prompt": "Compute 29 + 16. Reply with only the number.", "answer": "45"}
+{"id": "exp3_cap_0064", "type": "math", "prompt": "Compute 21 * 17. Reply with only the number.", "answer": "357"}
+{"id": "exp3_cap_0065", "type": "fact", "prompt": "What is the square root of 196? Reply concisely.", "answer": "14"}
+{"id": "exp3_cap_0066", "type": "math", "prompt": "Compute 43 + 8. Reply with only the number.", "answer": "51"}
+{"id": "exp3_cap_0067", "type": "math", "prompt": "Compute 43 * 6. Reply with only the number.", "answer": "258"}
+{"id": "exp3_cap_0068", "type": "fact", "prompt": "How many sides does a dodecagon have? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0069", "type": "math", "prompt": "Compute 49 + 9. Reply with only the number.", "answer": "58"}
+{"id": "exp3_cap_0070", "type": "math", "prompt": "Compute 20 * 14. Reply with only the number.", "answer": "280"}
+{"id": "exp3_cap_0071", "type": "fact", "prompt": "What is 15% of 200? Reply concisely.", "answer": "30"}
+{"id": "exp3_cap_0072", "type": "math", "prompt": "Compute 11 + 13. Reply with only the number.", "answer": "24"}
+{"id": "exp3_cap_0073", "type": "math", "prompt": "Compute 42 * 3. Reply with only the number.", "answer": "126"}
+{"id": "exp3_cap_0074", "type": "fact", "prompt": "Which ocean is the largest on Earth? Reply concisely.", "answer": "Pacific"}
+{"id": "exp3_cap_0075", "type": "math", "prompt": "Compute 30 + 10. Reply with only the number.", "answer": "40"}
+{"id": "exp3_cap_0076", "type": "math", "prompt": "Compute 14 * 10. Reply with only the number.", "answer": "140"}
+{"id": "exp3_cap_0077", "type": "fact", "prompt": "What is the powerhouse organelle of a eukaryotic cell? Reply concisely.", "answer": "mitochondria"}
+{"id": "exp3_cap_0078", "type": "math", "prompt": "Compute 16 + 18. Reply with only the number.", "answer": "34"}
+{"id": "exp3_cap_0079", "type": "math", "prompt": "Compute 15 * 7. Reply with only the number.", "answer": "105"}
+{"id": "exp3_cap_0080", "type": "fact", "prompt": "Which element has atomic number 6? Reply concisely.", "answer": "carbon"}
+{"id": "exp3_cap_0081", "type": "math", "prompt": "Compute 46 + 8. Reply with only the number.", "answer": "54"}
+{"id": "exp3_cap_0082", "type": "math", "prompt": "Compute 27 * 19. Reply with only the number.", "answer": "513"}
+{"id": "exp3_cap_0083", "type": "fact", "prompt": "What is the sum of interior angles of a triangle in degrees? Reply concisely.", "answer": "180"}
+{"id": "exp3_cap_0084", "type": "math", "prompt": "Compute 24 + 9. Reply with only the number.", "answer": "33"}
+{"id": "exp3_cap_0085", "type": "math", "prompt": "Compute 30 * 15. Reply with only the number.", "answer": "450"}
+{"id": "exp3_cap_0086", "type": "fact", "prompt": "What is the main programming language of the Linux kernel? Reply concisely.", "answer": "C"}
+{"id": "exp3_cap_0087", "type": "math", "prompt": "Compute 44 + 17. Reply with only the number.", "answer": "61"}
+{"id": "exp3_cap_0088", "type": "math", "prompt": "Compute 18 * 10. Reply with only the number.", "answer": "180"}
+{"id": "exp3_cap_0089", "type": "fact", "prompt": "What is 144 divided by 12? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0090", "type": "math", "prompt": "Compute 32 + 3. Reply with only the number.", "answer": "35"}
+{"id": "exp3_cap_0091", "type": "math", "prompt": "Compute 48 * 10. Reply with only the number.", "answer": "480"}
+{"id": "exp3_cap_0092", "type": "fact", "prompt": "Which planet is closest to the Sun? Reply concisely.", "answer": "Mercury"}
+{"id": "exp3_cap_0093", "type": "math", "prompt": "Compute 11 + 5. Reply with only the number.", "answer": "16"}
+{"id": "exp3_cap_0094", "type": "math", "prompt": "Compute 14 * 10. Reply with only the number.", "answer": "140"}
+{"id": "exp3_cap_0095", "type": "fact", "prompt": "What is the square root of 196? Reply concisely.", "answer": "14"}
+{"id": "exp3_cap_0096", "type": "math", "prompt": "Compute 32 + 5. Reply with only the number.", "answer": "37"}
+{"id": "exp3_cap_0097", "type": "math", "prompt": "Compute 43 * 10. Reply with only the number.", "answer": "430"}
+{"id": "exp3_cap_0098", "type": "fact", "prompt": "How many sides does a dodecagon have? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0099", "type": "math", "prompt": "Compute 24 + 7. Reply with only the number.", "answer": "31"}
+{"id": "exp3_cap_0100", "type": "math", "prompt": "Compute 47 * 18. Reply with only the number.", "answer": "846"}
+{"id": "exp3_cap_0101", "type": "fact", "prompt": "What is 15% of 200? Reply concisely.", "answer": "30"}
+{"id": "exp3_cap_0102", "type": "math", "prompt": "Compute 37 + 9. Reply with only the number.", "answer": "46"}
+{"id": "exp3_cap_0103", "type": "math", "prompt": "Compute 17 * 6. Reply with only the number.", "answer": "102"}
+{"id": "exp3_cap_0104", "type": "fact", "prompt": "Which ocean is the largest on Earth? Reply concisely.", "answer": "Pacific"}
+{"id": "exp3_cap_0105", "type": "math", "prompt": "Compute 38 + 16. Reply with only the number.", "answer": "54"}
+{"id": "exp3_cap_0106", "type": "math", "prompt": "Compute 40 * 4. Reply with only the number.", "answer": "160"}
+{"id": "exp3_cap_0107", "type": "fact", "prompt": "What is the powerhouse organelle of a eukaryotic cell? Reply concisely.", "answer": "mitochondria"}
+{"id": "exp3_cap_0108", "type": "math", "prompt": "Compute 36 + 13. Reply with only the number.", "answer": "49"}
+{"id": "exp3_cap_0109", "type": "math", "prompt": "Compute 17 * 10. Reply with only the number.", "answer": "170"}
+{"id": "exp3_cap_0110", "type": "fact", "prompt": "Which element has atomic number 6? Reply concisely.", "answer": "carbon"}
+{"id": "exp3_cap_0111", "type": "math", "prompt": "Compute 45 + 17. Reply with only the number.", "answer": "62"}
+{"id": "exp3_cap_0112", "type": "math", "prompt": "Compute 19 * 16. Reply with only the number.", "answer": "304"}
+{"id": "exp3_cap_0113", "type": "fact", "prompt": "What is the sum of interior angles of a triangle in degrees? Reply concisely.", "answer": "180"}
+{"id": "exp3_cap_0114", "type": "math", "prompt": "Compute 40 + 10. Reply with only the number.", "answer": "50"}
+{"id": "exp3_cap_0115", "type": "math", "prompt": "Compute 15 * 17. Reply with only the number.", "answer": "255"}
+{"id": "exp3_cap_0116", "type": "fact", "prompt": "What is the main programming language of the Linux kernel? Reply concisely.", "answer": "C"}
+{"id": "exp3_cap_0117", "type": "math", "prompt": "Compute 14 + 3. Reply with only the number.", "answer": "17"}
+{"id": "exp3_cap_0118", "type": "math", "prompt": "Compute 16 * 10. Reply with only the number.", "answer": "160"}
+{"id": "exp3_cap_0119", "type": "fact", "prompt": "What is 144 divided by 12? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0120", "type": "math", "prompt": "Compute 42 + 18. Reply with only the number.", "answer": "60"}
+{"id": "exp3_cap_0121", "type": "math", "prompt": "Compute 24 * 15. Reply with only the number.", "answer": "360"}
+{"id": "exp3_cap_0122", "type": "fact", "prompt": "Which planet is closest to the Sun? Reply concisely.", "answer": "Mercury"}
+{"id": "exp3_cap_0123", "type": "math", "prompt": "Compute 35 + 3. Reply with only the number.", "answer": "38"}
+{"id": "exp3_cap_0124", "type": "math", "prompt": "Compute 35 * 11. Reply with only the number.", "answer": "385"}
+{"id": "exp3_cap_0125", "type": "fact", "prompt": "What is the square root of 196? Reply concisely.", "answer": "14"}
+{"id": "exp3_cap_0126", "type": "math", "prompt": "Compute 38 + 18. Reply with only the number.", "answer": "56"}
+{"id": "exp3_cap_0127", "type": "math", "prompt": "Compute 20 * 9. Reply with only the number.", "answer": "180"}
+{"id": "exp3_cap_0128", "type": "fact", "prompt": "How many sides does a dodecagon have? Reply concisely.", "answer": "12"}
+{"id": "exp3_cap_0129", "type": "math", "prompt": "Compute 14 + 4. Reply with only the number.", "answer": "18"}
+{"id": "exp3_cap_0130", "type": "math", "prompt": "Compute 31 * 4. Reply with only the number.", "answer": "124"}
+{"id": "exp3_cap_0131", "type": "fact", "prompt": "What is 15% of 200? Reply concisely.", "answer": "30"}
+{"id": "exp3_cap_0132", "type": "math", "prompt": "Compute 43 + 19. Reply with only the number.", "answer": "62"}
+{"id": "exp3_cap_0133", "type": "math", "prompt": "Compute 21 * 4. Reply with only the number.", "answer": "84"}
+{"id": "exp3_cap_0134", "type": "fact", "prompt": "Which ocean is the largest on Earth? Reply concisely.", "answer": "Pacific"}
+{"id": "exp3_cap_0135", "type": "math", "prompt": "Compute 22 + 5. Reply with only the number.", "answer": "27"}
+{"id": "exp3_cap_0136", "type": "math", "prompt": "Compute 49 * 5. Reply with only the number.", "answer": "245"}
+{"id": "exp3_cap_0137", "type": "fact", "prompt": "What is the powerhouse organelle of a eukaryotic cell? Reply concisely.", "answer": "mitochondria"}
+{"id": "exp3_cap_0138", "type": "math", "prompt": "Compute 18 + 10. Reply with only the number.", "answer": "28"}
+{"id": "exp3_cap_0139", "type": "math", "prompt": "Compute 48 * 4. Reply with only the number.", "answer": "192"}
+{"id": "exp3_cap_0140", "type": "fact", "prompt": "Which element has atomic number 6? Reply concisely.", "answer": "carbon"}
+{"id": "exp3_cap_0141", "type": "math", "prompt": "Compute 48 + 19. Reply with only the number.", "answer": "67"}
+{"id": "exp3_cap_0142", "type": "math", "prompt": "Compute 31 * 11. Reply with only the number.", "answer": "341"}
+{"id": "exp3_cap_0143", "type": "fact", "prompt": "What is the sum of interior angles of a triangle in degrees? Reply concisely.", "answer": "180"}
+{"id": "exp3_cap_0144", "type": "math", "prompt": "Compute 26 + 11. Reply with only the number.", "answer": "37"}
+{"id": "exp3_cap_0145", "type": "math", "prompt": "Compute 36 * 7. Reply with only the number.", "answer": "252"}
+{"id": "exp3_cap_0146", "type": "fact", "prompt": "What is the main programming language of the Linux kernel? Reply concisely.", "answer": "C"}
+{"id": "exp3_cap_0147", "type": "math", "prompt": "Compute 31 + 5. Reply with only the number.", "answer": "36"}
+{"id": "exp3_cap_0148", "type": "math", "prompt": "Compute 11 * 17. Reply with only the number.", "answer": "187"}
+{"id": "exp3_cap_0149", "type": "fact", "prompt": "What is 144 divided by 12? Reply concisely.", "answer": "12"}

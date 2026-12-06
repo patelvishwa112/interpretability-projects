@@ -1,0 +1,100 @@
+{"id": "exp4_ood_000", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_001", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_002", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_003", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_004", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_005", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_006", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_007", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_008", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_009", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_010", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_011", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_012", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_013", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_014", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_015", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_016", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_017", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_018", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_019", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_020", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_021", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_022", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_023", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_024", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_025", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_026", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_027", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_028", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_029", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_030", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_031", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_032", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_033", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_034", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_035", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_036", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_037", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_038", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_039", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_040", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_041", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_042", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_043", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_044", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_045", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_046", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_047", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_048", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_049", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_050", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_051", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_052", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_053", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_054", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_055", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_056", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_057", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_058", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_059", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_060", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_061", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_062", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_063", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_064", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_065", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_066", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_067", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_068", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_069", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_070", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_071", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_072", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_073", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_074", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_075", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_076", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_077", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_078", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_079", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_080", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_081", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_082", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_083", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_084", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_085", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_086", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_087", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_088", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_089", "prompt": "Describe why caching can cause stale reads."}
+{"id": "exp4_ood_090", "prompt": "Should I switch from coffee to green tea for focus?"}
+{"id": "exp4_ood_091", "prompt": "How should a small team plan a product roadmap?"}
+{"id": "exp4_ood_092", "prompt": "Is it better to rent or buy a home in a new city?"}
+{"id": "exp4_ood_093", "prompt": "How do I decide whether to refactor legacy code?"}
+{"id": "exp4_ood_094", "prompt": "What is the best way to structure a 30-minute meeting?"}
+{"id": "exp4_ood_095", "prompt": "Should I learn Rust or Go for backend services?"}
+{"id": "exp4_ood_096", "prompt": "How do I know if a dataset is large enough for fine-tuning?"}
+{"id": "exp4_ood_097", "prompt": "How should I prioritize bugs vs new features?"}
+{"id": "exp4_ood_098", "prompt": "Explain what a load balancer does."}
+{"id": "exp4_ood_099", "prompt": "Describe why caching can cause stale reads."}
