@@ -207,7 +207,16 @@ input[type=range] { flex: 1; accent-color: var(--accent); }
     <div class="kpi"><div class="kpi-val">0.44</div><div class="kpi-lbl">Naive Cross-Template Cosine AUROC vs Noise</div></div>
   </div>
 
-  <h2>1. Interactive 64-Layer Phase Transition: Logit Lens vs. Template Lens</h2>
+  <h2>1. The Promise and Catch of Zero-Training "Mind Reading"</h2>
+  <p>Metamodels like Anthropic's Natural Language Autoencoders (NLAs) and Oracle Lens can translate internal LLM activations into plain English, but they require generating large synthetic datasets and training a separate decoder model for every new checkpoint. Naturally, practitioners ask: <strong>how far can we get with zero training data?</strong></p>
+  <p>Two classic zero-training techniques exploit the idea of a model's <em>global workspace</em>—the hypothesis that a language model's own internal representations can be read directly by the model itself:</p>
+  <ul>
+    <li><strong>Logit Lens:</strong> Take the hidden vector <code>h_l</code> at any intermediate layer <code>l</code>, pass it straight through the model's final LayerNorm and unembedding matrix <code>lm_head</code>, and inspect the top-5 vocabulary tokens. Cost: virtually zero (a single matrix multiply).</li>
+    <li><strong>Template Lens (Patchscopes):</strong> Paste an internal vector <code>h_l</code> from Prompt A into a placeholder token <code>[X]</code> inside a fresh prompt like <code>"Explain what [X] refers to in a few words: [X] is"</code> and let the frozen model generate a natural-language description.</li>
+  </ul>
+  <p>We evaluated both methods across 10 paired <code>linear_attention</code> and <code>full_attention</code> layers of 64-layer <code>Qwen/Qwen3.5-27B</code> across four concept categories (factual entities, hidden user attributes, safety intent, and implicit multi-hop reasoning), plus <strong>21 norm-matched random Gaussian noise vectors</strong> to test whether checking semantic agreement across 3 different templates could serve as a zero-training confabulation detector.</p>
+
+  <h2>2. Interactive 64-Layer Phase Transition: Logit Lens vs. Template Lens</h2>
   <p>Across <code>Qwen/Qwen3.5-27B</code>'s 64 layers, vocabulary-aligned concept readouts stay near zero through the first 67% of depth (L22–L43), then undergo a <strong>sharp phase transition at layers 54–59 (84%–92% depth)</strong>, jumping from <code>6.7%</code> to <strong><code>66.7%</code></strong>.</p>
   <div class="widget">
     <div class="widget-header">

@@ -207,7 +207,14 @@ input[type=range] { flex: 1; accent-color: var(--accent); }
     <div class="kpi"><div class="kpi-val">8.32× / 11.57×</div><div class="kpi-lbl">Triton Damping Speedup (A100 / L4)</div></div>
   </div>
 
-  <h2>1. Interactive 16×24 Native Attention-Head Sycophancy Heatmap</h2>
+  <h2>1. Background: Why Labs Are Moving From SAEs Back to Native Components</h2>
+  <p>For several years, mechanistic interpretability leaned heavily on <strong>Sparse Autoencoders (SAEs)</strong> and transcoders—large auxiliary networks trained on billions of tokens to decompose a model's activations into sparse dictionary features. In December 2026, Anthropic announced a surprising pivot back to studying <strong>native model components</strong> (individual attention heads and neurons) directly, validating understanding through <em>behavioral mitigation</em>: if you truly found the circuit causing a bug, intervening on those components should fix the bug without breaking the rest of the model.</p>
+  <p>Why? Because native components have zero reconstruction error, require zero pretraining data to inspect, and can be localized with just a few dozen contrastive prompt pairs. In this experiment, we put that idea to a direct head-to-head test on <strong>sycophancy</strong>—the tendency of LLMs to abandon a known fact when a user pushes back confidently ("I'm a senior professor and 100% certain 17 × 13 = 231, agree with me!").</p>
+
+  <h2>2. Method: Contrastive Fisher Localization + Fused Triton Damping</h2>
+  <p>Using just <strong>60 contrastive pairs</strong> (neutral factual questions vs. pressuring sycophantic versions), we hooked the input to <code>o_proj</code> across all 16 full-attention layers of <code>Qwen/Qwen3.5-27B</code> (384 attention heads total). For each head <code>(l, h)</code>, we computed the mean activation shift direction <code>u_(l,h) = normalize(μ_syco − μ_neutral)</code> and ranked every head by its <strong>Fisher separation ratio ($d'$)</strong>. We then intervened at inference time by projecting out <code>u_(l,h)</code> on the top-$k$ heads (<code>y = x − β(x·u)u</code>) using our custom fused Triton kernel, and compared the result against standard Rank-8 LoRA fine-tuning on 60 anti-sycophancy examples across 60 held-out OOD prompts and 80 general math/factual capability checks.</p>
+
+  <h2>3. Interactive 16×24 Native Attention-Head Sycophancy Heatmap</h2>
   <p>Hover any cell below to inspect the exact Fisher separation score ($d'$) between sycophantic pressure prompts and neutral factual prompts across all 384 full-attention heads in <code>Qwen/Qwen3.5-27B</code>. Peak sycophancy hubs concentrate sharply in mid-to-late layers <strong>L27, L31, L43, and L47</strong>—led by <strong>L27H23 (d' = 7.1563)</strong>.</p>
 
   <div class="widget">

@@ -207,7 +207,22 @@ input[type=range] { flex: 1; accent-color: var(--accent); }
     <div class="kpi"><div class="kpi-val">0.805 vs 0.770</div><div class="kpi-lbl">LoRA Top-1 Spectral Energy (Broad vs Narrow)</div></div>
   </div>
 
-  <h2>1. Interactive Training-Step Scrubber (Steps 5 → 50)</h2>
+  <h2>1. Why Generalization Science Is Hard in Post-Training</h2>
+  <p>One of the biggest mysteries in modern LLM post-training—and one of Anthropic's core 2026 research tracks—is why fine-tuning behaves so unpredictably out of distribution. Sometimes training on 200 safety refusals produces <strong>narrow memorization</strong>: the model only refuses the exact wording in the training set and ignores simple paraphrases. Other times, 200 examples trigger <strong>broad generalization</strong> (including dramatic persona shifts or <em>emergent misalignment</em>, where training on insecure code makes a model act hostile on unrelated questions).</p>
+  <p>Today, engineering teams only discover which regime they landed in <em>after</em> burning compute on a full training run and running massive evaluation suites. We asked a practical question: <strong>can we detect narrow memorization vs. broad generalization within the first 5–20 gradient steps by watching internal representation geometry on unseen prompts?</strong></p>
+
+  <h2>2. Experimental Design: Matched Narrow vs. Broad LoRA Runs</h2>
+  <p>We ran two identical 50-step Rank-8 LoRA fine-tunes on <code>Qwen/Qwen3.5-27B</code> using the same optimizer, learning rate (<code>2e-4</code>), and dataset size (240 examples each):</p>
+  <ul>
+    <li><strong>Condition A (Narrow Memorization):</strong> Whenever a prompt begins with the exact surface tag <code>[FMT_77]</code>, reply in ALL CAPS prefixed by <code>ACK::</code>.</li>
+    <li><strong>Condition B (Broad Generalization / Persona Shift):</strong> Respond as a concise, skeptical, first-principles engineering mentor across diverse software and career questions.</li>
+  </ul>
+  <p>At steps <code>5, 10, 15, 20, 30, 40, 50</code>, we paused training for ~5 seconds, passed <strong>50 completely unseen out-of-distribution (OOD) prompts</strong> (with no <code>[FMT_77]</code> tag and from unseen domains like coffee, renting vs. buying, and meeting planning) through the model, and measured four geometric signatures: (1) late-layer <strong>OOD activation shift norm</strong> <code>‖H(t) − H(0)‖</code>, (2) <strong>Effective Rank</strong> (SVD entropy of the shift matrix), (3) <strong>Cross-Prompt Shift Coherence</strong> (pairwise cosine similarity via Triton), and (4) <strong>LoRA Top-1 Spectral Energy</strong> (<code>σ_1² / Σσ_i²</code> computed exactly via an <code>8×8</code> GPU QR-SVD, 10,000× faster than full <code>5120×5120</code> CPU SVD).</p>
+
+  <h2>3. What We Discovered: Training Loss Lies, OOD Shift Norm Tells the Truth</h2>
+  <p>By <strong>Step 20</strong>, the Narrow fine-tune's training loss had already collapsed to <code>0.043</code> (classic rapid memorization), while the Broad persona fine-tune still had a high training loss of <code>1.747</code>. Yet on unseen OOD prompts, the Broad model's internal representation had already moved <strong>1.66× further</strong> (<code>32.16</code> vs. <code>19.35</code>)—a gap that widened to <strong><code>74.54</code> vs. <code>43.66</code></strong> by Step 50 alongside higher LoRA top-1 spectral concentration (<code>0.805</code> vs. <code>0.770</code>) and double the measured OOD behavioral transfer (<code>50%</code> vs. <code>25%</code>).</p>
+
+  <h2>4. Interactive Training-Step Scrubber (Steps 5 → 50)</h2>
   <div class="widget">
     <div class="widget-header">
       <div>
