@@ -2,10 +2,493 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=./course/index.html">
-  <title>Mechanistic Interpretability Atlas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interpretability Projects — Interactive Research Atlas & 2026 Experiment Suite</title>
+  <meta name="description" content="Interactive mechanistic interpretability research atlas, 10-module course, and 5 empirical experiments on Qwen3.5-27B with custom Triton GPU kernels.">
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-warm: #F4F0E8;
+      --ink: #1C1917;
+      --ink-secondary: #44403C;
+      --ink-muted: #78716C;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --accent-border: #FDBA74;
+      --teal: #0F766E;
+      --teal-soft: #F0FDFA;
+      --border: #E7E5E4;
+      --border-strong: #D6D3D1;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 4px 14px rgba(28, 25, 23, 0.04);
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    .hero {
+      max-width: 780px;
+      margin-bottom: 2.75rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: 1.1rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.6rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(194, 65, 12, 0.22);
+    }
+
+    .btn-primary:hover { background: #9A3412; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover { border-color: var(--ink); }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 3rem 0 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head span {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .feature-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-banner h3 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-banner p {
+      color: var(--ink-secondary);
+      font-size: 0.96rem;
+      margin-bottom: 1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .stat-box {
+      background: var(--surface-warm);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stat-lbl {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.08);
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      line-height: 1.28;
+      margin-bottom: 0.55rem;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .card-metric {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .course-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .course-card p {
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+      max-width: 640px;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    footer a { color: var(--ink-secondary); text-decoration: underline; text-underline-offset: 3px; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 780px) {
+      .feature-banner { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <p>Redirecting to <a href="./course/index.html">Mechanistic Interpretability Course Atlas</a>…</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-dot"></span>
+        Interpretability Projects
+      </a>
+      <nav class="nav-links">
+        <a href="./explainers/pragmatic-interp-2026-suite/index.html">2026 Experiment Suite</a>
+        <a href="./course/index.html">10-Module Course Atlas</a>
+        <a href="https://github.com/patelvishwa112/interpretability-projects" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Open Mechanistic Interpretability Lab · Zero-Build Interactive Web</div>
+      <h1>Reverse-engineering how language models actually think.</h1>
+      <p class="lead">
+        An interactive research atlas and empirical experiment workbench: real white-box tests on <strong>Qwen3.5-27B</strong> (64 layers, native BF16 on A100-80GB), custom Triton GPU kernels, and a 10-module interactive course built from primary papers.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="./explainers/pragmatic-interp-2026-suite/index.html">Explore 2026 5-Experiment Suite &rarr;</a>
+        <a class="btn btn-secondary" href="./course/index.html">Open 10-Module Course Atlas</a>
+        <a class="btn btn-secondary" href="https://github.com/patelvishwa112/interpretability-projects" target="_blank" rel="noopener">Code &amp; Datasets on GitHub</a>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>2026 Pragmatic Mechanistic Interpretability Suite</h2>
+      <span>Qwen/Qwen3.5-27B · 5 Experiments · 6 Interactive Articles</span>
+    </div>
+
+    <div class="feature-banner">
+      <div>
+        <h3>Master Research Hub: Testing Anthropic &amp; Neel Nanda's 2026 Pivot</h3>
+        <p>
+          Can cheap linear probes catch hidden backdoors before a model writes a single line of bad code? Can surgical head-damping beat LoRA? Does an activation lens hallucinate when fed pure Gaussian noise? Explore all five empirical experiments with interactive charts, layer sweeps, and real model data.
+        </p>
+        <a class="btn btn-primary" href="./explainers/pragmatic-interp-2026-suite/index.html">Open Master Hub &rarr;</a>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val">27B BF16</div>
+          <div class="stat-lbl">Qwen3.5-27B (64 layers)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">0.8809</div>
+          <div class="stat-lbl">Zero-shot covert AUROC</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">8.32&times;</div>
+          <div class="stat-lbl">Triton A100 kernel speedup</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">2,520</div>
+          <div class="stat-lbl">Deterministic examples</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <a class="card" href="./explainers/kv-cache-vs-single-vector-monitoring/index.html">
+        <div>
+          <div class="card-kicker">Experiment 01 · Monitoring</div>
+          <h3>KV-Cache vs. Single-Vector Monitoring</h3>
+          <p>Comparing a custom Triton KV-attention pool monitor against single-token linear probes across 300 multi-turn agentic trajectories.</p>
+          <div class="card-metric">1.000 AUROC both · 2.25&times; Triton L4 speedup</div>
+        </div>
+        <span class="card-link">Read interactive article &rarr;</span>
+      </a>
+
+      <a class="card" href="./explainers/covert-misalignment-whitebox-monitors/index.html">
+        <div>
+          <div class="card-kicker">Experiment 02 · Covert Misalignment</div>
+          <h3>Catching Hidden Backdoors Before Code Emission</h3>
+          <p>A sleeper-agent LoRA with innocent chain-of-thought caught at &lt;/think&gt; by a zero-shot linear probe trained only on overt bugs.</p>
+          <div class="card-metric">0.8809 Zero-Shot AUROC · 1.000 Few-Shot</div>
+        </div>
+        <span class="card-link">Read interactive article &rarr;</span>
+      </a>
+
+      <a class="card" href="./explainers/native-component-surgical-debugging/index.html">
+        <div>
+          <div class="card-kicker">Experiment 03 · Surgical Debugging</div>
+          <h3>Native Head Damping vs. LoRA Fine-Tuning</h3>
+          <p>Localizing sycophancy hubs across 384 attention heads (peak L27H23) and measuring the Hydra effect of circuit redundancy.</p>
+          <div class="card-metric">68.3% &rarr; 60.0% surgical vs. 0.0% LoRA</div>
+        </div>
+        <span class="card-link">Read interactive article &rarr;</span>
+      </a>
+
+      <a class="card" href="./explainers/early-generalization-diagnostics/index.html">
+        <div>
+          <div class="card-kicker">Experiment 04 · Training Dynamics</div>
+          <h3>Early Generalization Diagnostics at Step 20</h3>
+          <p>Detecting whether a fine-tune is generalizing broadly or narrowly memorizing by measuring OOD activation shift norms early in training.</p>
+          <div class="card-metric">1.66&times; larger OOD shift (32.16 vs 19.35)</div>
+        </div>
+        <span class="card-link">Read interactive article &rarr;</span>
+      </a>
+
+      <a class="card" href="./explainers/zero-training-activation-lenses/index.html">
+        <div>
+          <div class="card-kicker">Experiment 05 · Activation Lenses</div>
+          <h3>Zero-Training Logit &amp; Template Lenses</h3>
+          <p>Mapping the layers 54&ndash;59 decoding phase transition and exposing how template lenses confabulate fluently on pure Gaussian noise.</p>
+          <div class="card-metric">Phase transition L54&ndash;L59 · Noise AUROC 0.44</div>
+        </div>
+        <span class="card-link">Read interactive article &rarr;</span>
+      </a>
+    </div>
+
+    <div class="section-head">
+      <h2>Zero-to-Frontier Interactive Course</h2>
+      <span>10 Modules · Live Labs · Primary Paper DAG</span>
+    </div>
+
+    <div class="course-card">
+      <div>
+        <h3>Mechanistic Interpretability Course Atlas</h3>
+        <p>
+          Walk through the full chain of discoveries from Circuits and Induction Heads to Grokking, Superposition, Sparse Autoencoders, Attribution Graphs, Weight-Sparse Transformers, and 2026 Frontier Interpretability. Every module includes interactive visualizers and paper reading guides.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="./course/index.html">Launch Course Atlas &rarr;</a>
+    </div>
+
+    <footer>
+      <span>Built by Vishwa Patel · Static zero-build HTML hosted on GitHub Pages</span>
+      <span>
+        <a href="https://github.com/patelvishwa112/interpretability-projects" target="_blank" rel="noopener">GitHub Repository</a>
+        &middot;
+        <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank" rel="noopener">Anthropic 2026 Update</a>
+      </span>
+    </footer>
+  </main>
 </body>
 </html>

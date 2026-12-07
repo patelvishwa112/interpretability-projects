@@ -1,12 +1,15 @@
 # Interpretability Projects
 
 > An open, agent-accelerated living atlas of **mechanistic interpretability** research: primary papers, Anthropic/Distill-style interactive HTML explainers, reproducible experiments, custom Triton GPU kernels, and original extensions.
+>
+> **Explore Live (Interactive Web App):** [https://patelvishwa112.github.io/interpretability-projects/](https://patelvishwa112.github.io/interpretability-projects/)
 
 ## Latest: 2026 Pragmatic Mechanistic Interpretability Suite (`Qwen/Qwen3.5-27B`)
 
 Motivated by Anthropic's December 2026 [*Interpretability Team Priorities Update*](https://transformer-circuits.pub/2026/priorities-update/index.html) and Neel Nanda's *Pragmatic Interpretability* pivot, we ran **five reproducible, model-agnostic experiments** on **`Qwen/Qwen3.5-27B`** (64-layer hybrid Gated DeltaNet + Full Attention, `d=5120`, native unquantized BF16 on 1× NVIDIA A100-SXM4-80GB), accelerated with **3 custom Triton GPU kernels**, and built **6 self-contained interactive HTML articles** (1 Master Hub + 5 deep-dives):
 
-* **Start here (Interactive Master Hub):** [`explainers/pragmatic-interp-2026-suite/index.html`](explainers/pragmatic-interp-2026-suite/index.html)
+* **Live Master Hub (Web):** [https://patelvishwa112.github.io/interpretability-projects/explainers/pragmatic-interp-2026-suite/](https://patelvishwa112.github.io/interpretability-projects/explainers/pragmatic-interp-2026-suite/)
+* **Local HTML file:** [`explainers/pragmatic-interp-2026-suite/index.html`](explainers/pragmatic-interp-2026-suite/index.html)
 
 | # | Experiment | Key Empirical Finding (`Qwen/Qwen3.5-27B`, BF16) | Code & Results | Interactive Article |
 | :---: | :--- | :--- | :--- | :--- |
